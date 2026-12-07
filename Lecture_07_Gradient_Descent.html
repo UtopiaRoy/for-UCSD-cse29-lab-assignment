@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 7: Gradient Descent Fundamentals & Descent Directions | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#descent-directions">1. The Concept of Descent Directions</a></li>
+        <li><a href="#algorithm">2. The Gradient Descent Algorithm</a></li>
+        <li><a href="#numerical-trace">3. Step-by-Step Numerical Trace</a></li>
+        <li><a href="#level-sets">4. Level Sets & Orthogonal Trajectories</a></li>
+        <li><a href="#practical-issues">5. Two Core Practical Dilemmas</a></li>
+        <li><a href="#takeaways">6. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">7. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lecture 7: Gradient Descent Fundamentals & Descent Directions</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 5 | Descent Directions, Steepest Descent, Step Sizes, Trajectory Traces & Level Sets</span>
+      </div>
+
+      <section id="descent-directions">
+        <h2>1. The Concept of Descent Directions</h2>
+        <p>
+          Gradient Descent is the foundational iterative workhorse of modern numerical optimization and machine learning. Its conceptual foundation begins with a simple question: <em>Given our current position $x$, in what directions can we step to guarantee that the function value decreases?</em>
+        </p>
+
+        <div class="box definition">
+          <div class="box-title">Definition: Descent Direction</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be a continuously differentiable function. A non-zero vector $v \in \mathbb{R}^n$ is called a <strong>descent direction</strong> for $f$ at the point $x$ if there exists some step-size threshold $\bar{t} > 0$ such that:
+            $$f(x + t v) < f(x) \quad \text{for all } t \in (0, \bar{t}]$$
+          </p>
+        </div>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: First-Order Characterization of Descent Directions</div>
+          <p>
+            If $\nabla f(x)^T v < 0$ (i.e. the angle $\theta$ between $v$ and the gradient $\nabla f(x)$ is strictly obtuse, $\theta \in (\pi/2, \pi]$), then $v$ is a <strong>descent direction</strong> of $f$ at $x$.
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof via Taylor's Theorem</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              By Taylor's theorem, as $t \to 0^+$:
+              $$f(x + t v) = f(x) + t \nabla f(x)^T v + o(t)$$
+              Subtract $f(x)$ and divide by $t > 0$:
+              $$\frac{f(x + t v) - f(x)}{t} = \nabla f(x)^T v + \frac{o(t)}{t}$$
+              By assumption, $\nabla f(x)^T v = -c < 0$ for some strictly positive constant $c > 0$.
+              Because $\lim_{t \to 0^+} \frac{o(t)}{t} = 0$, there exists $\bar{t} > 0$ such that for all $t \in (0, \bar{t}]$:
+              $$\left| \frac{o(t)}{t} \right| < \frac{c}{2}$$
+              Consequently:
+              $$\frac{f(x + tv) - f(x)}{t} < -c + \frac{c}{2} = -\frac{c}{2} < 0$$
+              Multiplying by $t > 0$ yields $f(x + tv) - f(x) < 0 \implies f(x + tv) < f(x)$ for all $t \in (0, \bar{t}]$. $\blacksquare$
+            </p>
+          </div>
+        </details>
+
+        <div class="box example">
+          <div class="box-title">Example (from Lecture 7 Slides): Checking a Descent Direction</div>
+          <p>
+            Let $f(x_1, x_2) = x_1^2 + 2 x_2^2$.
+            <br>
+            At the point $x = (2, 2)^T$, the gradient is $\nabla f(x) = (2x_1, 4x_2)^T = (4, 8)^T$.
+            <br>
+            Let us test the direction vector $v = (-1, -1)^T$:
+            $$\nabla f(x)^T v = 4(-1) + 8(-1) = -4 - 8 = -12 < 0$$
+            Since the inner product is strictly negative, $v = (-1, -1)^T$ is guaranteed to be a descent direction!
+          </p>
+          <p>
+            To verify this directly, evaluate $f(x + \mu v) = f(2 - \mu, 2 - \mu)$:
+            $$f(2 - \mu, 2 - \mu) = (2 - \mu)^2 + 2(2 - \mu)^2 = 3(2 - \mu)^2 = 3(4 - 4\mu + \mu^2) = 12 - 12\mu + 3\mu^2$$
+            At $\mu = 0$, $f(2, 2) = 12$. For any step size $\mu$ satisfying $12 - 12\mu + 3\mu^2 < 12$, we need:
+            $$-12\mu + 3\mu^2 < 0 \iff 3\mu(\mu - 4) < 0 \iff 0 < \mu < 4$$
+            Indeed, for <em>any</em> step size $\mu \in (0, 4)$, taking a step along $v$ strictly decreases the function value!
+          </p>
+        </div>
+      </section>
+
+      <section id="algorithm">
+        <h2>2. The Gradient Descent Algorithm</h2>
+        <p>
+          The direction that minimizes the directional derivative (steepest descent) is the <strong>negative gradient</strong>:
+          $$v_{\text{steepest}} = -\nabla f(x)$$
+        </p>
+
+        <div class="box algorithm">
+          <div class="box-title">Algorithm: Gradient Descent (GD)</div>
+          <strong>Input:</strong> Initial guess $x_0 \in \mathbb{R}^n$, step size (learning rate) $\mu > 0$, tolerance $\epsilon > 0$, max iterations $K$.<br>
+          <strong>Output:</strong> Approximate minimizer $x_k$.<br>
+          <br>
+          1: Set iteration counter $k = 0$<br>
+          2: <strong>while</strong> $\|\nabla f(x_k)\|_2 > \epsilon$ <strong>and</strong> $k < K$ <strong>do</strong><br>
+          3: &nbsp;&nbsp;&nbsp;&nbsp;Compute gradient: $g_k = \nabla f(x_k)$<br>
+          4: &nbsp;&nbsp;&nbsp;&nbsp;Update iterate: $x_{k+1} = x_k - \mu g_k$<br>
+          5: &nbsp;&nbsp;&nbsp;&nbsp;Increment counter: $k = k + 1$<br>
+          6: <strong>end while</strong><br>
+          7: <strong>return</strong> $x_k$
+        </div>
+      </section>
+
+      <section id="numerical-trace">
+        <h2>3. Step-by-Step Numerical Trace</h2>
+        <p>
+          Let us trace the exact numerical example from Professor Lijun Ding's lecture slides:
+        </p>
+        <div class="box example">
+          <div class="box-title">Worked Numerical Trace: 2D Quadratic Function</div>
+          <p>
+            Consider minimizing $f(x_1, x_2) = x_1^2 + 2 x_2^2$ starting at $x_0 = \begin{pmatrix} 2 \\ 3 \end{pmatrix}$ with fixed step size $\mu = 0.2$.
+            <br>
+            The gradient is $\nabla f(x) = \begin{pmatrix} 2x_1 \\ 4x_2 \end{pmatrix}$. The global minimum is at $(0, 0)$.
+          </p>
+          <ul>
+            <li>
+              <strong>Iteration 0:</strong> $x_0 = \begin{pmatrix} 2 \\ 3 \end{pmatrix}$, $f(x_0) = 2^2 + 2(3^2) = 4 + 18 = 22$.
+              $$\nabla f(x_0) = \begin{pmatrix} 2(2) \\ 4(3) \end{pmatrix} = \begin{pmatrix} 4 \\ 12 \end{pmatrix}$$
+              $$x_1 = x_0 - \mu \nabla f(x_0) = \begin{pmatrix} 2 \\ 3 \end{pmatrix} - 0.2 \begin{pmatrix} 4 \\ 12 \end{pmatrix} = \begin{pmatrix} 2 - 0.8 \\ 3 - 2.4 \end{pmatrix} = \begin{pmatrix} 1.2 \\ 0.6 \end{pmatrix}$$
+              Objective value: $f(x_1) = (1.2)^2 + 2(0.6)^2 = 1.44 + 2(0.36) = 2.16$. (Decreased from 22 to 2.16!)
+            </li>
+            <li>
+              <strong>Iteration 1:</strong> $x_1 = \begin{pmatrix} 1.2 \\ 0.6 \end{pmatrix}$.
+              $$\nabla f(x_1) = \begin{pmatrix} 2(1.2) \\ 4(0.6) \end{pmatrix} = \begin{pmatrix} 2.4 \\ 2.4 \end{pmatrix}$$
+              $$x_2 = x_1 - 0.2 \nabla f(x_1) = \begin{pmatrix} 1.2 \\ 0.6 \end{pmatrix} - 0.2 \begin{pmatrix} 2.4 \\ 2.4 \end{pmatrix} = \begin{pmatrix} 1.2 - 0.48 \\ 0.6 - 0.48 \end{pmatrix} = \begin{pmatrix} 0.72 \\ 0.12 \end{pmatrix}$$
+              Objective value: $f(x_2) = (0.72)^2 + 2(0.12)^2 = 0.5184 + 0.0288 = 0.5472$.
+            </li>
+            <li>
+              <strong>Iteration 2:</strong> $x_2 = \begin{pmatrix} 0.72 \\ 0.12 \end{pmatrix}$.
+              $$\nabla f(x_2) = \begin{pmatrix} 2(0.72) \\ 4(0.12) \end{pmatrix} = \begin{pmatrix} 1.44 \\ 0.48 \end{pmatrix}$$
+              $$x_3 = \begin{pmatrix} 0.72 \\ 0.12 \end{pmatrix} - 0.2 \begin{pmatrix} 1.44 \\ 0.48 \end{pmatrix} = \begin{pmatrix} 0.72 - 0.288 \\ 0.12 - 0.096 \end{pmatrix} = \begin{pmatrix} 0.432 \\ 0.024 \end{pmatrix}$$
+              Objective value: $f(x_3) \approx 0.1878$.
+            </li>
+          </ul>
+          <p>
+            Notice an illuminating pattern:
+            $$x_{k+1, 1} = (1 - 2\mu) x_{k, 1} = (1 - 0.4) x_{k, 1} = 0.6 x_{k, 1}$$
+            $$x_{k+1, 2} = (1 - 4\mu) x_{k, 2} = (1 - 0.8) x_{k, 2} = 0.2 x_{k, 2}$$
+            The $x_2$ coordinate contracts by a factor of $0.2$ per step, while $x_1$ contracts by $0.6$ per step!
+          </p>
+        </div>
+      </section>
+
+      <section id="level-sets">
+        <h2>4. Level Sets & Orthogonal Trajectories</h2>
+        <p>
+          To visually understand why Gradient Descent behaves the way it does, we analyze its path across the <strong>level curves (contours)</strong> of $f$.
+        </p>
+        <div class="box definition">
+          <div class="box-title">Definition: Level Set</div>
+          <p>
+            For any constant $c \in \mathbb{R}$, the <strong>level set</strong> (or contour) of $f$ at level $c$ is:
+            $$\mathcal{L}_c = \{x \in \mathbb{R}^n : f(x) = c\}$$
+          </p>
+        </div>
+
+        <div class="box insight">
+          <div class="box-title">Geometric Property: Orthogonality to Level Curves</div>
+          <p>
+            At every point $x$, the gradient vector $\nabla f(x)$ is <strong>strictly orthogonal (perpendicular)</strong> to the tangent hyperplane of the level set passing through $x$.
+            <br>
+            Consequently, the step direction $-\nabla f(x)$ always leaves the current level curve at an exact $90^\circ$ right angle.
+          </p>
+        </div>
+
+        <!-- SVG Illustration of Level Sets and Zig-Zagging -->
+        <div style="text-align: center; margin: 2rem 0;">
+          <svg viewBox="0 0 650 350" width="100%" height="auto" style="max-width: 600px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow);">
+            <!-- Elliptical Contours -->
+            <ellipse cx="325" cy="175" rx="260" ry="120" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="590" y="170" fill="#94a3b8" font-size="11">c = 50</text>
+            <ellipse cx="325" cy="175" rx="190" ry="85" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="520" y="170" fill="#94a3b8" font-size="11">c = 25</text>
+            <ellipse cx="325" cy="175" rx="120" ry="50" fill="none" stroke="#64748b" stroke-width="1.5" />
+            <text x="450" y="170" fill="#94a3b8" font-size="11">c = 10</text>
+            <ellipse cx="325" cy="175" rx="50" ry="20" fill="none" stroke="#475569" stroke-width="1.5" />
+            <circle cx="325" cy="175" r="4" fill="#10b981" />
+            <text x="335" y="180" fill="#10b981" font-weight="bold" font-size="13">x* (Optimum)</text>
+
+            <!-- Trajectory Path (Zig-Zag) -->
+            <!-- Step 0: (140, 70) -->
+            <circle cx="140" cy="70" r="5" fill="#ef4444" />
+            <text x="120" y="65" fill="#ef4444" font-weight="bold" font-size="13">x₀</text>
+
+            <!-- Step 1: (220, 240) -->
+            <line x1="140" y1="70" x2="220" y2="240" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrow)" />
+            <circle cx="220" cy="240" r="5" fill="#ef4444" />
+            <text x="205" y="260" fill="#ef4444" font-weight="bold" font-size="13">x₁</text>
+
+            <!-- Step 2: (270, 130) -->
+            <line x1="220" y1="240" x2="270" y2="130" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrow)" />
+            <circle cx="270" cy="130" r="5" fill="#ef4444" />
+            <text x="255" y="125" fill="#ef4444" font-weight="bold" font-size="13">x₂</text>
+
+            <!-- Step 3: (300, 200) -->
+            <line x1="270" y1="130" x2="300" y2="200" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow)" />
+            <circle cx="300" cy="200" r="4" fill="#ef4444" />
+            <text x="285" y="215" fill="#ef4444" font-size="12">x₃</text>
+
+            <!-- Step 4 towards optimum -->
+            <line x1="300" y1="200" x2="320" y2="175" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow)" />
+
+            <text x="140" y="325" fill="#64748b" font-size="13" font-family="sans-serif">
+              Notice the characteristic zig-zagging in ill-conditioned, elongated valleys.
+            </text>
+          </svg>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">
+            Figure 5.1: Level curves and the orthogonal zig-zag trajectory of Gradient Descent.
+          </p>
+        </div>
+      </section>
+
+      <section id="practical-issues">
+        <h2>5. Two Core Practical Dilemmas</h2>
+        <p>
+          Professor Lijun Ding concludes Lecture 7 by posing the two questions that will occupy the subsequent 6 lectures:
+        </p>
+        <div class="box warning">
+          <div class="box-title">Dilemma 1: How Do We Choose the Step Size $\mu$?</div>
+          <ul>
+            <li><strong>If $\mu$ is too small:</strong> The updates $x_{k+1} - x_k$ crawl at an imperceptible pace. The algorithm requires millions of iterations to make noticeable progress.</li>
+            <li><strong>If $\mu$ is too large:</strong> The iterate overshoots the minimum, oscillations grow exponentially, and the trajectory diverges to infinity ($f(x_k) \to +\infty$).</li>
+            <li><em>Coming up in Lectures 9–14:</em> Lipschitz conditions, smoothness bounds ($1/L$), and Backtracking Line Search!</li>
+          </ul>
+        </div>
+
+        <div class="box warning">
+          <div class="box-title">Dilemma 2: How Do We Know When to Stop?</div>
+          <p>
+            Since the true optimum $x^*$ is unknown, we cannot directly monitor $\|x_k - x^*\|$. Instead, practical implementations terminate when:
+          </p>
+          <ol>
+            <li><strong>Stationary Gradient Criterion:</strong> $\|\nabla f(x_k)\|_2 < \epsilon_{\text{grad}}$. (Theoretical optimality condition).</li>
+            <li><strong>Step-Size Stagnation:</strong> $\|x_{k+1} - x_k\|_2 < \epsilon_{\text{step}}$.</li>
+            <li><strong>Objective Stagnation:</strong> $|f(x_{k+1}) - f(x_k)| < \epsilon_{\text{obj}}$.</li>
+            <li><strong>Iteration Cap:</strong> $k \ge K_{\max}$.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="takeaways">
+        <h2>6. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>Descent condition:</strong> $\nabla f(x)^T v < 0$ guarantees that stepping along $v$ by a sufficiently small amount decreases $f$.</li>
+            <li><strong>Steepest descent:</strong> $v = -\nabla f(x)$ produces the most negative directional derivative for unit vectors.</li>
+            <li><strong>GD iteration:</strong> $x_{k+1} = x_k - \mu \nabla f(x_k)$.</li>
+            <li><strong>Contour orthogonality:</strong> GD always steps orthogonal to level curves, leading to zig-zagging in anisotropic/ill-conditioned valleys.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>7. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Exact Divergence Step Size for Quadratics</h4>
+          <p>
+            Consider minimizing $f(x) = \frac{1}{2} x^T A x$ where $A = \begin{pmatrix} 10 & 0 \\ 0 & 1 \end{pmatrix}$.
+            <br>
+            (a) Write the coordinate-wise update equations for Gradient Descent with step size $\mu$.
+            <br>
+            (b) For what values of $\mu$ will the sequence of iterates $x_k$ converge to $(0, 0)$ from any initial point $x_0$?
+            <br>
+            (c) What happens if $\mu = 0.25$?
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                <br>
+                (a) The gradient is $\nabla f(x) = A x = \begin{pmatrix} 10 x_1 \\ x_2 \end{pmatrix}$.
+                The update rule is:
+                $$x_{k+1} = x_k - \mu A x_k = (I - \mu A) x_k$$
+                Coordinate-wise:
+                $$x_{k+1, 1} = (1 - 10\mu) x_{k, 1}$$
+                $$x_{k+1, 2} = (1 - \mu) x_{k, 2}$$
+                (b) For $x_k \to 0$, each geometric ratio $|1 - \lambda_i \mu|$ must be strictly less than 1:
+                $$-1 < 1 - 10\mu < 1 \iff 0 < 10\mu < 2 \iff 0 < \mu < 0.2$$
+                $$-1 < 1 - \mu < 1 \iff 0 < \mu < 2$$
+                Intersecting the two intervals gives the exact stability condition:
+                $$0 < \mu < 0.2$$
+                (c) If $\mu = 0.25$, then the ratio for the first coordinate is:
+                $$1 - 10(0.25) = 1 - 2.5 = -1.5$$
+                At each iteration, $x_{k+1, 1} = -1.5 x_{k, 1}$. The first coordinate oscillates with growing amplitude:
+                $$x_{k, 1} = (-1.5)^k x_{0, 1} \to \pm \infty$$
+                The algorithm diverges violently!
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_06_Equivalent_Conditions_Convex_Functions.html" class="module-nav-btn">&larr; Lecture 6: Equivalent Conditions of Convex Functions</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_08_09a_Optimality_Conditions.html" class="module-nav-btn">Lectures 8 & 9 (Part 1): Optimality Conditions &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

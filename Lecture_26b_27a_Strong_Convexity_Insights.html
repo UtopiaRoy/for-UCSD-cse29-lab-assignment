@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 26 (Part 2) & 27 (Part 1): Strong Convexity & Insights of First-Order Methods | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#strong-convexity-def">1. What is Strong Convexity?</a></li>
+        <li><a href="#characterizations">2. Equivalent Characterizations</a></li>
+        <li><a href="#sandwich">3. The m-L Quadratic Sandwich</a></li>
+        <li><a href="#linear-convergence">4. Linear Convergence of Gradient Descent</a></li>
+        <li><a href="#accelerated-strong">5. Accelerated Strong Convexity Rate</a></li>
+        <li><a href="#decision-tree">6. Practitioner Decision Framework</a></li>
+        <li><a href="#takeaways">7. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">8. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 26 (Part 2) & 27 (Part 1): Strong Convexity & Insights of First-Order Methods</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 16 | Strong Convexity (m), Condition Number (κ = L/m), Linear Convergence & Method Selection Framework</span>
+      </div>
+
+      <section id="strong-convexity-def">
+        <h2>1. What is Strong Convexity?</h2>
+        <p>
+          Standard convexity tells us that the tangent plane lies below the graph: $f(y) \ge f(x) + \nabla f(x)^T(y - x)$.
+          However, standard convexity allows a function to be completely flat in certain directions (such as $f(x) = a^T x$ or $f(x_1, x_2) = x_1^2$). On flat surfaces, Gradient Descent can slow down to sublinear $\mathcal{O}(1/k)$ progress.
+        </p>
+        <p>
+          <strong>Strong Convexity</strong> guarantees that the function curves upward at least as aggressively as a quadratic bowl with minimum curvature $m > 0$:
+        </p>
+
+        <div class="box definition">
+          <div class="box-title">Definition: $m$-Strongly Convex Function</div>
+          <p>
+            A continuously differentiable function $f: \mathbb{R}^n \to \mathbb{R}$ is called <strong>$m$-strongly convex</strong> (with modulus $m > 0$) if for all $x, y \in \mathbb{R}^n$:
+            $$f(y) \ge f(x) + \nabla f(x)^T(y - x) + \frac{m}{2} \|y - x\|_2^2$$
+          </p>
+        </div>
+      </section>
+
+      <section id="characterizations">
+        <h2>2. Equivalent Characterizations of Strong Convexity</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Equivalent Conditions for Strong Convexity</div>
+          <p>
+            For a continuously differentiable function $f$, the following conditions are mathematically equivalent:
+          </p>
+          <ol>
+            <li><strong>Quadratic Lower Bound:</strong>
+              $$f(y) \ge f(x) + \nabla f(x)^T(y - x) + \frac{m}{2} \|y - x\|_2^2 \quad \forall x, y$$
+            </li>
+            <li><strong>Strong Monotonicity of Gradient:</strong>
+              $$\langle \nabla f(y) - \nabla f(x), y - x \rangle \ge m \|y - x\|_2^2 \quad \forall x, y$$
+            </li>
+            <li><strong>Polyak-Łojasiewicz / Gradient Dominance:</strong>
+              $$\|\nabla f(x)\|_2^2 \ge 2 m (f(x) - f^*) \quad \forall x$$
+              <em>(If the gradient is small, the suboptimality gap is guaranteed to be small!).</em>
+            </li>
+            <li><strong>Hessian Lower Bound (for $C^2$ functions):</strong>
+              $$\nabla^2 f(x) \succeq m I \quad \forall x \iff \lambda_{\min}(\nabla^2 f(x)) \ge m > 0$$
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="sandwich">
+        <h2>3. The $m$-$L$ Quadratic Sandwich</h2>
+        <p>
+          When an objective function is simultaneously <strong>$m$-strongly convex</strong> and <strong>$L$-smooth</strong> ($0 < m \le L$), it is tightly sandwiched between two quadratic paraboloids at every point:
+        </p>
+        <div class="box insight">
+          <div class="box-title">The Fundamental Sandwich Property</div>
+          <p>
+            $$f(x) + \nabla f(x)^T(y - x) + \frac{m}{2}\|y - x\|_2^2 \le f(y) \le f(x) + \nabla f(x)^T(y - x) + \frac{L}{2}\|y - x\|_2^2$$
+          </p>
+          <p>
+            In terms of curvature (Hessian eigenvalues):
+            $$m I \preceq \nabla^2 f(x) \preceq L I \iff m \le \lambda_i(\nabla^2 f(x)) \le L \quad \forall i$$
+          </p>
+          <p>
+            The ratio of maximum to minimum curvature defines the <strong>generalized condition number</strong>:
+            $$\kappa = \frac{L}{m} \ge 1$$
+          </p>
+        </div>
+      </section>
+
+      <section id="linear-convergence">
+        <h2>4. Linear (Geometric) Convergence of Gradient Descent</h2>
+        <p>
+          Under strong convexity and smoothness, the convergence analysis of Gradient Descent becomes astonishingly simple and powerful:
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Linear Convergence of GD</div>
+          <p>
+            Let $f$ be $m$-strongly convex and $L$-smooth. With constant step size $\mu = 1/L$:
+            $$f(x_{k+1}) - f(x^*) \le \left( 1 - \frac{m}{L} \right) (f(x_k) - f(x^*)) = \left( 1 - \frac{1}{\kappa} \right) (f(x_k) - f(x^*))$$
+            Iterating $k$ times:
+            $$f(x_k) - f(x^*) \le \left( 1 - \frac{m}{L} \right)^k (f(x_0) - f(x^*))$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. From the Descent Lemma (Lecture 11), with step size $\mu = 1/L$:
+              $$f(x_{k+1}) \le f(x_k) - \frac{1}{2L} \|\nabla f(x_k)\|_2^2$$
+            </p>
+            <p>
+              2. From equivalent condition 3 of strong convexity (Gradient Dominance):
+              $$\|\nabla f(x_k)\|_2^2 \ge 2 m (f(x_k) - f(x^*))$$
+            </p>
+            <p>
+              3. Substitute this lower bound into the descent inequality:
+              $$f(x_{k+1}) \le f(x_k) - \frac{1}{2L} \left[ 2 m (f(x_k) - f(x^*)) \right] = f(x_k) - \frac{m}{L}(f(x_k) - f(x^*))$$
+            </p>
+            <p>
+              4. Subtract $f(x^*)$ from both sides:
+              $$f(x_{k+1}) - f(x^*) \le (f(x_k) - f(x^*)) - \frac{m}{L}(f(x_k) - f(x^*)) = \left( 1 - \frac{m}{L} \right) (f(x_k) - f(x^*))$$
+            </p>
+            <p>
+              5. Telescoping across $k$ iterations completes the proof! $\blacksquare$
+            </p>
+          </div>
+        </details>
+
+        <div class="box insight">
+          <div class="box-title">Why It Is Called "Linear" Convergence</div>
+          <p>
+            In numerical analysis, this exponential decay is termed <strong>Linear Convergence</strong> because a plot of $\log(f(x_k) - f^*)$ against the iteration count $k$ is a straight downward line:
+            $$\log(f(x_k) - f^*) \le k \log\left( 1 - \frac{1}{\kappa} \right) + \log(f(x_0) - f^*)$$
+            Every fixed number of iterations reduces the error by a constant factor!
+          </p>
+        </div>
+      </section>
+
+      <section id="accelerated-strong">
+        <h2>5. Accelerated Strong Convexity Rate</h2>
+        <p>
+          When Nesterov Acceleration is applied to an $m$-strongly convex, $L$-smooth function, the convergence rate dramatically accelerates from $\left(1 - \frac{1}{\kappa}\right)$ to $\left(1 - \frac{1}{\sqrt{\kappa}}\right)$:
+        </p>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Nesterov's Accelerated Linear Rate</div>
+          <p>
+            With momentum parameter $\beta = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}$:
+            $$f(x_k) - f(x^*) \le C \left( 1 - \frac{1}{\sqrt{\kappa}} \right)^k (f(x_0) - f(x^*))$$
+          </p>
+        </div>
+        <p>
+          To reach $\epsilon$-accuracy:
+        </p>
+        <ul>
+          <li><strong>Standard GD:</strong> Requires $\mathcal{O}\left( \kappa \ln(1/\epsilon) \right)$ iterations.</li>
+          <li><strong>Nesterov Accelerated GD:</strong> Requires $\mathcal{O}\left( \sqrt{\kappa} \ln(1/\epsilon) \right)$ iterations!</li>
+        </ul>
+      </section>
+
+      <section id="decision-tree">
+        <h2>6. Practitioner Decision Framework: Which Method to Choose?</h2>
+        <p>
+          On Slides 12–14, Professor Lijun Ding presents a practical guide for choosing the right optimization algorithm in real-world engineering and data science:
+        </p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Problem Setting</th>
+              <th>Recommended Algorithm</th>
+              <th>Why?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Convex Quadratic ($f = \frac{1}{2}x^T Ax - b^T x$)</strong></td>
+              <td><strong>Conjugate Gradient (CG)</strong></td>
+              <td>Exact solution in $\le n$ steps, $\mathcal{O}(n)$ memory, only 1 matrix-vector product per step.</td>
+            </tr>
+            <tr>
+              <td><strong>General Strongly Convex & Smooth</strong></td>
+              <td><strong>Nesterov Acceleration (NAG) or L-BFGS</strong></td>
+              <td>Accelerates condition number dependence from $\kappa$ to $\sqrt{\kappa}$.</td>
+            </tr>
+            <tr>
+              <td><strong>General Smooth Convex (Not Strongly Convex)</strong></td>
+              <td><strong>Nesterov Acceleration (NAG)</strong></td>
+              <td>Improves suboptimality rate from $\mathcal{O}(1/k)$ to the optimal $\mathcal{O}(1/k^2)$.</td>
+            </tr>
+            <tr>
+              <td><strong>Small / Medium Dimension ($n \le 5,000$), High Precision</strong></td>
+              <td><strong>Damped Newton's Method</strong></td>
+              <td>Local quadratic convergence doubles accurate digits every step.</td>
+            </tr>
+            <tr>
+              <td><strong>Non-Convex / Deep Learning</strong></td>
+              <td><strong>SGD with Momentum / Adam</strong></td>
+              <td>Noise helps escape saddle points; momentum speeds through flat plateaus.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="takeaways">
+        <h2>7. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>Strong convexity:</strong> $f(y) \ge f(x) + \nabla f(x)^T(y - x) + \frac{m}{2}\|y - x\|^2 \iff \nabla^2 f(x) \succeq m I$.</li>
+            <li><strong>Condition number:</strong> $\kappa = L / m \ge 1$.</li>
+            <li><strong>Linear convergence:</strong> $f(x_k) - f^* \le (1 - m/L)^k (f(x_0) - f^*)$. Exponential decrease in error!</li>
+            <li><strong>NAG speedup:</strong> Improves iteration complexity from $\mathcal{O}(\kappa \ln(1/\epsilon))$ to $\mathcal{O}(\sqrt{\kappa} \ln(1/\epsilon))$.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>8. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Strong Convexity of Regularized Objectives</h4>
+          <p>
+            Suppose $g: \mathbb{R}^n \to \mathbb{R}$ is convex (with $m_g = 0$) and $L_g$-smooth.
+            We add an $\ell_2$ regularization term:
+            $$f(x) = g(x) + \frac{\lambda}{2} \|x\|_2^2 \quad (\lambda > 0)$$
+            (a) Find the strong convexity parameter $m_f$ and smoothness parameter $L_f$ of $f$.
+            <br>
+            (b) What is the condition number $\kappa_f$ of the regularized problem?
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                <br>
+                (a) The Hessian of $f$ is:
+                $$\nabla^2 f(x) = \nabla^2 g(x) + \lambda I$$
+                Since $g$ is convex and $L_g$-smooth, $0 \preceq \nabla^2 g(x) \preceq L_g I$.
+                Adding $\lambda I$:
+                $$\lambda I \preceq \nabla^2 f(x) \preceq (L_g + \lambda) I$$
+                Thus:
+                $$m_f = \lambda \quad \text{and} \quad L_f = L_g + \lambda$$
+                (b) The condition number is:
+                $$\kappa_f = \frac{L_f}{m_f} = \frac{L_g + \lambda}{\lambda} = 1 + \frac{L_g}{\lambda}$$
+                Notice that adding $\ell_2$ regularization transforms an ill-conditioned, non-strongly convex problem into a strongly convex problem with a finite, controlled condition number!
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_25_26a_Conjugate_Gradient_Method.html" class="module-nav-btn">&larr; Lectures 25 & 26 (Part 1): Conjugate Gradient</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_27b_29_Nonconvex_Optimization.html" class="module-nav-btn">Lectures 27 (Part 2) to 29: Nonconvex Optimization &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

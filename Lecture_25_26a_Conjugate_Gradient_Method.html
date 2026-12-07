@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 25 & 26 (Part 1): Conjugate Gradient Method | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#history">1. History & The Linear System Connection</a></li>
+        <li><a href="#conjugacy">2. The Concept of A-Conjugate Directions</a></li>
+        <li><a href="#decoupling">3. Decoupling the Quadratic Function</a></li>
+        <li><a href="#exact-step">4. The Optimal Step Size Formula</a></li>
+        <li><a href="#cg-algorithm">5. The Conjugate Gradient Algorithm</a></li>
+        <li><a href="#krylov">6. Krylov Subspaces & Computational Efficiency</a></li>
+        <li><a href="#convergence-bound">7. Theoretical Convergence Bound</a></li>
+        <li><a href="#takeaways">8. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">9. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 25 & 26 (Part 1): Conjugate Gradient Method</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 15 | Hestenes-Stiefel CG, A-Conjugacy, Krylov Subspaces, Finite Termination & √κ Rate</span>
+      </div>
+
+      <section id="history">
+        <h2>1. History & The Linear System Connection</h2>
+        <p>
+          The <strong>Conjugate Gradient (CG) Method</strong> was originally developed in 1952 by Magnus Hestenes and Eduard Stiefel as an iterative technique for solving large linear systems:
+          $$A x = b$$
+          where $A \in \mathbb{R}^{n \times n}$ is a symmetric positive definite (SPD) matrix ($A = A^T \succ 0$) and $b \in \mathbb{R}^n$.
+        </p>
+        <p>
+          In the 1960s, Fletcher and Reeves generalized CG to non-linear optimization. The foundational link between linear algebra and optimization is:
+        </p>
+        <div class="box theorem">
+          <div class="box-title">Equivalence: Linear Systems $\iff$ Quadratic Optimization</div>
+          <p>
+            Solving the linear system $A x = b$ for symmetric positive definite $A \succ 0$ is mathematically <strong>identical</strong> to finding the unique global minimizer of the strictly convex quadratic:
+            $$f(x) = \frac{1}{2} x^T A x - b^T x$$
+          </p>
+        </div>
+        <p>
+          <em>Proof:</em> $\nabla f(x) = A x - b$. By FONC/Convexity, the global minimum occurs precisely where $\nabla f(x) = 0 \iff A x = b$.
+        </p>
+      </section>
+
+      <section id="conjugacy">
+        <h2>2. The Concept of $A$-Conjugate Directions</h2>
+        <div class="box definition">
+          <div class="box-title">Definition: $A$-Conjugate Vectors</div>
+          <p>
+            Let $A \in \mathbb{R}^{n \times n}$ be a symmetric positive definite matrix. A set of non-zero vectors $\{p_0, p_1, \dots, p_{k-1}\} \subset \mathbb{R}^n$ is said to be <strong>$A$-conjugate</strong> (or mutually orthogonal with respect to $A$) if:
+            $$p_i^T A p_j = 0 \quad \text{for all } i \ne j$$
+          </p>
+        </div>
+        <p>
+          <em>Geometric Intuition:</em> Conjugacy is simply standard Euclidean orthogonality under the distorted geometry induced by matrix $A$. If we define the inner product $\langle u, v \rangle_A = u^T A v$, then $A$-conjugacy simply means $\langle p_i, p_j \rangle_A = 0$.
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Linear Independence of Conjugate Directions</div>
+          <p>
+            If $A \succ 0$ and non-zero vectors $\{p_0, p_1, \dots, p_{k-1}\}$ are mutually $A$-conjugate, then they are <strong>linearly independent</strong>.
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              Suppose $\sum_{j=0}^{k-1} c_j p_j = 0$ for some scalars $c_j$.
+              <br>
+              Multiply both sides by $p_i^T A$ for any fixed index $i \in \{0, \dots, k-1\}$:
+              $$p_i^T A \left( \sum_{j=0}^{k-1} c_j p_j \right) = \sum_{j=0}^{k-1} c_j (p_i^T A p_j) = 0$$
+              Because the directions are $A$-conjugate, every term in the sum vanishes except when $j = i$:
+              $$c_i (p_i^T A p_i) = 0$$
+              Since $A \succ 0$ and $p_i \ne 0$, the quadratic form $p_i^T A p_i > 0$.
+              Therefore, $c_i = 0$.
+              Because this holds for every $i \in \{0, \dots, k-1\}$, the vectors are linearly independent. $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="decoupling">
+        <h2>3. Decoupling the Quadratic Function</h2>
+        <p>
+          Why is conjugacy so powerful?
+          <br>
+          In standard Gradient Descent, minimizing along direction $v_1$ and then minimizing along direction $v_2$ can "spoil" the progress made along $v_1$, forcing the algorithm to revisit the first direction over and over (zig-zagging).
+        </p>
+        <p>
+          Conjugate directions <strong>completely decouple</strong> the quadratic objective:
+        </p>
+        <div class="box insight">
+          <div class="box-title">The Magic of Conjugate Subspace Minimization</div>
+          <p>
+            If we perform exact line searches along $n$ mutually $A$-conjugate directions $\{p_0, p_1, \dots, p_{n-1}\}$:
+            $$x_{k+1} = x_k + \alpha_k p_k$$
+            minimizing along $p_k$ <em>never undoes</em> the minimization achieved along previous directions $p_0, \dots, p_{k-1}$!
+            <br>
+            After $k$ steps, $x_k$ is the exact global minimizer of $f(x)$ over the entire $k$-dimensional affine subspace $x_0 + \text{span}\{p_0, \dots, p_{k-1}\}$.
+            <br>
+            Consequently, in exact arithmetic, <strong>the algorithm is guaranteed to reach the exact global optimizer $x^*$ in at most $n$ iterations!</strong>
+          </p>
+        </div>
+      </section>
+
+      <section id="exact-step">
+        <h2>4. The Optimal Step Size Formula</h2>
+        <p>
+          At step $k$, we update $x_{k+1} = x_k + \alpha_k p_k$. Define the <strong>residual</strong> (negative gradient):
+          $$r_k = b - A x_k = -\nabla f(x_k)$$
+        </p>
+        <p>
+          We choose $\alpha_k$ to minimize $f(x_k + \alpha p_k)$ exactly:
+          $$\frac{d}{d\alpha} f(x_k + \alpha p_k) = \nabla f(x_k + \alpha p_k)^T p_k = (A(x_k + \alpha p_k) - b)^T p_k = 0$$
+          $$(A x_k - b)^T p_k + \alpha p_k^T A p_k = 0 \implies - r_k^T p_k + \alpha p_k^T A p_k = 0$$
+        </p>
+        <div class="box definition">
+          <div class="box-title">Formula: Optimal Step Size $\alpha_k$</div>
+          <p>
+            $$\alpha_k = \frac{r_k^T p_k}{p_k^T A p_k} = \frac{r_k^T r_k}{p_k^T A p_k}$$
+          </p>
+        </div>
+      </section>
+
+      <section id="cg-algorithm">
+        <h2>5. The Conjugate Gradient Algorithm</h2>
+        <p>
+          How do we generate conjugate directions on the fly without storing all previous vectors?
+          <br>
+          Hestenes and Stiefel discovered a miraculous recurrence: each new search direction $p_{k+1}$ can be constructed by combining the new residual $r_{k+1}$ with <em>only the immediately preceding direction $p_k$</em>!
+          $$p_{k+1} = r_{k+1} + \beta_k p_k$$
+        </p>
+        <p>
+          To enforce $A$-conjugacy ($p_{k+1}^T A p_k = 0$):
+          $$(r_{k+1} + \beta_k p_k)^T A p_k = 0 \implies \beta_k = -\frac{r_{k+1}^T A p_k}{p_k^T A p_k} = \frac{r_{k+1}^T r_{k+1}}{r_k^T r_k}$$
+        </p>
+
+        <div class="box algorithm">
+          <div class="box-title">Algorithm: Conjugate Gradient (Hestenes-Stiefel)</div>
+          <strong>Input:</strong> Initial guess $x_0 \in \mathbb{R}^n$, matrix $A \succ 0$, vector $b \in \mathbb{R}^n$, tolerance $\epsilon > 0$.<br>
+          <br>
+          1: Compute initial residual: $r_0 = b - A x_0$<br>
+          2: Set initial search direction: $p_0 = r_0$<br>
+          3: Set $k = 0$<br>
+          4: <strong>while</strong> $\|r_k\|_2 > \epsilon$ <strong>and</strong> $k < n$ <strong>do</strong><br>
+          5: &nbsp;&nbsp;&nbsp;&nbsp;Compute matrix-vector product: $v_k = A p_k$<br>
+          6: &nbsp;&nbsp;&nbsp;&nbsp;Compute step size: $\alpha_k = \frac{r_k^T r_k}{p_k^T v_k}$<br>
+          7: &nbsp;&nbsp;&nbsp;&nbsp;Update iterate: $x_{k+1} = x_k + \alpha_k p_k$<br>
+          8: &nbsp;&nbsp;&nbsp;&nbsp;Update residual: $r_{k+1} = r_k - \alpha_k v_k$<br>
+          9: &nbsp;&nbsp;&nbsp;&nbsp;Compute momentum scalar: $\beta_k = \frac{r_{k+1}^T r_{k+1}}{r_k^T r_k}$<br>
+          10: &nbsp;&nbsp;&nbsp;&nbsp;Update conjugate direction: $p_{k+1} = r_{k+1} + \beta_k p_k$<br>
+          11: &nbsp;&nbsp;&nbsp;&nbsp;$k \leftarrow k + 1$<br>
+          12: <strong>end while</strong><br>
+          13: <strong>return</strong> $x_k$
+        </div>
+      </section>
+
+      <section id="krylov">
+        <h2>6. Krylov Subspaces & Computational Efficiency</h2>
+        <div class="box insight">
+          <div class="box-title">Why CG is a Computational Masterpiece</div>
+          <ul>
+            <li><strong>Single Matrix-Vector Product:</strong> Each iteration requires only <strong>one</strong> multiplication of $A$ times a vector ($A p_k$). It <em>never</em> forms $A^{-1}$ or modifies $A$.</li>
+            <li><strong>Minimal Storage:</strong> Requires storing only four vectors ($x, r, p, Ap$). Memory complexity is strictly $\mathcal{O}(n)$, identical to Gradient Descent!</li>
+            <li><strong>Krylov Subspace Property:</strong> The iterate $x_k$ generated after $k$ steps minimizes the quadratic error $\|x - x^*\|_A$ over the $k$-th <strong>Krylov subspace</strong>:
+              $$\mathcal{K}_k(A, r_0) = \text{span}\{r_0, A r_0, A^2 r_0, \dots, A^{k-1} r_0\}$$
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="convergence-bound">
+        <h2>7. Theoretical Convergence Bound</h2>
+        <p>
+          Even when $n$ is massive (e.g. $n = 10^7$) so that running $n$ steps is out of the question, CG functions as an extraordinary iterative method whose error drops exponentially:
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Convergence Bound of Conjugate Gradient</div>
+          <p>
+            Let $A \succ 0$ with condition number $\kappa = \frac{\lambda_{\max}(A)}{\lambda_{\min}(A)}$.
+            <br>
+            Then for any $k \ge 0$, the error in the $A$-norm ($\|z\|_A = \sqrt{z^T A z}$) satisfies:
+            $$\|x_k - x^*\|_A \le 2 \left( \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1} \right)^k \|x_0 - x^*\|_A$$
+          </p>
+        </div>
+        <p>
+          Notice that the convergence rate depends on $\sqrt{\kappa}$, perfectly matching the accelerated speedup of Polyak Momentum and Nesterov Acceleration!
+        </p>
+      </section>
+
+      <section id="takeaways">
+        <h2>8. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>Equivalence:</strong> $A x = b \iff \min \frac{1}{2} x^T A x - b^T x$ for $A \succ 0$.</li>
+            <li><strong>$A$-Conjugacy:</strong> $p_i^T A p_j = 0$ for $i \ne j$. Conjugate directions decouple optimization.</li>
+            <li><strong>Finite termination:</strong> Reaches the exact solution in at most $n$ iterations in exact arithmetic.</li>
+            <li><strong>Short recurrence:</strong> $p_{k+1} = r_{k+1} + \beta_k p_k$ with $\beta_k = \frac{\|r_{k+1}\|^2}{\|r_k\|^2}$. No need to store previous directions!</li>
+            <li><strong>Cost:</strong> Exactly 1 matrix-vector product per iteration; $\mathcal{O}(n)$ storage.</li>
+            <li><strong>Error bound:</strong> $\|x_k - x^*\|_A \le 2 \left( \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1} \right)^k \|x_0 - x^*\|_A$.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>9. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Verifying Conjugacy</h4>
+          <p>
+            Let $A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$.
+            <br>
+            (a) If $p_0 = \begin{pmatrix} 1 \\ 0 \end{pmatrix}$, find a non-zero vector $p_1 = \begin{pmatrix} u \\ 1 \end{pmatrix}$ that is $A$-conjugate to $p_0$.
+            <br>
+            (b) Verify that $p_0$ and $p_1$ are linearly independent.
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                <br>
+                (a) We require $p_0^T A p_1 = 0$:
+                $$p_0^T A = \begin{pmatrix} 1 & 0 \end{pmatrix} \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix} = \begin{pmatrix} 3 & 1 \end{pmatrix}$$
+                $$p_0^T A p_1 = \begin{pmatrix} 3 & 1 \end{pmatrix} \begin{pmatrix} u \\ 1 \end{pmatrix} = 3u + 1 = 0 \implies u = -\frac{1}{3}$$
+                Thus $p_1 = \begin{pmatrix} -1/3 \\ 1 \end{pmatrix}$.
+                <br>
+                (b) Compute determinant:
+                $$\det \begin{pmatrix} 1 & -1/3 \\ 0 & 1 \end{pmatrix} = 1(1) - 0(-1/3) = 1 \ne 0$$
+                The vectors are linearly independent!
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_23_24_Accelerated_Gradient_Descent.html" class="module-nav-btn">&larr; Lectures 23 & 24: Accelerated Gradient Descent</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_26b_27a_Strong_Convexity_Insights.html" class="module-nav-btn">Lectures 26 (Part 2) & 27 (Part 1): Strong Convexity & Insights &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

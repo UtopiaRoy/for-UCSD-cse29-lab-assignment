@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 6: Equivalent Conditions of Convex Functions & Monotonicity | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#overview">1. The Hierarchy of Convexity Characterizations</a></li>
+        <li><a href="#first-order">2. First-Order Condition (Supporting Hyperplane)</a></li>
+        <li><a href="#second-order">3. Second-Order Condition (Hessian PSD)</a></li>
+        <li><a href="#psd-matrices">4. Positive Semidefinite Matrices & Verification</a></li>
+        <li><a href="#monotonicity">5. Monotonicity of the Gradient Operator</a></li>
+        <li><a href="#takeaways">6. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">7. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lecture 6: Equivalent Conditions of Convex Functions & Monotonicity</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 4 | First-Order Tangent Plane Condition, Second-Order Hessian Condition & Monotone Gradient Operators</span>
+      </div>
+
+      <section id="overview">
+        <h2>1. The Hierarchy of Convexity Characterizations</h2>
+        <p>
+          Testing whether a function is convex directly through the zeroth-order secant definition ($f((1-\alpha)x + \alpha y) \le (1-\alpha)f(x) + \alpha f(y)$) can be algebraically tedious. Fortunately, whenever our function possesses derivatives, multivariable calculus provides two equivalent conditions:
+        </p>
+        <div class="box insight">
+          <div class="box-title">The Three Pillars of Convexity</div>
+          <ul>
+            <li><strong>0th-Order:</strong> Secant line lies above the graph everywhere.</li>
+            <li><strong>1st-Order ($C^1$):</strong> Tangent plane lies <em>below</em> the graph everywhere ($f(y) \ge f(x) + \nabla f(x)^T(y - x)$).</li>
+            <li><strong>2nd-Order ($C^2$):</strong> The Hessian matrix is Positive Semidefinite everywhere ($\nabla^2 f(x) \succeq 0$).</li>
+            <li><strong>Operator View ($C^1$):</strong> The gradient mapping $\nabla f$ is a <em>monotone operator</em> ($\langle \nabla f(y) - \nabla f(x), y - x \rangle \ge 0$).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="first-order">
+        <h2>2. First-Order Condition (Supporting Hyperplane)</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: First-Order Condition for Convexity</div>
+          <p>
+            Let $U \subseteq \mathbb{R}^n$ be an open convex set, and let $f: U \to \mathbb{R}$ be continuously differentiable ($C^1$).
+            <br>
+            Then $f$ is convex on $U$ if and only if for all $x, y \in U$:
+            $$f(y) \ge f(x) + \nabla f(x)^T (y - x)$$
+          </p>
+        </div>
+
+        <!-- SVG Illustration of First-Order Condition -->
+        <div style="text-align: center; margin: 2rem 0;">
+          <svg viewBox="0 0 650 320" width="100%" height="auto" style="max-width: 600px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow);">
+            <!-- Axes -->
+            <line x1="60" y1="270" x2="600" y2="270" stroke="#94a3b8" stroke-width="1.5" />
+            <line x1="80" y1="40" x2="80" y2="290" stroke="#94a3b8" stroke-width="1.5" />
+            
+            <!-- Convex Curve f(y) -->
+            <path d="M 100,240 Q 280,270 540,60" fill="none" stroke="#2563eb" stroke-width="3" />
+            <text x="550" y="70" fill="#2563eb" font-weight="bold" font-size="15">f(y)</text>
+
+            <!-- Tangent Line at x=250 -->
+            <!-- f(250) ~ 250, slope is slight positive -->
+            <line x1="100" y1="280" x2="480" y2="175" stroke="#ef4444" stroke-width="2.5" />
+            <text x="440" y="165" fill="#ef4444" font-weight="bold" font-size="13">Tangent: f(x) + ∇f(x)ᵀ(y - x)</text>
+
+            <!-- Point of tangency x -->
+            <circle cx="260" cy="235" r="5" fill="#ef4444" />
+            <line x1="260" y1="235" x2="260" y2="270" stroke="#94a3b8" stroke-dasharray="3,3" />
+            <text x="255" y="290" fill="#64748b" font-weight="bold" font-size="13">x</text>
+
+            <!-- Test point y -->
+            <circle cx="450" cy="115" r="5" fill="#2563eb" />
+            <circle cx="450" cy="183" r="5" fill="#ef4444" />
+            <line x1="450" y1="115" x2="450" y2="270" stroke="#94a3b8" stroke-dasharray="3,3" />
+            <text x="445" y="290" fill="#64748b" font-weight="bold" font-size="13">y</text>
+
+            <!-- Vertical gap between tangent and curve -->
+            <line x1="450" y1="183" x2="450" y2="120" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrow)" />
+            <text x="460" y="150" fill="#10b981" font-weight="bold" font-size="12">Gap ≥ 0</text>
+          </svg>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">
+            Figure 4.1: The first-order Taylor approximation provides a global underestimator of $f(y)$.
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof of First-Order Condition</summary>
+          <div class="proof-content">
+            <p><strong>Part 1 ($\implies$): Convexity implies the First-Order Condition</strong></p>
+            <p>
+              Suppose $f$ is convex. For any $x, y \in U$ and any $t \in (0, 1]$, the point $z_t = x + t(y - x) = (1 - t)x + t y \in U$.
+              By convexity:
+              $$f(x + t(y - x)) \le (1 - t) f(x) + t f(y) = f(x) + t (f(y) - f(x))$$
+              Subtract $f(x)$ from both sides and divide by $t > 0$:
+              $$\frac{f(x + t(y - x)) - f(x)}{t} \le f(y) - f(x)$$
+              Now take the limit as $t \to 0^+$. The left-hand side is precisely the directional derivative:
+              $$\lim_{t \to 0^+} \frac{f(x + t(y - x)) - f(x)}{t} = \nabla f(x)^T(y - x)$$
+              Therefore:
+              $$\nabla f(x)^T(y - x) \le f(y) - f(x) \iff f(y) \ge f(x) + \nabla f(x)^T(y - x)$$
+            </p>
+            <p><strong>Part 2 ($\impliedby$): The First-Order Condition implies Convexity</strong></p>
+            <p>
+              Suppose $f(y) \ge f(x) + \nabla f(x)^T(y - x)$ holds for all $x, y \in U$.
+              Let $x, y \in U$ and $\alpha \in [0, 1]$. Define $z = (1 - \alpha) x + \alpha y \in U$.
+              Apply the first-order condition taking $z$ as the base point:
+              $$f(x) \ge f(z) + \nabla f(z)^T(x - z) \tag{1}$$
+              $$f(y) \ge f(z) + \nabla f(z)^T(y - z) \tag{2}$$
+              Multiply inequality (1) by $(1 - \alpha) \ge 0$ and inequality (2) by $\alpha \ge 0$, then sum them:
+              $$(1 - \alpha) f(x) + \alpha f(y) \ge (1 - \alpha) f(z) + \alpha f(z) + \nabla f(z)^T \left[ (1 - \alpha)(x - z) + \alpha(y - z) \right]$$
+              Notice that $(1 - \alpha) f(z) + \alpha f(z) = f(z)$.
+              Now look at the bracketed vector expression:
+              $$(1 - \alpha)(x - z) + \alpha(y - z) = (1 - \alpha) x + \alpha y - (1 - \alpha + \alpha) z = z - z = 0$$
+              The gradient term vanishes completely!
+              $$(1 - \alpha) f(x) + \alpha f(y) \ge f(z) = f((1 - \alpha) x + \alpha y)$$
+              This is precisely the definition of convexity. $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="second-order">
+        <h2>3. Second-Order Condition (Hessian PSD)</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Second-Order Condition for Convexity</div>
+          <p>
+            Let $U \subseteq \mathbb{R}^n$ be an open convex set, and let $f: U \to \mathbb{R}$ be twice continuously differentiable ($C^2$).
+            <br>
+            Then $f$ is convex on $U$ if and only if its Hessian matrix is <strong>Positive Semidefinite (PSD)</strong> at every point in $U$:
+            $$\nabla^2 f(x) \succeq 0 \quad \text{for all } x \in U$$
+          </p>
+        </div>
+
+        <details class="proof-box">
+          <summary>Click to view Proof via Taylor's Theorem</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. <strong>($\impliedby$):</strong> Suppose $\nabla^2 f(z) \succeq 0$ for all $z \in U$.
+              By Taylor's theorem with Mean Value remainder, for any $x, y \in U$:
+              $$f(y) = f(x) + \nabla f(x)^T(y - x) + \frac{1}{2} (y - x)^T \nabla^2 f(\xi) (y - x)$$
+              for some $\xi$ on the line segment connecting $x$ and $y$.
+              Since $\nabla^2 f(\xi) \succeq 0$, the quadratic form $\frac{1}{2}(y - x)^T \nabla^2 f(\xi)(y - x) \ge 0$.
+              Therefore:
+              $$f(y) \ge f(x) + \nabla f(x)^T(y - x)$$
+              By the first-order condition, $f$ is convex.
+            </p>
+            <p>
+              2. <strong>($\implies$):</strong> Conversely, suppose $f$ is convex. For any $x \in U$ and any direction vector $v \in \mathbb{R}^n$, choose $t > 0$ small enough such that $x + tv \in U$.
+              Taylor's expansion at $x$ gives:
+              $$f(x + tv) = f(x) + t \nabla f(x)^T v + \frac{t^2}{2} v^T \nabla^2 f(x) v + o(t^2)$$
+              By the first-order condition for convexity, $f(x + tv) \ge f(x) + t \nabla f(x)^T v$.
+              Subtracting $f(x) + t \nabla f(x)^T v$ from both sides:
+              $$\frac{t^2}{2} v^T \nabla^2 f(x) v + o(t^2) \ge 0$$
+              Divide by $t^2 > 0$ and let $t \to 0^+$:
+              $$v^T \nabla^2 f(x) v \ge 0$$
+              Since $v$ was arbitrary, $\nabla^2 f(x) \succeq 0$. $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="psd-matrices">
+        <h2>4. Positive Semidefinite Matrices & Verification</h2>
+        <div class="box definition">
+          <div class="box-title">Definition: Positive Semidefinite (PSD) & Positive Definite (PD)</div>
+          <p>
+            A symmetric real matrix $A \in \mathbb{R}^{n \times n}$ is:
+          </p>
+          <ul>
+            <li><strong>Positive Semidefinite ($A \succeq 0$):</strong> if $v^T A v \ge 0$ for all $v \in \mathbb{R}^n$, or equivalently, all eigenvalues $\lambda_i(A) \ge 0$.</li>
+            <li><strong>Positive Definite ($A \succ 0$):</strong> if $v^T A v > 0$ for all non-zero $v \ne 0$, or equivalently, all eigenvalues $\lambda_i(A) > 0$.</li>
+          </ul>
+        </div>
+
+        <div class="box example">
+          <div class="box-title">Example (from Lecture 6 Slides): Quadratic Form PSD Test</div>
+          <p>
+            Check whether the following matrix is PSD:
+            $$A = \begin{pmatrix} 2 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 1 & 2 \end{pmatrix}$$
+          </p>
+          <p>
+            <strong>Method 1: Direct Quadratic Form Expansion</strong>
+            <br>
+            For any $v = (x_1, x_2, x_3)^T \in \mathbb{R}^3$:
+            $$v^T A v = 2 x_1^2 + 2 x_2^2 + 2 x_3^2 + 2 x_1 x_2 + 2 x_2 x_3$$
+            Complete the square:
+            $$= x_1^2 + (x_1^2 + 2 x_1 x_2 + x_2^2) + (x_2^2 + 2 x_2 x_3 + x_3^2) + x_3^2$$
+            $$= x_1^2 + (x_1 + x_2)^2 + (x_2 + x_3)^2 + x_3^2 \ge 0$$
+            Since this is a sum of perfect squares, $v^T A v \ge 0$ for all $v$.
+            Furthermore, if $v^T A v = 0$, we must have $x_1 = 0$, $x_3 = 0$, and $(x_1 + x_2) = 0 \implies x_2 = 0$. Hence $v = 0$.
+            Thus $A$ is strictly <strong>Positive Definite ($A \succ 0$)</strong>!
+          </p>
+          <p>
+            <strong>Method 2: Eigenvalues</strong>
+            <br>
+            Solve $\det(A - \lambda I) = 0$:
+            $$\det \begin{pmatrix} 2 - \lambda & 1 & 0 \\ 1 & 2 - \lambda & 1 \\ 0 & 1 & 2 - \lambda \end{pmatrix} = (2 - \lambda) \left[ (2 - \lambda)^2 - 1 \right] - 1(2 - \lambda) = (2 - \lambda) \left[ (2 - \lambda)^2 - 2 \right] = 0$$
+            The eigenvalues are:
+            $$\lambda_1 = 2, \quad \lambda_2 = 2 - \sqrt{2} \approx 0.586 > 0, \quad \lambda_3 = 2 + \sqrt{2} \approx 3.414 > 0$$
+            All eigenvalues are strictly positive, confirming $A \succ 0$.
+          </p>
+        </div>
+      </section>
+
+      <section id="monotonicity">
+        <h2>5. Monotonicity of the Gradient Operator</h2>
+        <div class="box definition">
+          <div class="box-title">Definition: Monotone Vector Mapping</div>
+          <p>
+            A vector-valued mapping $g: \mathbb{R}^n \to \mathbb{R}^n$ is called <strong>monotone</strong> if for all $x, y \in \text{dom}(g)$:
+            $$\langle g(y) - g(x), y - x \rangle \ge 0$$
+          </p>
+          <p>
+            In the 1D scalar case ($n=1$), this reduces to $(g(y) - g(x))(y - x) \ge 0$, which states that $g$ is a monotonically non-decreasing function.
+          </p>
+        </div>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Convexity $\iff$ Gradient Monotonicity</div>
+          <p>
+            A continuously differentiable function $f: U \to \mathbb{R}$ on open convex $U$ is convex if and only if its gradient mapping $\nabla f: U \to \mathbb{R}^n$ is a <strong>monotone operator</strong>:
+            $$\langle \nabla f(y) - \nabla f(x), y - x \rangle \ge 0 \quad \forall x, y \in U$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof of Gradient Monotonicity</summary>
+          <div class="proof-content">
+            <p><strong>Proof ($\implies$):</strong></p>
+            <p>
+              By the first-order condition for convexity:
+              $$f(y) \ge f(x) + \nabla f(x)^T(y - x) \tag{A}$$
+              Swap the roles of $x$ and $y$:
+              $$f(x) \ge f(y) + \nabla f(y)^T(x - y) \tag{B}$$
+              Add inequalities (A) and (B) together:
+              $$f(y) + f(x) \ge f(x) + f(y) + \nabla f(x)^T(y - x) + \nabla f(y)^T(x - y)$$
+              Subtract $f(x) + f(y)$ from both sides:
+              $$0 \ge \nabla f(x)^T(y - x) - \nabla f(y)^T(y - x) = - (\nabla f(y) - \nabla f(x))^T(y - x)$$
+              Multiply by $-1$ (which reverses the inequality):
+              $$\langle \nabla f(y) - \nabla f(x), y - x \rangle \ge 0$$
+              This confirms that $\nabla f$ is a monotone operator! $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="takeaways">
+        <h2>6. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>First-Order:</strong> $f(y) \ge f(x) + \nabla f(x)^T(y - x)$. The tangent plane is a global underestimator.</li>
+            <li><strong>Second-Order:</strong> $\nabla^2 f(x) \succeq 0$. The Hessian is Positive Semidefinite everywhere.</li>
+            <li><strong>Strict convexity:</strong> $\nabla^2 f(x) \succ 0 \implies$ strict convexity. (Warning: $f(x) = x^4$ is strictly convex but $f''(0) = 0$).</li>
+            <li><strong>Monotonicity:</strong> $\langle \nabla f(y) - \nabla f(x), y - x \rangle \ge 0$. The multidimensional analog of a non-decreasing derivative.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>7. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Checking Convexity via the Hessian</h4>
+          <p>
+            Determine whether $f(x_1, x_2) = x_1^4 + x_1 x_2 + x_2^2$ is convex on $\mathbb{R}^2$.
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                Compute the gradient:
+                $$\nabla f(x) = \begin{pmatrix} 4 x_1^3 + x_2 \\ x_1 + 2 x_2 \end{pmatrix}$$
+                Compute the Hessian:
+                $$\nabla^2 f(x) = \begin{pmatrix} 12 x_1^2 & 1 \\ 1 & 2 \end{pmatrix}$$
+                For $\nabla^2 f(x)$ to be PSD for all $(x_1, x_2)$, its leading principal minors must be non-negative:
+                <br>
+                1. First minor: $M_1 = 12 x_1^2 \ge 0$, which holds for all $x_1$.
+                <br>
+                2. Second minor (determinant): $\det(\nabla^2 f(x)) = (12 x_1^2)(2) - (1)(1) = 24 x_1^2 - 1$.
+                <br>
+                Notice that if $x_1 = 0$, $\det(\nabla^2 f(0, x_2)) = -1 < 0$!
+                At $(0, 0)$, the Hessian is $\begin{pmatrix} 0 & 1 \\ 1 & 2 \end{pmatrix}$, which has eigenvalues $\lambda = 1 \pm \sqrt{2}$ (one positive, one negative).
+                Because the Hessian has a negative eigenvalue at $(0, 0)$, it is <strong>indefinite</strong>.
+                Therefore, $f$ is <strong>NOT convex</strong> on $\mathbb{R}^2$.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_04b_05_Convex_Optimization_Multivariate_Calculus.html" class="module-nav-btn">&larr; Lectures 4 (Part 2) & 5: Convex Properties & Calculus</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_07_Gradient_Descent.html" class="module-nav-btn">Lecture 7: Gradient Descent Fundamentals &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

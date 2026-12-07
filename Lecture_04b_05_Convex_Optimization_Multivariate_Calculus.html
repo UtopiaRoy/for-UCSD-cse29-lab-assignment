@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 4 (Part 2) & 5: Convex Optimization Properties & Multivariable Calculus Review | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#local-is-global">1. The "Local-is-Global" Theorem</a></li>
+        <li><a href="#uniqueness">2. Uniqueness under Strict Convexity</a></li>
+        <li><a href="#gradient-directional">3. The Gradient & Directional Derivatives</a></li>
+        <li><a href="#steepest-descent">4. Steepest Ascent and Descent</a></li>
+        <li><a href="#matrix-calculus">5. Matrix Calculus & The Hessian</a></li>
+        <li><a href="#taylor">6. Multivariable Taylor's Theorem</a></li>
+        <li><a href="#takeaways">7. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">8. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 4 (Part 2) & 5: Convex Optimization Properties & Multivariable Calculus Review</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 3 | Fundamental Optimality Theorem, Cauchy-Schwarz, Gradients & Taylor Expansions</span>
+      </div>
+
+      <section id="local-is-global">
+        <h2>1. The Fundamental Theorem of Convex Optimization</h2>
+        <p>
+          In non-convex optimization, algorithms can easily be deceived by local valleys that are vastly inferior to the global minimum. The mathematical magic of convex optimization is that <em>local traps cannot exist</em>.
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Local Minimizers are Global Minimizers</div>
+          <p>
+            Consider the optimization problem:
+            $$\min_{x \in S} f(x)$$
+            where $S \subseteq \mathbb{R}^n$ is a convex set and $f: S \to \mathbb{R}$ is a convex function.
+            <br>
+            If $x^* \in S$ is a <strong>local minimizer</strong> of $f$ on $S$, then $x^*$ is necessarily a <strong>global minimizer</strong> of $f$ on $S$.
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof by Contradiction (Prof. Lijun Ding's Blackboard Proof)</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. Suppose by contradiction that $x^* \in S$ is a local minimizer, but <em>not</em> a global minimizer.
+            </p>
+            <p>
+              2. Because $x^*$ is not a global minimizer, there must exist some point $z \in S$ with a strictly smaller objective value:
+              $$f(z) < f(x^*)$$
+            </p>
+            <p>
+              3. Now construct the line segment connecting $x^*$ and $z$. For any $\alpha \in (0, 1)$, define:
+              $$x_\alpha = (1 - \alpha) x^* + \alpha z$$
+              Since $S$ is a convex set and $x^*, z \in S$, we have $x_\alpha \in S$ for all $\alpha \in (0, 1)$.
+            </p>
+            <p>
+              4. By the convexity of the function $f$:
+              $$f(x_\alpha) = f((1 - \alpha) x^* + \alpha z) \le (1 - \alpha) f(x^*) + \alpha f(z)$$
+              Rewrite this inequality by grouping terms:
+              $$f(x_\alpha) \le f(x^*) + \alpha \left( f(z) - f(x^*) \right)$$
+            </p>
+            <p>
+              5. Since $f(z) < f(x^*)$, the quantity $(f(z) - f(x^*)) < 0$. Because $\alpha > 0$, it follows that:
+              $$f(x_\alpha) < f(x^*) \quad \text{for all } \alpha \in (0, 1)$$
+            </p>
+            <p>
+              6. Now compute the distance between $x_\alpha$ and $x^*$:
+              $$\|x_\alpha - x^*\| = \|(1 - \alpha) x^* + \alpha z - x^*\| = \|\alpha(z - x^*)\| = \alpha \|z - x^*\|$$
+              As $\alpha \to 0^+$, the distance $\|x_\alpha - x^*\| \to 0$.
+            </p>
+            <p>
+              7. By definition of a local minimizer, there exists some neighborhood $B_\epsilon(x^*)$ of radius $\epsilon > 0$ such that $f(x^*) \le f(x)$ for all $x \in S \cap B_\epsilon(x^*)$.
+              <br>
+              However, if we pick $\alpha = \frac{\epsilon}{2 \|z - x^*\|} \in (0, 1)$, then:
+              $$\|x_\alpha - x^*\| = \frac{\epsilon}{2} < \epsilon \implies x_\alpha \in B_\epsilon(x^*)$$
+              Yet step 5 showed that $f(x_\alpha) < f(x^*)$, which directly violates the definition of a local minimizer!
+            </p>
+            <p>
+              8. This contradiction proves our assumption was false. Therefore, $x^*$ must be a global minimizer. $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="uniqueness">
+        <h2>2. Uniqueness under Strict Convexity</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Unique Minimizer of Strictly Convex Functions</div>
+          <p>
+            If $f: S \to \mathbb{R}$ is <strong>strictly convex</strong> on a convex set $S \subseteq \mathbb{R}^n$, then its global minimizer (if it exists) is <strong>unique</strong>.
+          </p>
+        </div>
+        <p>
+          <em>Proof sketch:</em> If two distinct minimizers $x^* \ne y^*$ existed with $f(x^*) = f(y^*) = f^*$, then by strict convexity, the midpoint $z = \frac{1}{2}x^* + \frac{1}{2}y^*$ would satisfy $f(z) < \frac{1}{2}f^* + \frac{1}{2}f^* = f^*$, contradicting the minimality of $f^*$.
+        </p>
+      </section>
+
+      <section id="gradient-directional">
+        <h2>3. The Gradient Vector & Directional Derivatives</h2>
+        <p>
+          To navigate optimization landscapes, algorithms rely on calculus.
+        </p>
+
+        <div class="box definition">
+          <div class="box-title">Definition: Gradient Vector</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be a differentiable scalar function. The <strong>gradient</strong> of $f$ at $x$, denoted $\nabla f(x)$, is the column vector of partial derivatives:
+            $$\nabla f(x) = \begin{pmatrix} \frac{\partial f}{\partial x_1} \\ \frac{\partial f}{\partial x_2} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{pmatrix} \in \mathbb{R}^n$$
+          </p>
+        </div>
+
+        <div class="box definition">
+          <div class="box-title">Definition: Directional Derivative</div>
+          <p>
+            Let $u \in \mathbb{R}^n$ be a unit vector ($\|u\|_2 = 1$). The <strong>directional derivative</strong> of $f$ at $x$ in the direction of $u$, denoted $D_u f(x)$, represents the instantaneous rate of change of $f$ as we move along $u$:
+            $$D_u f(x) = \lim_{h \to 0} \frac{f(x + h u) - f(x)}{h}$$
+          </p>
+        </div>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Directional Derivative via Gradient</div>
+          <p>
+            If $f$ is continuously differentiable at $x$, then for any unit vector $u$:
+            $$D_u f(x) = \nabla f(x)^T u = \langle \nabla f(x), u \rangle$$
+          </p>
+        </div>
+
+        <details class="proof-box">
+          <summary>Click to view Proof via Multivariable Chain Rule</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              Define a single-variable function $g: \mathbb{R} \to \mathbb{R}$ by $g(t) = f(x + t u)$.
+              By definition of the single-variable derivative:
+              $$g'(0) = \lim_{h \to 0} \frac{g(h) - g(0)}{h} = \lim_{h \to 0} \frac{f(x + h u) - f(x)}{h} = D_u f(x)$$
+              On the other hand, applying the multivariable chain rule to $g(t) = f(z(t))$ with $z(t) = x + t u$ (so $z'(t) = u$):
+              $$g'(t) = \sum_{i=1}^n \frac{\partial f}{\partial x_i}(x + tu) \cdot u_i = \nabla f(x + tu)^T u$$
+              Evaluating at $t = 0$:
+              $$g'(0) = \nabla f(x)^T u$$
+              Equating the two expressions gives $D_u f(x) = \nabla f(x)^T u$. $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="steepest-descent">
+        <h2>4. Steepest Ascent and Steepest Descent</h2>
+        <p>
+          In which direction should an algorithm take a step to achieve the maximum rate of decrease?
+        </p>
+        <p>
+          Let $u$ be any unit vector ($\|u\|_2 = 1$). By the geometric definition of the dot product and the <strong>Cauchy-Schwarz inequality</strong>:
+          $$D_u f(x) = \nabla f(x)^T u = \|\nabla f(x)\|_2 \|u\|_2 \cos \theta = \|\nabla f(x)\|_2 \cos \theta$$
+          where $\theta \in [0, \pi]$ is the angle between the gradient vector $\nabla f(x)$ and the direction $u$.
+        </p>
+
+        <div class="box insight">
+          <div class="box-title">Directions of Extreme Rate of Change</div>
+          <ul>
+            <li><strong>Steepest Ascent ($\theta = 0$):</strong> When $\cos \theta = 1$, the directional derivative is maximized at $+\|\nabla f(x)\|_2$. This occurs along the unit vector:
+              $$u_{\text{ascent}} = +\frac{\nabla f(x)}{\|\nabla f(x)\|_2}$$
+              <em>The gradient points in the direction of greatest instantaneous increase.</em>
+            </li>
+            <li><strong>Steepest Descent ($\theta = \pi$):</strong> When $\cos \theta = -1$, the directional derivative is minimized at $-\|\nabla f(x)\|_2$. This occurs along:
+              $$u_{\text{descent}} = -\frac{\nabla f(x)}{\|\nabla f(x)\|_2}$$
+              <em>The negative gradient points in the direction of greatest instantaneous decrease.</em>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="matrix-calculus">
+        <h2>5. Matrix Calculus & The Hessian Matrix</h2>
+        <p>
+          Data science models work extensively with vectors and matrices. Mastering basic matrix derivatives is essential:
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Essential Matrix Derivatives</div>
+          <ol>
+            <li><strong>Linear Form:</strong> For $f(x) = a^T x = x^T a$ with fixed $a \in \mathbb{R}^n$:
+              $$\nabla (a^T x) = a$$
+            </li>
+            <li><strong>Quadratic Form:</strong> For $f(x) = x^T A x$ with matrix $A \in \mathbb{R}^{n \times n}$:
+              $$\nabla (x^T A x) = (A + A^T) x$$
+              If $A$ is <em>symmetric</em> ($A = A^T$), this simplifies to:
+              $$\nabla (x^T A x) = 2 A x$$
+            </li>
+            <li><strong>Squared $\ell_2$ Norm:</strong> For $f(x) = \|x\|_2^2 = x^T I x$:
+              $$\nabla \|x\|_2^2 = 2 x$$
+            </li>
+          </ol>
+        </div>
+
+        <div class="box definition">
+          <div class="box-title">Definition: The Hessian Matrix</div>
+          <p>
+            For a twice-differentiable function $f: \mathbb{R}^n \to \mathbb{R}$, the <strong>Hessian</strong> $\nabla^2 f(x) \in \mathbb{R}^{n \times n}$ is the matrix of second-order partial derivatives:
+            $$\nabla^2 f(x) = \begin{pmatrix}
+              \frac{\partial^2 f}{\partial x_1^2} & \frac{\partial^2 f}{\partial x_1 \partial x_2} & \dots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\
+              \frac{\partial^2 f}{\partial x_2 \partial x_1} & \frac{\partial^2 f}{\partial x_2^2} & \dots & \frac{\partial^2 f}{\partial x_2 \partial x_n} \\
+              \vdots & \vdots & \ddots & \vdots \\
+              \frac{\partial^2 f}{\partial x_n \partial x_1} & \frac{\partial^2 f}{\partial x_n \partial x_2} & \dots & \frac{\partial^2 f}{\partial x_n^2}
+            \end{pmatrix}$$
+          </p>
+          <p>
+            By Clairaut's theorem (equality of mixed partials), if $f \in C^2$, the Hessian is always a <strong>symmetric matrix</strong>: $\nabla^2 f(x) = (\nabla^2 f(x))^T$.
+          </p>
+        </div>
+      </section>
+
+      <section id="taylor">
+        <h2>6. Multivariable Taylor's Theorem</h2>
+        <p>
+          Taylor's theorem approximates arbitrary non-linear functions locally by polynomial models.
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Multivariable Taylor's Expansion</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be twice continuously differentiable on an open convex set containing $x$ and $y$.
+            <br>
+            Then there exists a point $\xi$ on the line segment connecting $x$ and $y$ ($\xi = (1 - t)x + t y$ for some $t \in [0, 1]$) such that:
+            $$f(y) = f(x) + \nabla f(x)^T (y - x) + \frac{1}{2} (y - x)^T \nabla^2 f(\xi) (y - x)$$
+          </p>
+        </div>
+        <div class="box insight">
+          <div class="box-title">Why Taylor's Theorem Powers All Optimization</div>
+          <ul>
+            <li><strong>First-Order Approximation (Gradient Descent):</strong>
+              $$f(y) \approx f(x) + \nabla f(x)^T(y - x)$$
+              Replaces the curve locally with its tangent plane.
+            </li>
+            <li><strong>Second-Order Approximation (Newton's Method):</strong>
+              $$f(y) \approx f(x) + \nabla f(x)^T(y - x) + \frac{1}{2} (y - x)^T \nabla^2 f(x) (y - x)$$
+              Replaces the curve locally with a paraboloid (quadratic bowl).
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="takeaways">
+        <h2>7. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>Local-is-Global:</strong> For a convex function on a convex set, every local minimum is guaranteed to be a global minimum.</li>
+            <li><strong>Strict convexity:</strong> Guarantees that the global minimum is unique.</li>
+            <li><strong>Directional derivative:</strong> $D_u f(x) = \nabla f(x)^T u = \|\nabla f(x)\| \cos\theta$. Always ensure $u$ is normalized ($\|u\|_2 = 1$).</li>
+            <li><strong>Steepest descent:</strong> Points along $-\nabla f(x)$. Direction of steepest ascent points along $+\nabla f(x)$.</li>
+            <li><strong>Quadratic gradient & Hessian:</strong> For $f(x) = x^T A x$ with symmetric $A$, $\nabla f(x) = 2Ax$ and $\nabla^2 f(x) = 2A$.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>8. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Directional Derivative Computation</h4>
+          <p>
+            Let $f(x_1, x_2) = 2 x_1^2 + 3 x_1 x_2 + 4 x_2^2$.
+            <br>
+            (a) Find the gradient vector $\nabla f(x_1, x_2)$ and the Hessian matrix $\nabla^2 f(x_1, x_2)$.
+            <br>
+            (b) At the point $x = (1, 2)^T$, find the rate of change of $f$ in the direction of $v = (3, 4)^T$.
+            <br>
+            (c) What is the unit direction of steepest descent at $(1, 2)^T$, and what is the rate of change in that direction?
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                <br>
+                (a) The partial derivatives are:
+                $$\frac{\partial f}{\partial x_1} = 4 x_1 + 3 x_2, \quad \frac{\partial f}{\partial x_2} = 3 x_1 + 8 x_2$$
+                $$\nabla f(x) = \begin{pmatrix} 4 x_1 + 3 x_2 \\ 3 x_1 + 8 x_2 \end{pmatrix}$$
+                Second partials: $\frac{\partial^2 f}{\partial x_1^2} = 4$, $\frac{\partial^2 f}{\partial x_2^2} = 8$, $\frac{\partial^2 f}{\partial x_1 \partial x_2} = 3$.
+                $$\nabla^2 f(x) = \begin{pmatrix} 4 & 3 \\ 3 & 8 \end{pmatrix}$$
+                (b) At $x = (1, 2)^T$:
+                $$\nabla f(1, 2) = \begin{pmatrix} 4(1) + 3(2) \\ 3(1) + 8(2) \end{pmatrix} = \begin{pmatrix} 10 \\ 19 \end{pmatrix}$$
+                The vector $v = (3, 4)^T$ is not a unit vector ($\|v\| = \sqrt{3^2 + 4^2} = 5$). The unit direction is $u = v / \|v\| = (3/5, 4/5)^T = (0.6, 0.8)^T$.
+                $$D_u f(1, 2) = \nabla f(1, 2)^T u = 10(0.6) + 19(0.8) = 6 + 15.2 = 21.2$$
+                (c) The gradient norm is $\|\nabla f(1, 2)\|_2 = \sqrt{10^2 + 19^2} = \sqrt{100 + 361} = \sqrt{461} \approx 21.47$.
+                The unit direction of steepest descent is:
+                $$u_{\text{descent}} = -\frac{\nabla f(1, 2)}{\|\nabla f(1, 2)\|_2} = -\frac{1}{\sqrt{461}} \begin{pmatrix} 10 \\ 19 \end{pmatrix}$$
+                The rate of change in this direction is $-\|\nabla f(1, 2)\|_2 = -\sqrt{461} \approx -21.47$.
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <div class="practice-problem">
+          <h4>Problem 2: Least Squares Gradient & Hessian</h4>
+          <p>
+            In linear regression, we minimize the residual sum of squares:
+            $$f(w) = \frac{1}{2} \|X w - y\|_2^2$$
+            where $X \in \mathbb{R}^{n \times d}$, $w \in \mathbb{R}^d$, and $y \in \mathbb{R}^n$.
+            <br>
+            Using vector calculus, compute $\nabla f(w)$ and $\nabla^2 f(w)$.
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                Expand the squared $\ell_2$ norm:
+                $$f(w) = \frac{1}{2} (Xw - y)^T (Xw - y) = \frac{1}{2} \left[ w^T X^T X w - 2 y^T X w + y^T y \right]$$
+                $$= \frac{1}{2} w^T (X^T X) w - (X^T y)^T w + \frac{1}{2} \|y\|_2^2$$
+                Applying our matrix calculus identities:
+                $$\nabla \left( \frac{1}{2} w^T (X^T X) w \right) = \frac{1}{2} \cdot 2 (X^T X) w = X^T X w$$
+                $$\nabla \left( - (X^T y)^T w \right) = - X^T y$$
+                Therefore:
+                $$\nabla f(w) = X^T X w - X^T y = X^T (Xw - y)$$
+                Differentiating once more with respect to $w$:
+                $$\nabla^2 f(w) = X^T X$$
+                Since $X^T X$ is symmetric and $v^T (X^T X) v = \|X v\|_2^2 \ge 0$ for all $v$, the Hessian is positive semidefinite everywhere, proving that linear least squares is a convex optimization problem! $\blacksquare$
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_03_04a_Optimization_Terminologies_Convex_Sets.html" class="module-nav-btn">&larr; Lectures 3 & 4 (Part 1): Terminologies & Convex Sets</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_06_Equivalent_Conditions_Convex_Functions.html" class="module-nav-btn">Lecture 6: Equivalent Conditions of Convex Functions &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

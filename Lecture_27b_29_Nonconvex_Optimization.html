@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 27 (Part 2) to 29: Modern Nonconvex Optimization | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#nonconvex-frontier">1. The Non-Convex Frontier in Modern ML</a></li>
+        <li><a href="#pl-condition">2. The Polyak-Łojasiewicz (PL) Condition</a></li>
+        <li><a href="#pl-linear-rate">3. Linear Convergence Without Convexity</a></li>
+        <li><a href="#pl-examples">4. Concrete Examples: Least Squares & Overparameterization</a></li>
+        <li><a href="#sparse-vectors">5. Non-Convex Constraints: Sparse Vectors & IHT</a></li>
+        <li><a href="#matrix-completion">6. Low-Rank Matrix Completion & Eckart-Young SVD</a></li>
+        <li><a href="#takeaways">7. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">8. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 27 (Part 2) to 29: Modern Nonconvex Optimization</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 17 | Polyak-Łojasiewicz (PL) Condition, Non-Convex Linear Rates, Sparse Vectors (IHT) & Low-Rank Matrix Completion</span>
+      </div>
+
+      <section id="nonconvex-frontier">
+        <h2>1. The Non-Convex Frontier in Modern Machine Learning</h2>
+        <p>
+          Classical optimization literature divides the world into two categories: <em>convex problems</em> (which are easy and tractable) and <em>non-convex problems</em> (which are NP-hard and intractable).
+        </p>
+        <p>
+          Yet, modern data science and deep learning routinely solve wildly non-convex optimization problems—such as training multi-layer neural networks, performing dictionary learning, and completing gigantic rating matrices—using standard first-order Gradient Descent!
+        </p>
+        <div class="box insight">
+          <div class="box-title">The Central Mystery</div>
+          <p>
+            <em>Why does Gradient Descent converge rapidly to global minimizers in settings where convexity completely fails?</em>
+            <br>
+            Professor Lijun Ding answers this question through two modern optimization frontiers:
+          </p>
+          <ol>
+            <li><strong>The Polyak-Łojasiewicz (PL) Condition:</strong> An analytical structure weaker than convexity that still guarantees linear convergence to the global minimum.</li>
+            <li><strong>Non-Convex Projections:</strong> Exact projection algorithms for sparse vectors (Iterative Hard Thresholding) and low-rank matrices (Singular Value Decomposition).</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="pl-condition">
+        <h2>2. The Polyak-Łojasiewicz (PL) Condition</h2>
+        <div class="box definition">
+          <div class="box-title">Definition: Polyak-Łojasiewicz (PL) Condition</div>
+          <p>
+            A continuously differentiable function $f: \mathbb{R}^n \to \mathbb{R}$ with global minimum value $f^* = \min_{x} f(x)$ satisfies the <strong>Polyak-Łojasiewicz (PL) condition</strong> (with parameter $\mu > 0$) if for all $x \in \mathbb{R}^n$:
+            $$\frac{1}{2} \|\nabla f(x)\|_2^2 \ge \mu \left( f(x) - f^* \right)$$
+          </p>
+        </div>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Fundamental Consequences of the PL Condition</div>
+          <ol>
+            <li><strong>No Spurious Local Minima:</strong> If $\nabla f(x) = 0$, then $0 \ge \mu(f(x) - f^*) \implies f(x) \le f^* \implies f(x) = f^*$.
+              <br>
+              <em>Every stationary point is automatically a global minimum!</em>
+            </li>
+            <li><strong>Convexity is NOT Required:</strong> A function can be completely non-convex, with negative Hessian eigenvalues, and still satisfy the PL condition!</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="pl-linear-rate">
+        <h2>3. Linear Convergence Without Convexity</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Linear Convergence of GD under the PL Condition</div>
+          <p>
+            Suppose $f: \mathbb{R}^n \to \mathbb{R}$ is $L$-smooth and satisfies the PL condition with parameter $\mu > 0$.
+            <br>
+            Then Gradient Descent with constant step size $\alpha = 1/L$ converges <strong>linearly</strong> to the global minimum value $f^*$:
+            $$f(x_{k+1}) - f^* \le \left( 1 - \frac{\mu}{L} \right) (f(x_k) - f^*)$$
+            $$f(x_k) - f^* \le \left( 1 - \frac{\mu}{L} \right)^k (f(x_0) - f^*)$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. Because $f$ is $L$-smooth, the Descent Lemma (Lecture 11) holds unconditionally (it does not require convexity!):
+              $$f(x_{k+1}) \le f(x_k) - \frac{1}{2L} \|\nabla f(x_k)\|_2^2$$
+            </p>
+            <p>
+              2. Apply the PL condition: $\frac{1}{2}\|\nabla f(x_k)\|_2^2 \ge \mu(f(x_k) - f^*)$.
+              Dividing by $L$:
+              $$\frac{1}{2L} \|\nabla f(x_k)\|_2^2 \ge \frac{\mu}{L}(f(x_k) - f^*)$$
+            </p>
+            <p>
+              3. Substitute this lower bound into the descent inequality:
+              $$f(x_{k+1}) \le f(x_k) - \frac{\mu}{L}(f(x_k) - f^*)$$
+            </p>
+            <p>
+              4. Subtract $f^*$ from both sides:
+              $$f(x_{k+1}) - f^* \le (f(x_k) - f^*) - \frac{\mu}{L}(f(x_k) - f^*) = \left( 1 - \frac{\mu}{L} \right) (f(x_k) - f^*)$$
+            </p>
+            <p>
+              5. Telescoping over $k$ iterations yields the result! $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="pl-examples">
+        <h2>4. Concrete Examples: Least Squares & Overparameterization</h2>
+        
+        <div class="box example">
+          <div class="box-title">Example 1: Overparameterized Linear Least Squares</div>
+          <p>
+            Consider $f(x) = \frac{1}{2}\|A x - b\|_2^2$ where $A \in \mathbb{R}^{m \times n}$ with $m < n$ (more variables than equations, common in modern data science).
+          </p>
+          <ul>
+            <li>The Hessian $\nabla^2 f(x) = A^T A \in \mathbb{R}^{n \times n}$ has rank at most $m < n$. Its null space is non-trivial, so $\lambda_{\min}(A^T A) = 0$.</li>
+            <li>Thus, $f(x)$ is <strong>NOT strongly convex</strong>!</li>
+            <li>However, $f(x)$ satisfies the PL condition with parameter $\mu = \sigma_{\min}^+(A^T A) > 0$ (the smallest non-zero eigenvalue of $A^T A$)!</li>
+            <li>Consequently, Gradient Descent converges <strong>linearly</strong> to a zero-residual interpolating solution, even though the objective function is completely flat along the null space of $A$!</li>
+          </ul>
+        </div>
+
+        <div class="box example">
+          <div class="box-title">Example 2 (from Lecture 27 Slides): A Non-Convex 1D Function Satisfying PL</div>
+          <p>
+            Consider the 1D function:
+            $$f(x) = x^2 + 3 \sin^2(x)$$
+          </p>
+          <ul>
+            <li>First derivative: $f'(x) = 2x + 6\sin(x)\cos(x) = 2x + 3\sin(2x)$.</li>
+            <li>Second derivative: $f''(x) = 2 + 6\cos(2x)$.</li>
+            <li>Notice that when $\cos(2x) = -1$ (e.g. at $x = \pi/2$), $f''(x) = 2 - 6 = -4 < 0$!</li>
+            <li>Because $f''(x)$ takes negative values, $f(x)$ is <strong>strictly non-convex</strong>!</li>
+            <li>Yet, because $2x$ and $3\sin(2x)$ share the same sign for $|x| \ge 2$, $f'(x) = 0$ occurs <em>only</em> at $x^* = 0$.
+              One can verify that $\frac{1}{2}(f'(x))^2 \ge \mu (f(x) - f^*)$ holds everywhere!
+              Gradient Descent converges linearly to $x^* = 0$ despite non-convexity!
+            </li>
+          </ul>
+        </div>
+
+        <div class="box example">
+          <div class="box-title">Example 3: Overparameterized Deep Neural Networks</div>
+          <p>
+            Consider training a neural network with parameters $W \in \mathbb{R}^p$ to fit $n$ data points: $\min_W \frac{1}{2}\|f(W; X) - y\|_2^2$.
+            <br>
+            When the network is overparameterized ($p \gg n$), the network Jacobian $J(W) \in \mathbb{R}^{n \times p}$ has full row rank ($n$) throughout training.
+            $$\|\nabla L(W)\|_2^2 = \|J(W)^T (f(W) - y)\|_2^2 \ge \sigma_{\min}(J(W) J(W)^T) \|f(W) - y\|_2^2 = 2 \mu L(W)$$
+            The PL condition holds naturally in the overparameterized regime, mathematically justifying why deep networks train so effortlessly to zero loss!
+          </p>
+        </div>
+      </section>
+
+      <section id="sparse-vectors">
+        <h2>5. Non-Convex Constraints: Sparse Vectors & IHT</h2>
+        <p>
+          Suppose we seek a sparse feature vector with at most $s$ non-zero elements:
+          $$\min_{x \in \mathbb{R}^n} f(x) \quad \text{subject to } \|x\|_0 \le s$$
+          The constraint set $B_{s, n} = \{x \in \mathbb{R}^n : \|x\|_0 \le s\}$ is the union of $\binom{n}{s}$ subspaces—a severely <strong>non-convex set</strong>!
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Exact Projection via Hard Thresholding</div>
+          <p>
+            The Euclidean projection of any vector $x \in \mathbb{R}^n$ onto the non-convex set $B_{s, n}$:
+            $$\Pi_{B_{s, n}}(x) = \arg\min_{\|y\|_0 \le s} \|y - x\|_2$$
+            is computed exactly by the <strong>Hard-Thresholding Operator</strong> $\mathcal{T}_s(x)$:
+            $$[\mathcal{T}_s(x)]_i = \begin{cases} x_i & \text{if } |x_i| \text{ is among the } s \text{ largest coordinates in absolute value} \\ 0 & \text{otherwise} \end{cases}$$
+          </p>
+        </div>
+
+        <div class="box algorithm">
+          <div class="box-title">Algorithm: Iterative Hard Thresholding (IHT)</div>
+          <strong>Input:</strong> Target sparsity $s$, step size $\mu > 0$.<br>
+          <br>
+          1: Initialize $x_0 \in \mathbb{R}^n$<br>
+          2: <strong>repeat</strong><br>
+          3: &nbsp;&nbsp;&nbsp;&nbsp;Take standard gradient step: $y_{k+1} = x_k - \mu \nabla f(x_k)$<br>
+          4: &nbsp;&nbsp;&nbsp;&nbsp;Apply hard thresholding: $x_{k+1} = \mathcal{T}_s(y_{k+1})$<br>
+          5: <strong>until</strong> convergence<br>
+          6: <strong>return</strong> $x_k$
+        </div>
+      </section>
+
+      <section id="matrix-completion">
+        <h2>6. Low-Rank Matrix Completion & Eckart-Young SVD</h2>
+        <p>
+          In recommendation systems (e.g. Netflix, Amazon), we are given a massive matrix of user ratings with $99\%$ missing entries. We seek to fill in the missing entries by fitting a low-rank matrix $X \in \mathbb{R}^{m \times n}$:
+          $$\min_{X \in \mathbb{R}^{m \times n}} \frac{1}{2} \|\mathcal{P}_\Omega(X - M)\|_F^2 \quad \text{subject to } \text{rank}(X) \le r$$
+          The rank constraint $\mathcal{L}_{r} = \{X \in \mathbb{R}^{m \times n} : \text{rank}(X) \le r\}$ is a non-convex algebraic manifold.
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">The Eckart-Young-Mirsky Theorem</div>
+          <p>
+            Let $X \in \mathbb{R}^{m \times n}$ have Singular Value Decomposition (SVD):
+            $$X = U \Sigma V^T = \sum_{i=1}^{\min(m, n)} \sigma_i u_i v_i^T$$
+            where $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$.
+            <br>
+            The closest rank-$r$ matrix to $X$ in the Frobenius norm ($\|Y - X\|_F = \sqrt{\sum_{ij} (Y_{ij} - X_{ij})^2}$) is the <strong>Truncated SVD</strong>:
+            $$\Pi_{\mathcal{L}_r}(X) = \arg\min_{\text{rank}(Y) \le r} \|Y - X\|_F = \sum_{i=1}^r \sigma_i u_i v_i^T = U_r \Sigma_r V_r^T$$
+          </p>
+        </div>
+        <p>
+          <em>Projected Gradient Descent for Matrix Completion:</em>
+          $$X_{k+1} = \Pi_{\mathcal{L}_r} \left( X_k - \mu \nabla f(X_k) \right)$$
+          Compute the gradient step, perform SVD, truncate to the top $r$ singular values, and reconstruct!
+        </p>
+      </section>
+
+      <section id="takeaways">
+        <h2>7. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>PL Condition:</strong> $\frac{1}{2}\|\nabla f(x)\|^2 \ge \mu (f(x) - f^*)$. Guarantees all stationary points are global minima!</li>
+            <li><strong>Non-convex Linear Rate:</strong> $f(x_k) - f^* \le (1 - \mu/L)^k (f(x_0) - f^*)$ without assuming convexity.</li>
+            <li><strong>Overparameterization:</strong> Full rank Jacobian naturally induces the PL condition in deep networks and least squares.</li>
+            <li><strong>Hard Thresholding:</strong> $\mathcal{T}_s(x)$ keeps the $s$ largest entries in absolute value and zeroes out the rest. Solves non-convex projection onto $\ell_0$ ball.</li>
+            <li><strong>Low-Rank Projection:</strong> Truncated SVD $\sum_{i=1}^r \sigma_i u_i v_i^T$ solves Euclidean projection onto rank-$r$ matrices (Eckart-Young-Mirsky).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>8. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Hard-Thresholding Projection</h4>
+          <p>
+            Project the vector $x = (4.2, -7.5, 0.8, -3.1, 1.5)^T \in \mathbb{R}^5$ onto the sparse set $B_{2, 5} = \{y \in \mathbb{R}^5 : \|y\|_0 \le 2\}$.
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                Compute the absolute values of the entries:
+                $$|x| = (4.2, 7.5, 0.8, 3.1, 1.5)$$
+                The $s = 2$ largest absolute values are:
+                <br>
+                1. Index 2: $|-7.5| = 7.5$
+                <br>
+                2. Index 1: $|4.2| = 4.2$
+                <br>
+                All other coordinates (indices 3, 4, 5) are set to zero.
+                Thus:
+                $$\Pi_{B_{2, 5}}(x) = \mathcal{T}_2(x) = \begin{pmatrix} 4.2 \\ -7.5 \\ 0 \\ 0 \\ 0 \end{pmatrix}$$
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_26b_27a_Strong_Convexity_Insights.html" class="module-nav-btn">&larr; Lectures 26 (Part 2) & 27 (Part 1): Strong Convexity</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <span></span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

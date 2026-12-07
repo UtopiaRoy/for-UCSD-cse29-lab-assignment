@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 11 (Part 2) to 13 (Part 1): Smoothness Condition, Descent Lemma & O(1/T) Convergence | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#motivation">1. Why Shift to Smoothness?</a></li>
+        <li><a href="#smoothness-def">2. The L-Smoothness Condition</a></li>
+        <li><a href="#descent-lemma">3. The Descent Lemma (Quadratic Upper Bound)</a></li>
+        <li><a href="#sufficient-decrease">4. Sufficient Decrease per GD Iteration</a></li>
+        <li><a href="#convex-rate">5. The O(1/T) Convergence Rate for Convex Functions</a></li>
+        <li><a href="#nonconvex-rate">6. Non-Convex Guarantees: Stationary Points</a></li>
+        <li><a href="#takeaways">7. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">8. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 11 (Part 2) to 13 (Part 1): Smoothness Condition, Descent Lemma & O(1/T) Convergence</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 8 | L-Smoothness (Lipschitz Gradient), Descent Lemma (Quadratic Upper Bound), O(1/T) Rate & Nonconvex Guarantees</span>
+      </div>
+
+      <section id="motivation">
+        <h2>1. Why Shift from Lipschitz Functions to Smoothness?</h2>
+        <p>
+          In the previous module, we proved that if a convex function $f$ is $L$-Lipschitz, Gradient Descent achieves a suboptimality gap of $\mathcal{O}(1/\sqrt{T})$. But as Professor Lijun Ding pointed out, that setting had severe flaws:
+        </p>
+        <ul>
+          <li>We had to know the final iteration count $T$ before taking our very first step to calibrate $\mu = \frac{R}{L\sqrt{T}}$.</li>
+          <li>The algorithm could oscillate without guaranteed monotonic decrease in objective value.</li>
+          <li>$\mathcal{O}(1/\sqrt{T})$ is painfully slow for high-precision data science problems.</li>
+        </ul>
+        <p>
+          Today, we introduce a slightly stronger, ubiquitous assumption: <strong>Smoothness ($L$-Lipschitz gradient)</strong>. This unlocks a fixed step size $\mu = 1/L$, guarantees strict monotonic descent at every single step, and accelerates the convergence rate to $\mathcal{O}(1/T)$!
+        </p>
+      </section>
+
+      <section id="smoothness-def">
+        <h2>2. The $L$-Smoothness Condition</h2>
+        <div class="box definition">
+          <div class="box-title">Definition: $L$-Smooth Function ($L$-Lipschitz Gradient)</div>
+          <p>
+            A continuously differentiable function $f: \mathbb{R}^n \to \mathbb{R}$ is called <strong>$L$-smooth</strong> (with smoothness parameter $L > 0$) if its gradient mapping $\nabla f: \mathbb{R}^n \to \mathbb{R}^n$ is $L$-Lipschitz continuous:
+            $$\|\nabla f(x) - \nabla f(y)\|_2 \le L \|x - y\|_2 \quad \text{for all } x, y \in \mathbb{R}^n$$
+          </p>
+        </div>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Hessian Characterization of Smoothness</div>
+          <p>
+            If $f$ is twice continuously differentiable ($C^2$), then $f$ is $L$-smooth if and only if the operator (spectral) norm of its Hessian is uniformly bounded by $L$:
+            $$\|\nabla^2 f(x)\|_{\text{op}} \le L \quad \text{for all } x \in \mathbb{R}^n$$
+            which is equivalent to:
+            $$-L I \preceq \nabla^2 f(x) \preceq L I$$
+            If $f$ is additionally <em>convex</em> ($\nabla^2 f(x) \succeq 0$), this simplifies to:
+            $$0 \preceq \nabla^2 f(x) \preceq L I \iff \lambda_{\max}(\nabla^2 f(x)) \le L$$
+          </p>
+        </div>
+
+        <div class="box example">
+          <div class="box-title">Example: Checking Smoothness of a Quadratic</div>
+          <p>
+            Let $f(x) = \frac{1}{2} x^T A x$ with symmetric $A \in \mathbb{R}^{n \times n}$.
+            <br>
+            Then $\nabla f(x) = A x$, and $\nabla^2 f(x) = A$.
+            <br>
+            $$\|\nabla f(x) - \nabla f(y)\|_2 = \|A(x - y)\|_2 \le \|A\|_{\text{op}} \|x - y\|_2 = \lambda_{\max}(A) \|x - y\|_2$$
+            Thus, any quadratic function is $L$-smooth with $L = \lambda_{\max}(A) = \|A\|_{\text{op}}$!
+          </p>
+        </div>
+      </section>
+
+      <section id="descent-lemma">
+        <h2>3. The Descent Lemma (Quadratic Upper Bound)</h2>
+        <p>
+          The absolute cornerstone of first-order optimization theory is the <strong>Descent Lemma</strong>:
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: The Descent Lemma (Quadratic Upper Bound)</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be $L$-smooth. Then for all $x, y \in \mathbb{R}^n$:
+            $$f(y) \le f(x) + \nabla f(x)^T(y - x) + \frac{L}{2} \|y - x\|_2^2$$
+          </p>
+        </div>
+
+        <!-- SVG Sandwiched Function Illustration -->
+        <div style="text-align: center; margin: 2rem 0;">
+          <svg viewBox="0 0 680 340" width="100%" height="auto" style="max-width: 620px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow);">
+            <!-- Axes -->
+            <line x1="60" y1="290" x2="620" y2="290" stroke="#94a3b8" stroke-width="1.5" />
+            <line x1="80" y1="40" x2="80" y2="305" stroke="#94a3b8" stroke-width="1.5" />
+            
+            <!-- Quadratic Upper Bound (Purple) -->
+            <path d="M 120,70 Q 320,310 520,70" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-dasharray="6,6" />
+            <text x="525" y="80" fill="#8b5cf6" font-weight="bold" font-size="13">Upper Bound: f(x) + ∇f(x)ᵀ(y-x) + ½L||y-x||²</text>
+
+            <!-- Actual Function f(y) (Blue) -->
+            <path d="M 140,130 Q 320,290 500,100" fill="none" stroke="#2563eb" stroke-width="3" />
+            <text x="505" y="115" fill="#2563eb" font-weight="bold" font-size="14">Actual Function f(y)</text>
+
+            <!-- Tangent Lower Bound (Red) -->
+            <line x1="120" y1="250" x2="520" y2="250" stroke="#ef4444" stroke-width="2" />
+            <text x="525" y="255" fill="#ef4444" font-weight="bold" font-size="13">Lower Bound (Convexity): f(x) + ∇f(x)ᵀ(y-x)</text>
+
+            <!-- Base point x -->
+            <circle cx="320" cy="250" r="5" fill="#ef4444" />
+            <line x1="320" y1="250" x2="320" y2="290" stroke="#94a3b8" stroke-dasharray="3,3" />
+            <text x="315" y="308" fill="#64748b" font-weight="bold" font-size="13">x</text>
+
+            <text x="210" y="330" fill="#64748b" font-size="12" font-family="sans-serif">
+              Convexity bounds from below; Smoothness bounds from above!
+            </text>
+          </svg>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">
+            Figure 8.1: A convex, $L$-smooth function is tightly sandwiched between its tangent plane and a quadratic paraboloid.
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof via Fundamental Theorem of Calculus</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. For fixed $x, y \in \mathbb{R}^n$, define the line restriction $g(t) = f(x + t(y - x))$ for $t \in [0, 1]$.
+              By the multivariable chain rule, $g'(t) = \nabla f(x + t(y - x))^T (y - x)$.
+            </p>
+            <p>
+              2. By the Fundamental Theorem of Calculus:
+              $$f(y) - f(x) = g(1) - g(0) = \int_0^1 g'(t) dt = \int_0^1 \nabla f(x + t(y - x))^T (y - x) dt$$
+            </p>
+            <p>
+              3. Add and subtract $\nabla f(x)^T (y - x)$ inside the integral:
+              $$f(y) - f(x) = \int_0^1 \nabla f(x)^T (y - x) dt + \int_0^1 \left[ \nabla f(x + t(y - x)) - \nabla f(x) \right]^T (y - x) dt$$
+              Since the first term does not depend on $t$, $\int_0^1 \nabla f(x)^T(y - x) dt = \nabla f(x)^T(y - x)$. Thus:
+              $$f(y) - f(x) = \nabla f(x)^T(y - x) + \int_0^1 \left[ \nabla f(x + t(y - x)) - \nabla f(x) \right]^T (y - x) dt$$
+            </p>
+            <p>
+              4. Apply the Cauchy-Schwarz inequality to the remaining integrand:
+              $$\left[ \nabla f(x + t(y - x)) - \nabla f(x) \right]^T (y - x) \le \|\nabla f(x + t(y - x)) - \nabla f(x)\|_2 \|y - x\|_2$$
+            </p>
+            <p>
+              5. Now apply the $L$-smoothness condition:
+              $$\|\nabla f(x + t(y - x)) - \nabla f(x)\|_2 \le L \|t(y - x)\|_2 = L t \|y - x\|_2$$
+              Therefore, the integrand is bounded by $L t \|y - x\|_2^2$:
+              $$\int_0^1 \left[ \nabla f(x + t(y - x)) - \nabla f(x) \right]^T (y - x) dt \le \int_0^1 L t \|y - x\|_2^2 dt = L \|y - x\|_2^2 \left[ \frac{t^2}{2} \right]_0^1 = \frac{L}{2} \|y - x\|_2^2$$
+            </p>
+            <p>
+              6. Combining everything:
+              $$f(y) \le f(x) + \nabla f(x)^T(y - x) + \frac{L}{2} \|y - x\|_2^2 \quad \blacksquare$$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="sufficient-decrease">
+        <h2>4. Sufficient Decrease per GD Iteration</h2>
+        <p>
+          Now let us evaluate what happens when we plug the Gradient Descent update $y = x - \mu \nabla f(x)$ into the Descent Lemma!
+        </p>
+        <p>
+          Let $y - x = -\mu \nabla f(x)$. Substituting this into the quadratic upper bound:
+          $$f(x - \mu \nabla f(x)) \le f(x) + \nabla f(x)^T(-\mu \nabla f(x)) + \frac{L}{2} \|-\mu \nabla f(x)\|_2^2$$
+          $$= f(x) - \mu \|\nabla f(x)\|_2^2 + \frac{\mu^2 L}{2} \|\nabla f(x)\|_2^2$$
+          $$= f(x) - \mu \left( 1 - \frac{\mu L}{2} \right) \|\nabla f(x)\|_2^2$$
+        </p>
+
+        <div class="box insight">
+          <div class="box-title">The Magic Step Size: $\mu = 1/L$</div>
+          <p>
+            To maximize the decrease coefficient $\mu(1 - \frac{\mu L}{2})$, we set its derivative with respect to $\mu$ to zero:
+            $$1 - \mu L = 0 \implies \mu = \frac{1}{L}$$
+            Plugging in $\mu = \frac{1}{L}$ gives the famous <strong>Sufficient Decrease Inequality</strong>:
+            $$f(x_{t+1}) \le f(x_t) - \frac{1}{2L} \|\nabla f(x_t)\|_2^2$$
+          </p>
+          <p>
+            <em>Significance:</em> As long as $\nabla f(x_t) \ne 0$, the function value is <strong>guaranteed to decrease strictly</strong> by at least $\frac{1}{2L}\|\nabla f(x_t)\|^2$ at every step!
+          </p>
+        </div>
+      </section>
+
+      <section id="convex-rate">
+        <h2>5. The $\mathcal{O}(1/T)$ Convergence Rate for Convex Functions</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Convergence Rate of GD for Convex $L$-Smooth Functions</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be convex and $L$-smooth. Suppose a global minimizer $x^*$ exists, and let $R = \|x_0 - x^*\|_2$.
+            <br>
+            If we run Gradient Descent with constant step size $\mu = 1/L$, then after $T$ iterations:
+            $$f(x_T) - f(x^*) \le \frac{L \|x_0 - x^*\|_2^2}{2 T} = \mathcal{O}\left( \frac{1}{T} \right)$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. From convexity: $f(x_t) - f(x^*) \le \langle \nabla f(x_t), x_t - x^* \rangle$.
+            </p>
+            <p>
+              2. From our fundamental distance identity with $\mu = 1/L$:
+              $$\|x_{t+1} - x^*\|_2^2 = \|x_t - x^*\|_2^2 - \frac{2}{L} \langle \nabla f(x_t), x_t - x^* \rangle + \frac{1}{L^2} \|\nabla f(x_t)\|_2^2$$
+              Rearranging:
+              $$\frac{2}{L} (f(x_t) - f(x^*)) \le \frac{2}{L} \langle \nabla f(x_t), x_t - x^* \rangle = \|x_t - x^*\|_2^2 - \|x_{t+1} - x^*\|_2^2 + \frac{1}{L^2}\|\nabla f(x_t)\|_2^2$$
+            </p>
+            <p>
+              3. By the sufficient decrease lemma: $\frac{1}{2L}\|\nabla f(x_t)\|^2 \le f(x_t) - f(x_{t+1})$. Multiply by $2/L$:
+              $$\frac{1}{L^2} \|\nabla f(x_t)\|^2 \le \frac{2}{L} (f(x_t) - f(x_{t+1}))$$
+              Substitute this into the distance bound:
+              $$\frac{2}{L}(f(x_t) - f(x^*)) \le \|x_t - x^*\|^2 - \|x_{t+1} - x^*\|^2 + \frac{2}{L}(f(x_t) - f(x_{t+1}))$$
+            </p>
+            <p>
+              4. Rearrange and sum from $t = 0$ to $T - 1$. Because $f(x_{t+1}) \le f(x_t)$ is monotonically non-increasing, $f(x_T) - f(x^*) \le f(x_t) - f(x^*)$ for all $t \le T$.
+              Summing and telescoping the distances gives:
+              $$T(f(x_T) - f(x^*)) \le \sum_{t=0}^{T-1} (f(x_t) - f(x^*)) \le \frac{L}{2} \|x_0 - x^*\|_2^2$$
+              Dividing by $T$:
+              $$f(x_T) - f(x^*) \le \frac{L \|x_0 - x^*\|_2^2}{2 T} \quad \blacksquare$$
+            </p>
+          </div>
+        </details>
+
+        <div class="box insight">
+          <div class="box-title">Iteration Complexity Comparison</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Assumption</th>
+                <th>Step Size $\mu$</th>
+                <th>Suboptimality Bound</th>
+                <th>Iterations for $\epsilon$-accuracy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Lipschitz Function ($L$)</strong></td>
+                <td>$\mu = \frac{R}{L\sqrt{T}}$ (depends on $T$)</td>
+                <td>$\mathcal{O}(1/\sqrt{T})$</td>
+                <td>$T = \mathcal{O}(1/\epsilon^2)$</td>
+              </tr>
+              <tr>
+                <td><strong>Smooth Function ($L$)</strong></td>
+                <td>$\mu = 1/L$ (constant, independent of $T$)</td>
+                <td>$\mathcal{O}(1/T)$</td>
+                <td>$T = \mathcal{O}(1/\epsilon)$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="nonconvex-rate">
+        <h2>6. Non-Convex Guarantees: Stationary Points</h2>
+        <p>
+          What if $f$ is <strong>not convex</strong>, as is common in deep learning? Can Gradient Descent still offer any guarantees?
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Convergence to Stationary Points for Non-Convex Smooth Functions</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be $L$-smooth and bounded below ($f(x) \ge f^*$ for all $x$).
+            <br>
+            If we run Gradient Descent with step size $\mu = 1/L$, then after $T$ iterations:
+            $$\min_{0 \le t < T} \|\nabla f(x_t)\|_2 \le \sqrt{\frac{2 L (f(x_0) - f^*)}{T}} = \mathcal{O}\left( \frac{1}{\sqrt{T}} \right)$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. From the sufficient decrease lemma, at every iteration:
+              $$\frac{1}{2L} \|\nabla f(x_t)\|_2^2 \le f(x_t) - f(x_{t+1})$$
+            </p>
+            <p>
+              2. Sum this inequality from $t = 0$ to $T - 1$:
+              $$\frac{1}{2L} \sum_{t=0}^{T-1} \|\nabla f(x_t)\|_2^2 \le \sum_{t=0}^{T-1} (f(x_t) - f(x_{t+1})) = f(x_0) - f(x_T)$$
+            </p>
+            <p>
+              3. Since $f(x_T) \ge f^*$:
+              $$\frac{1}{2L} \sum_{t=0}^{T-1} \|\nabla f(x_t)\|_2^2 \le f(x_0) - f^*$$
+            </p>
+            <p>
+              4. The minimum gradient norm squared is less than or equal to the average:
+              $$\min_{0 \le t < T} \|\nabla f(x_t)\|_2^2 \le \frac{1}{T} \sum_{t=0}^{T-1} \|\nabla f(x_t)\|_2^2 \le \frac{2L(f(x_0) - f^*)}{T}$$
+              Taking square roots:
+              $$\min_{0 \le t < T} \|\nabla f(x_t)\|_2 \le \sqrt{\frac{2L(f(x_0) - f^*)}{T}} \quad \blacksquare$$
+            </p>
+          </div>
+        </details>
+        <p>
+          <em>Conclusion:</em> Even on complex non-convex landscapes, Gradient Descent is guaranteed to find an $\epsilon$-approximate stationary point ($\|\nabla f(x)\| \le \epsilon$) in at most $\mathcal{O}(1/\epsilon^2)$ steps!
+        </p>
+      </section>
+
+      <section id="takeaways">
+        <h2>7. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>Smoothness:</strong> $\|\nabla f(x) - \nabla f(y)\| \le L \|x - y\| \iff \|\nabla^2 f(x)\|_{\text{op}} \le L$.</li>
+            <li><strong>Descent Lemma:</strong> $f(y) \le f(x) + \nabla f(x)^T(y - x) + \frac{L}{2}\|y - x\|^2$. (Know the 1D integral proof!).</li>
+            <li><strong>Sufficient decrease:</strong> $f(x_{t+1}) \le f(x_t) - \frac{1}{2L}\|\nabla f(x_t)\|^2$ for step size $\mu = 1/L$.</li>
+            <li><strong>Convex rate:</strong> $f(x_T) - f^* \le \frac{L R^2}{2T} = \mathcal{O}(1/T)$. Fixed step size, monotone descent.</li>
+            <li><strong>Nonconvex rate:</strong> $\min \|\nabla f(x_t)\| \le \mathcal{O}(1/\sqrt{T})$. Stationary point guarantee.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>8. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Calculating the Smoothness Constant of a Ridge Regression Objective</h4>
+          <p>
+            Consider the ridge regression cost function:
+            $$f(w) = \frac{1}{2} \|X w - y\|_2^2 + \frac{\lambda}{2} \|w\|_2^2$$
+            where $X \in \mathbb{R}^{n \times d}$ and $\lambda > 0$.
+            <br>
+            (a) Find the Hessian $\nabla^2 f(w)$.
+            <br>
+            (b) What is the exact Lipschitz smoothness constant $L$ for this function?
+            <br>
+            (c) What is the maximum constant step size $\mu$ guaranteed to yield monotonic descent?
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                <br>
+                (a) In Module 3, we derived $\nabla \left( \frac{1}{2}\|Xw - y\|^2 \right) = X^T(Xw - y)$ and Hessian $X^T X$.
+                Adding $\frac{\lambda}{2}\|w\|^2$ contributes $\lambda w$ to the gradient and $\lambda I$ to the Hessian:
+                $$\nabla^2 f(w) = X^T X + \lambda I$$
+                (b) The smoothness constant $L$ is the operator norm of the Hessian:
+                $$L = \|\nabla^2 f(w)\|_{\text{op}} = \lambda_{\max}(X^T X + \lambda I) = \lambda_{\max}(X^T X) + \lambda = \sigma_{\max}^2(X) + \lambda$$
+                (c) From our sufficient decrease formula, descent is guaranteed for any step size satisfying:
+                $$0 < \mu < \frac{2}{L} = \frac{2}{\sigma_{\max}^2(X) + \lambda}$$
+                The optimal step size is $\mu^* = \frac{1}{L} = \frac{1}{\sigma_{\max}^2(X) + \lambda}$.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_09b_11a_Lipschitz_Condition_Convergence.html" class="module-nav-btn">&larr; Lectures 9 (Part 2) to 11 (Part 1): Lipschitz & Convergence</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_13b_14a_Backtracking_Line_Search.html" class="module-nav-btn">Lectures 13 (Part 2) & 14 (Part 1): Backtracking Line Search &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

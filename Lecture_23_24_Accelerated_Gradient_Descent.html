@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 23 & 24: Accelerated Gradient Descent | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#ill-conditioning">1. Ill-Conditioning & The Zig-Zag Dilemma</a></li>
+        <li><a href="#heavy-ball">2. Polyak's Heavy-Ball Method (Momentum)</a></li>
+        <li><a href="#heavy-ball-rate">3. Theoretical Speedup: κ vs √κ</a></li>
+        <li><a href="#nesterov">4. Nesterov's Accelerated Gradient (NAG)</a></li>
+        <li><a href="#geometric-comparison">5. Geometric Comparison: GD vs HB vs NAG</a></li>
+        <li><a href="#optimal-rate">6. The O(1/k²) Bound & Nesterov Optimality</a></li>
+        <li><a href="#takeaways">7. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">8. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 23 & 24: Accelerated Gradient Descent</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 14 | Polyak Heavy-Ball Method, Ill-Conditioning, Zig-Zagging, Nesterov Look-Ahead & O(1/k²) Convergence</span>
+      </div>
+
+      <section id="ill-conditioning">
+        <h2>1. Ill-Conditioning & The Zig-Zag Dilemma</h2>
+        <p>
+          Consider minimizing a simple 2D quadratic function:
+          $$f(x_1, x_2) = \frac{1}{2} \left( x_1^2 + \gamma x_2^2 \right)$$
+          where $\gamma \ge 1$ is a large constant. The eigenvalues of the Hessian are $\lambda_{\min} = 1$ and $\lambda_{\max} = \gamma$.
+        </p>
+        <p>
+          The ratio between maximum and minimum curvature is called the <strong>condition number</strong>:
+          $$\kappa = \frac{\lambda_{\max}}{\lambda_{\min}} = \gamma \ge 1$$
+        </p>
+        <p>
+          As derived in Lecture 7, standard Gradient Descent updates the coordinates independently:
+          $$x_{k+1, 1} = (1 - \mu) x_{k, 1}$$
+          $$x_{k+1, 2} = (1 - \mu \gamma) x_{k, 2}$$
+        </p>
+        <p>
+          For stability, we must ensure $|1 - \mu \gamma| < 1$, which forces $\mu < \frac{2}{\gamma}$.
+          The optimal step size balancing the convergence rates of both coordinates is:
+          $$\mu^* = \frac{2}{\lambda_{\max} + \lambda_{\min}} = \frac{2}{\gamma + 1}$$
+          At this optimal step size, the geometric contraction rate is:
+          $$\rho_{\text{GD}} = \frac{\gamma - 1}{\gamma + 1} = \frac{\kappa - 1}{\kappa + 1}$$
+        </p>
+
+        <div class="box warning">
+          <div class="box-title">The Curse of Ill-Conditioning for Gradient Descent</div>
+          <p>
+            In practical machine learning problems, condition numbers of $\kappa = 100$, $1,000$, or $10,000$ are common:
+          </p>
+          <ul>
+            <li>If $\kappa = 100$: $\rho_{\text{GD}} = \frac{99}{101} \approx 0.9802$. To reduce error by a factor of 10, GD requires $\approx 115$ iterations.</li>
+            <li>If $\kappa = 10,000$: $\rho_{\text{GD}} = \frac{9999}{10001} \approx 0.9998$. To reduce error by a factor of 10, GD requires $\approx 11,500$ iterations!</li>
+          </ul>
+          <p>
+            The algorithm spends virtually all its energy oscillating wildly across the steep walls of the ravine while crawling like a snail along the flat floor.
+          </p>
+        </div>
+      </section>
+
+      <section id="heavy-ball">
+        <h2>2. Polyak's Heavy-Ball Method (Momentum)</h2>
+        <p>
+          In 1964, Soviet mathematician Boris Polyak proposed a physical analogy: instead of imagining an optimization iterate as a massless particle that instantly changes direction with the gradient, imagine a <strong>heavy ball with mass rolling down a potential well</strong>.
+        </p>
+        <div class="box definition">
+          <div class="box-title">Definition: Polyak's Heavy-Ball Method (GD with Momentum)</div>
+          <p>
+            The Heavy-Ball update formula is:
+            $$x_{k+1} = x_k - \alpha \nabla f(x_k) + \beta (x_k - x_{k-1})$$
+            where:
+          </p>
+          <ul>
+            <li>$\alpha > 0$ is the standard gradient step size.</li>
+            <li>$\beta \in [0, 1)$ is the <strong>momentum parameter</strong> (typically $\beta = 0.8$ or $0.9$).</li>
+            <li>$(x_k - x_{k-1})$ is the <strong>momentum vector</strong> (displacement of the previous step).</li>
+          </ul>
+        </div>
+
+        <div class="box insight">
+          <div class="box-title">Physical Intuition of Momentum</div>
+          <ul>
+            <li><strong>Constructive Interference (Along the Ravine):</strong> In the flat direction, successive gradients point consistently in the same direction. The momentum term accumulates, propelling the iterate forward much faster than standard GD!</li>
+            <li><strong>Destructive Interference (Across the Ravine):</strong> In the steep direction, successive gradients oscillate and point in opposite directions. The momentum term cancels out the oscillations, smoothing the trajectory!</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="heavy-ball-rate">
+        <h2>3. Theoretical Speedup: $\kappa$ vs. $\sqrt{\kappa}$</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Heavy-Ball Convergence Rate on Quadratics</div>
+          <p>
+            For a convex quadratic function $f(x) = \frac{1}{2} x^T A x - b^T x$ with condition number $\kappa = \frac{\lambda_{\max}(A)}{\lambda_{\min}(A)}$, with optimal parameter choices:
+            $$\alpha^* = \frac{4}{(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}})^2}, \quad \beta^* = \left( \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1} \right)^2$$
+            the Heavy-Ball method achieves the accelerated contraction factor:
+            $$\rho_{\text{HB}} = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}$$
+          </p>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Condition Number $\kappa$</th>
+              <th>Standard GD Rate ($\frac{\kappa - 1}{\kappa + 1}$)</th>
+              <th>Heavy-Ball Rate ($\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}$)</th>
+              <th>Speedup Factor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$\kappa = 100$</td>
+              <td>$\rho \approx 0.9802$</td>
+              <td>$\rho = \frac{9}{11} \approx 0.8182$</td>
+              <td><strong>$10\times$ faster</strong></td>
+            </tr>
+            <tr>
+              <td>$\kappa = 10,000$</td>
+              <td>$\rho \approx 0.9998$</td>
+              <td>$\rho = \frac{99}{101} \approx 0.9802$</td>
+              <td><strong>$100\times$ faster</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="box warning">
+          <div class="box-title">The Flaw of Heavy Ball: Fragility on Non-Quadratics</div>
+          <p>
+            As Professor Lijun Ding emphasizes on Slide 13, the remarkable $\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}$ rate of Polyak's Heavy Ball <strong>only holds for exact quadratic functions</strong>!
+            <br>
+            For general smooth convex functions, Heavy Ball can exhibit chaotic limit cycles and can even diverge! This motivated Yurii Nesterov's landmark invention.
+          </p>
+        </div>
+      </section>
+
+      <section id="nesterov">
+        <h2>4. Nesterov's Accelerated Gradient (NAG)</h2>
+        <p>
+          In 1983, Yurii Nesterov resolved the instability of Heavy Ball with a profound conceptual modification: <strong>Look-Ahead Momentum</strong>.
+        </p>
+        <p>
+          In Heavy Ball, we evaluate the gradient at our current position $x_k$, and then add momentum.
+          <br>
+          Nesterov asked: <em>Since we already know our momentum is going to carry us to an extrapolated position, why not evaluate the gradient AT the extrapolated position?</em>
+        </p>
+
+        <div class="box definition">
+          <div class="box-title">Definition: Nesterov Accelerated Gradient (NAG)</div>
+          <p>
+            NAG splits each iteration into two distinct stages:
+          </p>
+          <ol>
+            <li><strong>Extrapolation Step (Momentum Jump):</strong>
+              $$y_k = x_k + \beta_k (x_k - x_{k-1})$$
+            </li>
+            <li><strong>Look-Ahead Gradient Descent Step:</strong>
+              $$x_{k+1} = y_k - \mu \nabla f(y_k)$$
+            </li>
+          </ol>
+        </div>
+        <p>
+          <em>Key Difference:</em> The gradient is evaluated at the extrapolated point $y_k$, NOT at $x_k$!
+          If the momentum carries the iterate toward a cliff, $\nabla f(y_k)$ detects the steep ascent <em>ahead of time</em> and acts as an automatic brake!
+        </p>
+      </section>
+
+      <section id="geometric-comparison">
+        <h2>5. Geometric Comparison: GD vs HB vs NAG</h2>
+        <!-- SVG Illustration comparing GD, Polyak, and Nesterov -->
+        <div style="text-align: center; margin: 2rem 0;">
+          <svg viewBox="0 0 700 360" width="100%" height="auto" style="max-width: 650px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow);">
+            <!-- GD Panel Left -->
+            <g transform="translate(40, 40)">
+              <text x="30" y="20" fill="#2563eb" font-weight="bold" font-size="14">Standard GD</text>
+              <circle cx="50" cy="80" r="5" fill="#2563eb" />
+              <text x="25" y="85" fill="#2563eb" font-size="12">x_k</text>
+              <line x1="50" y1="80" x2="130" y2="180" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)" />
+              <text x="100" y="130" fill="#2563eb" font-size="11">-μ∇f(x_k)</text>
+              <circle cx="130" cy="180" r="5" fill="#2563eb" />
+              <text x="140" y="190" fill="#2563eb" font-size="12">x_{k+1}</text>
+            </g>
+
+            <!-- Heavy Ball Center -->
+            <g transform="translate(250, 40)">
+              <text x="20" y="20" fill="#8b5cf6" font-weight="bold" font-size="14">Polyak Momentum (HB)</text>
+              <circle cx="50" cy="80" r="5" fill="#8b5cf6" />
+              <text x="25" y="85" fill="#8b5cf6" font-size="12">x_k</text>
+              <!-- Gradient vector -->
+              <line x1="50" y1="80" x2="80" y2="180" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3,3" />
+              <text x="35" y="150" fill="#94a3b8" font-size="11">-α∇f(x_k)</text>
+              <!-- Momentum vector -->
+              <line x1="50" y1="80" x2="150" y2="100" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3,3" />
+              <text x="110" y="75" fill="#94a3b8" font-size="11">β(x_k - x_{k-1})</text>
+              <!-- Sum vector -->
+              <line x1="50" y1="80" x2="180" y2="200" stroke="#8b5cf6" stroke-width="3" marker-end="url(#arrow)" />
+              <circle cx="180" cy="200" r="5" fill="#8b5cf6" />
+              <text x="190" y="210" fill="#8b5cf6" font-weight="bold" font-size="12">x_{k+1}</text>
+            </g>
+
+            <!-- Nesterov Right -->
+            <g transform="translate(480, 40)">
+              <text x="10" y="20" fill="#10b981" font-weight="bold" font-size="14">Nesterov Look-Ahead (NAG)</text>
+              <circle cx="40" cy="80" r="5" fill="#10b981" />
+              <text x="15" y="85" fill="#10b981" font-size="12">x_k</text>
+              <!-- Extrapolation step to y_k -->
+              <line x1="40" y1="80" x2="140" y2="100" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)" />
+              <text x="75" y="75" fill="#f59e0b" font-weight="bold" font-size="11">Jump: β(x_k - x_{k-1})</text>
+              <circle cx="140" cy="100" r="5" fill="#f59e0b" />
+              <text x="150" y="100" fill="#f59e0b" font-weight="bold" font-size="12">y_k</text>
+              <!-- Gradient from y_k -->
+              <line x1="140" y1="100" x2="170" y2="220" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrow)" />
+              <text x="165" y="170" fill="#10b981" font-weight="bold" font-size="11">-μ∇f(y_k)</text>
+              <circle cx="170" cy="220" r="5" fill="#10b981" />
+              <text x="180" y="230" fill="#10b981" font-weight="bold" font-size="12">x_{k+1}</text>
+            </g>
+          </svg>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">
+            Figure 14.1: Vector mechanics of standard GD vs Polyak Momentum vs Nesterov Look-Ahead.
+          </p>
+        </div>
+      </section>
+
+      <section id="optimal-rate">
+        <h2>6. The $\mathcal{O}(1/k^2)$ Bound & Nesterov Optimality</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Nesterov's $\mathcal{O}(1/k^2)$ Accelerated Rate</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be convex and $L$-smooth. Using step size $\mu = 1/L$ and momentum schedule:
+            $$\beta_k = \frac{k - 1}{k + 2}$$
+            the Nesterov Accelerated Gradient iterates satisfy:
+            $$f(x_k) - f(x^*) \le \frac{2 L \|x_0 - x^*\|_2^2}{(k + 1)^2} = \mathcal{O}\left( \frac{1}{k^2} \right)$$
+          </p>
+        </div>
+
+        <div class="box insight">
+          <div class="box-title">Why $\mathcal{O}(1/k^2)$ is a Mathematical Miracle</div>
+          <p>
+            To reach an accuracy of $\epsilon = 10^{-6}$:
+          </p>
+          <ul>
+            <li><strong>Standard GD ($\mathcal{O}(1/k)$):</strong> Requires $k \approx 1,000,000$ iterations.</li>
+            <li><strong>Nesterov Acceleration ($\mathcal{O}(1/k^2)$):</strong> Requires $k \approx \sqrt{1,000,000} = 1,000$ iterations ($1,000\times$ fewer steps!).</li>
+          </ul>
+          <p>
+            <strong>Nesterov's Lower Bound:</strong> In 1983, Nesterov proved that for the class of $L$-smooth convex functions, NO first-order algorithm (using only gradients) can ever converge faster than $\Omega(1/k^2)$.
+            Therefore, <strong>NAG is theoretically optimal</strong>!
+          </p>
+        </div>
+      </section>
+
+      <section id="takeaways">
+        <h2>7. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>Condition number:</strong> $\kappa = \lambda_{\max}/\lambda_{\min}$. Large $\kappa$ induces severe zig-zagging in GD.</li>
+            <li><strong>Polyak Heavy Ball:</strong> $x_{k+1} = x_k - \alpha \nabla f(x_k) + \beta (x_k - x_{k-1})$. Accelerates convergence rate from $\frac{\kappa-1}{\kappa+1}$ to $\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}$ on quadratics.</li>
+            <li><strong>Nesterov Accelerated Gradient:</strong> Takes momentum step first to $y_k$, evaluates gradient at $y_k$.</li>
+            <li><strong>Convergence rate:</strong> NAG achieves $\mathcal{O}(1/k^2)$ on all $L$-smooth convex functions, matching the theoretical first-order lower bound.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>8. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Iteration Speedup Calculation</h4>
+          <p>
+            Suppose an optimization problem has condition number $\kappa = 400$.
+            <br>
+            (a) Compute the optimal contraction factor $\rho_{\text{GD}}$ for standard Gradient Descent.
+            <br>
+            (b) Compute the contraction factor $\rho_{\text{HB}}$ for Polyak's Heavy Ball method.
+            <br>
+            (c) How many iterations does each method require to reduce the initial distance to the optimizer by a factor of $10^4$?
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                <br>
+                (a) For GD:
+                $$\rho_{\text{GD}} = \frac{\kappa - 1}{\kappa + 1} = \frac{399}{401} \approx 0.995012$$
+                (b) For Heavy Ball:
+                $$\sqrt{\kappa} = \sqrt{400} = 20$$
+                $$\rho_{\text{HB}} = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1} = \frac{20 - 1}{20 + 1} = \frac{19}{21} \approx 0.90476$$
+                (c) We solve $\rho^k \le 10^{-4} \implies k \ln(\rho) \le -4 \ln(10)$:
+                <br>
+                For GD:
+                $$k_{\text{GD}} \ge \frac{-4 \ln(10)}{\ln(0.995012)} = \frac{-9.21034}{-0.00500} \approx 1,842 \text{ iterations}$$
+                For Heavy Ball:
+                $$k_{\text{HB}} \ge \frac{-4 \ln(10)}{\ln(0.90476)} = \frac{-9.21034}{-0.10008} \approx 92 \text{ iterations}$$
+                Heavy Ball reaches the target accuracy in <strong>92 iterations</strong>, whereas GD requires <strong>1,842 iterations</strong> ($20\times$ faster!).
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_21_22_Newtons_Method.html" class="module-nav-btn">&larr; Lectures 21 & 22: Newton's Method</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_25_26a_Conjugate_Gradient_Method.html" class="module-nav-btn">Lectures 25 & 26 (Part 1): Conjugate Gradient Method &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

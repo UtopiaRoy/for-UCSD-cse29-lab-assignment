@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 14 (Part 2) & 15: Quadratic Surrogates & Variations of Gradient Descent | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#quadratic-surrogate">1. The Quadratic Surrogate (Proximal) View</a></li>
+        <li><a href="#steepest-general-norms">2. Steepest Descent in General Norms</a></li>
+        <li><a href="#l2-standard-gd">3. The ℓ₂-Norm Case: Standard Gradient Descent</a></li>
+        <li><a href="#l1-coordinate-descent">4. The ℓ₁-Norm Case: Coordinate Descent</a></li>
+        <li><a href="#linf-sign-gd">5. The ℓ∞-Norm Case: Sign-Gradient Descent</a></li>
+        <li><a href="#coordinate-descent-types">6. Variants of Coordinate Descent</a></li>
+        <li><a href="#takeaways">7. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">8. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 14 (Part 2) & 15: Quadratic Surrogates & Variations of Gradient Descent</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 10 | Proximal Surrogate Model, Steepest Descent in General Norms, Coordinate Descent & Sign-GD</span>
+      </div>
+
+      <section id="quadratic-surrogate">
+        <h2>1. The Quadratic Surrogate (Proximal) Interpretation of GD</h2>
+        <p>
+          Until now, we have viewed Gradient Descent purely as stepping along the negative gradient vector: $x_{t+1} = x_t - \mu \nabla f(x_t)$.
+          <br>
+          Professor Lijun Ding introduces a second, deeply influential perspective: <strong>Gradient Descent as the exact minimizer of a regularized local model</strong>.
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: GD as Quadratic Surrogate Minimization</div>
+          <p>
+            At the current iterate $x_t$, construct a surrogate function $M_\mu(z)$ formed by the first-order Taylor expansion of $f$ around $x_t$, regularized by a quadratic proximity penalty:
+            $$M_\mu(z) = f(x_t) + \nabla f(x_t)^T (z - x_t) + \frac{1}{2\mu} \|z - x_t\|_2^2$$
+            Then the next Gradient Descent iterate $x_{t+1}$ is the <strong>unique global minimizer</strong> of $M_\mu(z)$:
+            $$x_{t+1} = \arg\min_{z \in \mathbb{R}^n} M_\mu(z)$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. The surrogate function $M_\mu(z)$ is a strictly convex quadratic function of $z$. Its gradient with respect to $z$ is:
+              $$\nabla_z M_\mu(z) = \nabla f(x_t) + \frac{1}{\mu} (z - x_t)$$
+            </p>
+            <p>
+              2. Setting the gradient to zero ($\nabla_z M_\mu(z) = 0$):
+              $$\nabla f(x_t) + \frac{1}{\mu} (z - x_t) = 0 \iff \frac{1}{\mu}(z - x_t) = -\nabla f(x_t)$$
+              Multiply by $\mu$:
+              $$z - x_t = -\mu \nabla f(x_t) \implies z = x_t - \mu \nabla f(x_t)$$
+            </p>
+            <p>
+              3. Thus, $x_{t+1} = \arg\min_z M_\mu(z)$. $\blacksquare$
+            </p>
+          </div>
+        </details>
+
+        <div class="box insight">
+          <div class="box-title">Why This Interpretation Matters</div>
+          <p>
+            This formulation reveals that Gradient Descent is constantly balancing two competing desires:
+          </p>
+          <ol>
+            <li><strong>Minimizing the linear approximation:</strong> $\nabla f(x_t)^T(z - x_t)$ pulls $z$ downhill as aggressively as possible.</li>
+            <li><strong>Staying close to the trust region:</strong> The quadratic penalty $\frac{1}{2\mu}\|z - x_t\|_2^2$ prevents $z$ from venturing too far from $x_t$ where the linear model breaks down.</li>
+          </ol>
+          <p>
+            This framework forms the foundation of <strong>Proximal Algorithms</strong>, <strong>Projected Gradient Descent</strong> (Lecture 17), and <strong>Newton's Method</strong> (Lecture 21).
+          </p>
+        </div>
+      </section>
+
+      <section id="steepest-general-norms">
+        <h2>2. Steepest Descent in General Norms</h2>
+        <p>
+          How do we define the "steepest" descent direction?
+          <br>
+          For any direction vector $v$, the first-order rate of decrease is $\nabla f(x)^T v$. To make a fair comparison between directions, we must constrain the length of $v$ under some norm $\|\cdot\|$:
+        </p>
+        <div class="box definition">
+          <div class="box-title">Definition: Normalized Steepest Descent Direction</div>
+          <p>
+            Given a general norm $\|\cdot\|$ on $\mathbb{R}^n$, the <strong>normalized steepest descent direction</strong> $v^*$ is:
+            $$v^* = \arg\min_{\|v\| \le 1} \nabla f(x)^T v$$
+          </p>
+        </div>
+      </section>
+
+      <section id="l2-standard-gd">
+        <h2>3. The $\ell_2$-Norm Case: Standard Gradient Descent</h2>
+        <p>
+          When $\|\cdot\| = \|\cdot\|_2$ (the standard Euclidean norm), we seek:
+          $$v^* = \arg\min_{\|v\|_2 \le 1} \nabla f(x)^T v$$
+          By the Cauchy-Schwarz inequality, $\nabla f(x)^T v \ge -\|\nabla f(x)\|_2 \|v\|_2 \ge -\|\nabla f(x)\|_2$.
+          Equality holds if and only if $v$ points directly opposite to the gradient:
+          $$v^* = -\frac{\nabla f(x)}{\|\nabla f(x)\|_2}$$
+          Scaling by a step size $\mu \|\nabla f(x)\|_2$ recovers standard <strong>Gradient Descent</strong>!
+        </p>
+      </section>
+
+      <section id="l1-coordinate-descent">
+        <h2>4. The $\ell_1$-Norm Case: Coordinate Descent</h2>
+        <p>
+          What happens if we measure direction magnitude using the $\ell_1$ norm: $\|v\|_1 = \sum_{i=1}^n |v_i| \le 1$?
+        </p>
+        <p>
+          We want to solve:
+          $$\min_v \sum_{i=1}^n \nabla_i f(x) v_i \quad \text{subject to} \quad \sum_{i=1}^n |v_i| \le 1$$
+        </p>
+        <div class="box theorem">
+          <div class="box-title">Theorem: $\ell_1$-Steepest Descent is Coordinate Descent</div>
+          <p>
+            Let $i^* \in \{1, \dots, n\}$ be the index corresponding to the coordinate with the largest gradient magnitude:
+            $$i^* = \arg\max_{i=1,\dots,n} |\nabla_i f(x)|$$
+            Then the optimal steepest descent direction in the $\ell_1$ norm is:
+            $$v^* = -\text{sign}(\nabla_{i^*} f(x)) \cdot e_{i^*}$$
+            where $e_{i^*}$ is the $i^*$-th standard basis vector.
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              By Hölder's inequality for $p=1, q=\infty$:
+              $$|\nabla f(x)^T v| = \left| \sum_{i=1}^n \nabla_i f(x) v_i \right| \le \sum_{i=1}^n |\nabla_i f(x)| |v_i| \le \max_j |\nabla_j f(x)| \sum_{i=1}^n |v_i| = \|\nabla f(x)\|_\infty \|v\|_1$$
+              Thus $\nabla f(x)^T v \ge -\|\nabla f(x)\|_\infty$ whenever $\|v\|_1 \le 1$.
+              <br>
+              To attain this absolute minimum value of $-\|\nabla f(x)\|_\infty = -|\nabla_{i^*} f(x)|$, we assign all of our unit budget $|v_{i^*}| = 1$ to the single coordinate $i^*$ and set all other components $v_j = 0$ for $j \ne i^*$.
+              To make the product negative, we choose $v_{i^*} = -\text{sign}(\nabla_{i^*} f(x))$.
+              Thus $v^* = -\text{sign}(\nabla_{i^*} f(x)) e_{i^*}$. $\blacksquare$
+            </p>
+          </div>
+        </details>
+        <p>
+          <em>Remark:</em> This algorithm modifies only <strong>one single coordinate</strong> per iteration! This is the celebrated <strong>Gauss-Southwell Coordinate Descent</strong> algorithm.
+        </p>
+      </section>
+
+      <section id="linf-sign-gd">
+        <h2>5. The $\ell_\infty$-Norm Case: Sign-Gradient Descent</h2>
+        <p>
+          What happens if we measure direction magnitude using the $\ell_\infty$ norm: $\|v\|_\infty = \max_{1 \le i \le n} |v_i| \le 1$?
+        </p>
+        <p>
+          We want to minimize:
+          $$\min_v \sum_{i=1}^n \nabla_i f(x) v_i \quad \text{subject to } |v_i| \le 1 \quad \forall i = 1, \dots, n$$
+          Because the constraint $|v_i| \le 1$ decouples independently for each coordinate, we can minimize each term $\nabla_i f(x) v_i$ separately!
+          To minimize $\nabla_i f(x) v_i$ over $v_i \in [-1, 1]$:
+          $$v_i^* = -\text{sign}(\nabla_i f(x))$$
+        </p>
+        
+        <div class="box definition">
+          <div class="box-title">The Sign-Gradient Descent Update</div>
+          <p>
+            $$x_{t+1} = x_t - \mu \cdot \text{sign}(\nabla f(x_t))$$
+            where the $\text{sign}(\cdot)$ function is applied element-wise.
+          </p>
+        </div>
+        <p>
+          <em>Modern Machine Learning Impact:</em>
+          Sign-based gradient updates are deeply embedded in modern data science:
+        </p>
+        <ul>
+          <li><strong>Adam / RMSprop:</strong> The update step in Adam effectively normalizes gradients by their running standard deviation, behaving approximately like $\text{sign}(\nabla f(x))$ in deep neural networks.</li>
+          <li><strong>Adversarial Machine Learning:</strong> Goodfellow's Fast Gradient Sign Method (FGSM) generates adversarial perturbations via $\delta = \epsilon \cdot \text{sign}(\nabla_x \mathcal{L})$.</li>
+        </ul>
+      </section>
+
+      <section id="coordinate-descent-types">
+        <h2>6. Variants of Coordinate Descent</h2>
+        <p>
+          In large-scale data science problems (e.g. Lasso regression with millions of features), computing the full gradient vector $\nabla f(x) \in \mathbb{R}^d$ can be memory-prohibitive. Coordinate Descent updates only one coordinate at a time:
+        </p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Variant</th>
+              <th>Rule for Picking Coordinate $i_t$</th>
+              <th>Pros & Cons</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Cyclic Coordinate Descent</strong></td>
+              <td>$i_t = (t \bmod n) + 1$ (Round-robin through coordinates)</td>
+              <td>Very simple to implement; no need to compute all gradient components.</td>
+            </tr>
+            <tr>
+              <td><strong>Gauss-Southwell Rule</strong></td>
+              <td>$i_t = \arg\max_i |\nabla_i f(x_t)|$ (Greedy / $\ell_1$-steepest)</td>
+              <td>Fastest progress per step; requires evaluating full gradient to find max.</td>
+            </tr>
+            <tr>
+              <td><strong>Randomized Coordinate Descent</strong></td>
+              <td>$i_t \sim \text{Uniform}(\{1, \dots, n\})$</td>
+              <td>Avoids worst-case adversarial cycles; strong theoretical convergence guarantees.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="takeaways">
+        <h2>7. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>Quadratic surrogate:</strong> $x_{t+1} = \arg\min_z \{ f(x_t) + \nabla f(x_t)^T(z - x_t) + \frac{1}{2\mu}\|z - x_t\|_2^2 \}$.</li>
+            <li><strong>Steepest descent in $\ell_2$:</strong> Yields standard Gradient Descent ($v = -\nabla f / \|\nabla f\|$).</li>
+            <li><strong>Steepest descent in $\ell_1$:</strong> Yields Coordinate Descent along the coordinate of maximum gradient component ($i^* = \arg\max |\nabla_i f|$).</li>
+            <li><strong>Steepest descent in $\ell_\infty$:</strong> Yields Sign-Gradient Descent ($v = -\text{sign}(\nabla f)$).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>8. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Exact Coordinate Descent Step for Least Squares</h4>
+          <p>
+            Consider minimizing $f(w) = \frac{1}{2}\|X w - y\|_2^2$ where $X \in \mathbb{R}^{n \times d}$.
+            <br>
+            If we update only coordinate $j$, keeping all other coordinates $w_{-j}$ fixed, what is the exact closed-form optimal update for $w_j$?
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                Let $X_j$ denote the $j$-th column of $X$. We can write $Xw = \sum_{k=1}^d X_k w_k = X_j w_j + \sum_{k \ne j} X_k w_k$.
+                Let the partial residual vector be $r_{-j} = y - \sum_{k \ne j} X_k w_k$.
+                Then the objective as a 1D function of $w_j$ is:
+                $$g(w_j) = \frac{1}{2} \|X_j w_j - r_{-j}\|_2^2 = \frac{1}{2} w_j^2 \|X_j\|_2^2 - w_j X_j^T r_{-j} + \frac{1}{2}\|r_{-j}\|_2^2$$
+                Differentiating with respect to $w_j$ and setting to zero:
+                $$g'(w_j) = \|X_j\|_2^2 w_j - X_j^T r_{-j} = 0 \implies w_j^* = \frac{X_j^T r_{-j}}{\|X_j\|_2^2}$$
+                This exact single-coordinate update requires only $\mathcal{O}(n)$ operations! This efficiency makes Coordinate Descent the gold standard for high-dimensional Lasso problems.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_13b_14a_Backtracking_Line_Search.html" class="module-nav-btn">&larr; Lectures 13 (Part 2) & 14 (Part 1): Backtracking Line Search</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_17_18_Projection_Projected_Gradient.html" class="module-nav-btn">Lectures 17 & 18: Projection & Projected Gradient &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

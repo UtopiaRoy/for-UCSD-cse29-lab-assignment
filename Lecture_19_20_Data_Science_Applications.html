@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 19 & 20: Core Optimization Applications in Data Science | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#overview">1. Optimization as the Core of Machine Learning</a></li>
+        <li><a href="#linear-regression">2. Ordinary Least Squares (OLS) & Normal Equations</a></li>
+        <li><a href="#ridge-regression">3. Ridge Regression (ℓ₂ Regularization)</a></li>
+        <li><a href="#lasso-regression">4. Lasso Regression (ℓ₁ Regularization & Sparsity)</a></li>
+        <li><a href="#logistic-regression">5. Logistic Regression & Cross-Entropy Loss</a></li>
+        <li><a href="#soft-svm">6. Soft-Margin SVM & Hinge Loss</a></li>
+        <li><a href="#kmeans">7. K-Means Clustering & Alternating Minimization</a></li>
+        <li><a href="#deep-learning">8. Deep Neural Networks as Composite Optimization</a></li>
+        <li><a href="#takeaways">9. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">10. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 19 & 20: Core Optimization Applications in Data Science</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 12 | Linear Regression, Ridge, Lasso, Logistic Regression, Soft-Margin SVM, K-Means & Deep Neural Networks</span>
+      </div>
+
+      <section id="overview">
+        <h2>1. Optimization as the Core of Machine Learning</h2>
+        <p>
+          In Lectures 19 and 20, Professor Lijun Ding bridges the gap between pure mathematical theory and the central algorithms of modern machine learning. Almost every classic machine learning algorithm is, beneath the hood, the solution to a concrete mathematical optimization problem:
+        </p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ML Model</th>
+              <th>Task</th>
+              <th>Objective Type</th>
+              <th>Key Optimization Technique</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>OLS Linear Regression</strong></td>
+              <td>Continuous Regression</td>
+              <td>Convex Quadratic</td>
+              <td>Normal Equations $(X^T X)^{-1} X^T y$ or GD</td>
+            </tr>
+            <tr>
+              <td><strong>Ridge Regression</strong></td>
+              <td>Regularized Regression</td>
+              <td>Strictly Convex Quadratic</td>
+              <td>$(X^T X + \lambda I)^{-1} X^T y$ or GD</td>
+            </tr>
+            <tr>
+              <td><strong>Lasso Regression</strong></td>
+              <td>Sparse Feature Selection</td>
+              <td>Convex, Non-smooth ($\ell_1$)</td>
+              <td>Coordinate Descent / Soft-Thresholding</td>
+            </tr>
+            <tr>
+              <td><strong>Logistic Regression</strong></td>
+              <td>Binary Classification</td>
+              <td>Smooth, Strictly Convex</td>
+              <td>Gradient Descent / Newton's Method</td>
+            </tr>
+            <tr>
+              <td><strong>Support Vector Machines</strong></td>
+              <td>Max-Margin Classification</td>
+              <td>Convex Quadratic Program</td>
+              <td>Quadratic Programming / Subgradient GD</td>
+            </tr>
+            <tr>
+              <td><strong>$K$-Means Clustering</strong></td>
+              <td>Unsupervised Grouping</td>
+              <td>Non-Convex Combinatorial</td>
+              <td>Alternating Minimization (Lloyd's Algo)</td>
+            </tr>
+            <tr>
+              <td><strong>Deep Neural Networks</strong></td>
+              <td>Non-linear Representation</td>
+              <td>Non-Convex High-Dimensional</td>
+              <td>Backpropagation + Stochastic GD (SGD)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="linear-regression">
+        <h2>2. Ordinary Least Squares (OLS) & Normal Equations</h2>
+        <div class="box definition">
+          <div class="box-title">Formulation: Linear Least Squares</div>
+          <p>
+            Given training feature matrix $X \in \mathbb{R}^{n \times d}$ and target vector $y \in \mathbb{R}^n$, we assume a linear relationship $y \approx X w$. We seek weight vector $w \in \mathbb{R}^d$ minimizing the sum of squared residuals:
+            $$\min_{w \in \mathbb{R}^d} f(w) = \frac{1}{2} \|X w - y\|_2^2$$
+          </p>
+        </div>
+
+        <p>
+          As derived in Module 3, the gradient is:
+          $$\nabla f(w) = X^T (Xw - y) = X^T X w - X^T y$$
+          Setting $\nabla f(w) = 0$ yields the celebrated <strong>Normal Equations</strong>:
+          $$X^T X w = X^T y$$
+        </p>
+        <p>
+          If $X$ has full column rank ($\text{rank}(X) = d \le n$), the Gram matrix $X^T X \in \mathbb{R}^{d \times d}$ is strictly invertible:
+          $$w^* = (X^T X)^{-1} X^T y$$
+        </p>
+
+        <div class="box insight">
+          <div class="box-title">Why Use Gradient Descent When We Have a Closed-Form Formula?</div>
+          <p>
+            In modern data science, closed-form matrix inversion $(X^T X)^{-1}$ can be completely infeasible:
+          </p>
+          <ul>
+            <li><strong>Time Complexity:</strong> Forming $X^T X$ costs $\mathcal{O}(n d^2)$, and inverting a $d \times d$ matrix costs $\mathcal{O}(d^3)$. If $d = 100,000$, computing $(X^T X)^{-1}$ is impossible.</li>
+            <li><strong>Memory Footprint:</strong> Storing $X^T X$ requires $\mathcal{O}(d^2)$ memory ($40\text{ GB}$ for $d = 100,000$).</li>
+            <li><strong>Gradient Descent:</strong> Requires only $\mathcal{O}(n d)$ operations per iteration and $\mathcal{O}(d)$ memory! For massive datasets, iterative first-order methods dominate direct linear algebra solvers.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="ridge-regression">
+        <h2>3. Ridge Regression ($\ell_2$ Regularization)</h2>
+        <p>
+          When features are collinear (multi-collinearity) or when the number of features exceeds data points ($d > n$), the matrix $X^T X$ is singular or ill-conditioned, causing weight estimates to explode.
+        </p>
+        <div class="box definition">
+          <div class="box-title">Formulation: Ridge Regression (Tikhonov Regularization)</div>
+          <p>
+            $$\min_{w \in \mathbb{R}^d} \frac{1}{2} \|X w - y\|_2^2 + \frac{\lambda}{2} \|w\|_2^2$$
+            where $\lambda > 0$ is the regularization parameter.
+          </p>
+        </div>
+        <p>
+          Computing the gradient and setting to zero:
+          $$\nabla f(w) = X^T(Xw - y) + \lambda w = (X^T X + \lambda I) w - X^T y = 0$$
+          $$w_{\text{ridge}}^* = (X^T X + \lambda I)^{-1} X^T y$$
+        </p>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Guaranteed Invertibility of Ridge Matrix</div>
+          <p>
+            For any matrix $X \in \mathbb{R}^{n \times d}$ and any strictly positive $\lambda > 0$, the matrix $(X^T X + \lambda I)$ is <strong>strictly Positive Definite</strong>:
+            $$\lambda_{\min}(X^T X + \lambda I) = \lambda_{\min}(X^T X) + \lambda \ge \lambda > 0$$
+            Therefore, $(X^T X + \lambda I)^{-1}$ is <strong>always guaranteed to exist and be well-conditioned</strong>!
+          </p>
+        </div>
+      </section>
+
+      <section id="lasso-regression">
+        <h2>4. Lasso Regression ($\ell_1$ Regularization & Sparsity)</h2>
+        <p>
+          In genomics or text processing, models may have $100,000$ features, but only $20$ truly affect the target. We want a <strong>parsimonious model</strong> where most coordinates of $w$ are driven to exact zeros ($w_j = 0$).
+        </p>
+        <div class="box definition">
+          <div class="box-title">Formulation: Lasso (Least Absolute Shrinkage and Selection Operator)</div>
+          <p>
+            $$\min_{w \in \mathbb{R}^d} \frac{1}{2} \|X w - y\|_2^2 + \lambda \|w\|_1$$
+            where $\|w\|_1 = \sum_{j=1}^d |w_j|$.
+          </p>
+        </div>
+
+        <h3>Why Does $\ell_1$ Induce Exact Zeros While $\ell_2$ Does Not?</h3>
+        <p>
+          Because the $\ell_1$ norm has sharp, non-smooth "corners" along the coordinate axes. When the smooth quadratic contours of the least-squares loss expand, they first touch the $\ell_1$ constraint diamond at a corner, where one or more coordinates are <em>identically zero</em>!
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">The Soft-Thresholding Operator</div>
+          <p>
+            For an orthonormal design matrix ($X^T X = I$), the Lasso solution decouples into coordinate-wise closed forms given by the <strong>Soft-Thresholding Operator</strong> $\mathcal{S}_\lambda$:
+            $$w_j^* = \mathcal{S}_\lambda(X_j^T y) = \text{sign}(X_j^T y) \max(|X_j^T y| - \lambda, 0)$$
+          </p>
+        </div>
+        <p>
+          If the correlation $|X_j^T y| \le \lambda$, the weight is set to <strong>exactly zero</strong>!
+        </p>
+      </section>
+
+      <section id="logistic-regression">
+        <h2>5. Logistic Regression & Cross-Entropy Loss</h2>
+        <p>
+          For binary classification with labels $y_i \in \{-1, +1\}$, linear regression fails because targets are probabilities. Logistic regression models the posterior probability via the <strong>logistic sigmoid</strong>:
+          $$P(y = +1 \mid x) = \sigma(w^T x) = \frac{1}{1 + e^{-w^T x}}$$
+        </p>
+        <div class="box definition">
+          <div class="box-title">Formulation: Logistic Regression (Negative Log-Likelihood)</div>
+          <p>
+            $$\min_{w \in \mathbb{R}^d} \mathcal{L}(w) = \sum_{i=1}^n \log\left( 1 + e^{-y_i w^T x_i} \right)$$
+          </p>
+        </div>
+        <p>
+          The gradient of the logistic loss is:
+          $$\nabla \mathcal{L}(w) = -\sum_{i=1}^n \frac{y_i x_i}{1 + e^{y_i w^T x_i}} = \sum_{i=1}^n \left( \sigma(w^T x_i) - \frac{y_i + 1}{2} \right) x_i$$
+          The Hessian matrix is:
+          $$\nabla^2 \mathcal{L}(w) = \sum_{i=1}^n \sigma(w^T x_i) (1 - \sigma(w^T x_i)) x_i x_i^T$$
+          Since $0 < \sigma(z) < 1$ and each $x_i x_i^T \succeq 0$, the Hessian is a sum of positive semidefinite rank-1 matrices.
+          Thus $\nabla^2 \mathcal{L}(w) \succeq 0$, proving that <strong>logistic regression is strictly convex</strong>!
+        </p>
+      </section>
+
+      <section id="soft-svm">
+        <h2>6. Soft-Margin SVM & Hinge Loss</h2>
+        <p>
+          When data points overlap, the Hard-Margin SVM constraints $y_i(w^T x_i + b) \ge 1$ cannot all be satisfied. We introduce slack variables $\xi_i \ge 0$ that measure the distance by which a data point violates the margin:
+        </p>
+        <div class="box definition">
+          <div class="box-title">Formulation: Soft-Margin Support Vector Machine</div>
+          <p>
+            $$\min_{w \in \mathbb{R}^d, b \in \mathbb{R}, \xi \in \mathbb{R}^n} \frac{1}{2} \|w\|_2^2 + C \sum_{i=1}^n \xi_i$$
+            $$\text{subject to } y_i (w^T x_i + b) \ge 1 - \xi_i, \quad \xi_i \ge 0, \quad i = 1, \dots, n$$
+          </p>
+        </div>
+        <p>
+          Notice that the constraint forces $\xi_i \ge 1 - y_i(w^T x_i + b)$. Since $\xi_i \ge 0$ as well, the optimal slack is:
+          $$\xi_i = \max(0, 1 - y_i(w^T x_i + b))$$
+          This is the famous <strong>Hinge Loss</strong>! We can eliminate $\xi$ and write Soft-Margin SVM as an unconstrained regularized optimization problem:
+          $$\min_{w, b} \frac{1}{2} \|w\|_2^2 + C \sum_{i=1}^n \max\left(0, 1 - y_i(w^T x_i + b)\right)$$
+        </p>
+      </section>
+
+      <section id="kmeans">
+        <h2>7. $K$-Means Clustering & Alternating Minimization</h2>
+        <p>
+          In unsupervised learning, we are given unlabeled points $x_1, \dots, x_n \in \mathbb{R}^d$ and want to partition them into $k$ clusters $S_1, \dots, S_k$ with centers $\mu_1, \dots, \mu_k$:
+        </p>
+        <div class="box definition">
+          <div class="box-title">Formulation: K-Means Objective</div>
+          <p>
+            $$\min_{S_1, \dots, S_k} \min_{\mu_1, \dots, \mu_k} \sum_{j=1}^k \sum_{x_i \in S_j} \|x_i - \mu_j\|_2^2$$
+          </p>
+        </div>
+        <p>
+          This is a non-convex combinatorial optimization problem. Professor Lijun Ding emphasizes that it is solved via <strong>Alternating Minimization (Lloyd's Algorithm)</strong>:
+        </p>
+        <ol>
+          <li><strong>Step 1 (Assignment):</strong> Fix centers $\mu$, assign each point $x_i$ to its closest center:
+            $$S_j = \{x_i : \|x_i - \mu_j\|_2 \le \|x_i - \mu_l\|_2, \forall l\}$$
+          </li>
+          <li><strong>Step 2 (Update):</strong> Fix clusters $S$, differentiate with respect to $\mu_j$ and set to zero:
+            $$\mu_j^* = \frac{1}{|S_j|} \sum_{x_i \in S_j} x_i \quad (\text{the cluster mean/centroid})$$
+          </li>
+        </ol>
+      </section>
+
+      <section id="deep-learning">
+        <h2>8. Deep Neural Networks as Composite Optimization</h2>
+        <p>
+          A deep neural network is a high-dimensional composite function of nested linear maps and non-linear activation functions:
+          $$f(x; W) = W_L \sigma(W_{L-1} \dots \sigma(W_1 x + b_1) \dots + b_{L-1}) + b_L$$
+          Training solves:
+          $$\min_{\{W_l, b_l\}} \frac{1}{n} \sum_{i=1}^n \mathcal{L}(f(x_i; W), y_i)$$
+        </p>
+        <div class="box insight">
+          <div class="box-title">The Role of Math 173A in Deep Learning</div>
+          <ul>
+            <li><strong>Gradient computation:</strong> The <em>Backpropagation</em> algorithm is simply the multivariable Chain Rule from Lecture 5 applied backwards across matrix layers.</li>
+            <li><strong>Non-convex landscape:</strong> Loss functions contain vast networks of saddle points and ravines.</li>
+            <li><strong>Optimizers:</strong> Gradient Descent, Heavy-Ball Momentum (Lecture 23), Nesterov Acceleration (Lecture 24), and Adaptive Sign-methods (Lecture 15) are the engines driving all modern AI models.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="takeaways">
+        <h2>9. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>OLS:</strong> Normal equations $(X^T X)w = X^T y$. Inverting takes $\mathcal{O}(d^3)$; GD takes $\mathcal{O}(nd)$ per step.</li>
+            <li><strong>Ridge:</strong> $(X^T X + \lambda I)^{-1} X^T y$. Strict positive definiteness guarantees unique, stable solution.</li>
+            <li><strong>Lasso:</strong> $\ell_1$ penalty induces exact sparsity. Solved via Soft-Thresholding: $\mathcal{S}_\lambda(z) = \text{sign}(z)\max(|z|-\lambda, 0)$.</li>
+            <li><strong>Logistic Regression:</strong> Convex negative log-likelihood $\sum \log(1 + e^{-y_i w^T x_i})$. Solved by GD or Newton.</li>
+            <li><strong>SVM:</strong> Regularized hinge loss $\frac{1}{2}\|w\|^2 + C \sum \max(0, 1 - y_i(w^T x_i + b))$.</li>
+            <li><strong>$K$-Means:</strong> Alternating minimization between assigning points and recomputing cluster centroids.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>10. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Explicit Soft-Thresholding Calculation</h4>
+          <p>
+            Suppose we are performing coordinate descent for Lasso with regularization parameter $\lambda = 3$.
+            <br>
+            Compute the soft-thresholding output $\mathcal{S}_3(z)$ for the following values of $z$:
+            <br>
+            (a) $z = 5$
+            <br>
+            (b) $z = -7$
+            <br>
+            (c) $z = 2.4$
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                Formula: $\mathcal{S}_\lambda(z) = \text{sign}(z) \max(|z| - \lambda, 0)$.
+                <br>
+                (a) For $z = 5$: $|z| = 5 > 3$. $\mathcal{S}_3(5) = +1 \cdot (5 - 3) = +2$.
+                <br>
+                (b) For $z = -7$: $|z| = 7 > 3$. $\mathcal{S}_3(-7) = -1 \cdot (7 - 3) = -4$.
+                <br>
+                (c) For $z = 2.4$: $|z| = 2.4 < 3$. $\max(2.4 - 3, 0) = 0$. $\mathcal{S}_3(2.4) = 0$. (Exact zero induced!).
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_17_18_Projection_Projected_Gradient.html" class="module-nav-btn">&larr; Lectures 17 & 18: Projection & PGD</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_21_22_Newtons_Method.html" class="module-nav-btn">Lectures 21 & 22: Newton's Method &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

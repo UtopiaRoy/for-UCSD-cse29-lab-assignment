@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math 173A: Optimization Methods for Data Science - Complete Study Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+  <style>
+    .hero-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: white;
+      padding: 3rem 2rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero-banner h1 {
+      color: white;
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .hero-banner p {
+      color: #bfdbfe;
+      font-size: 1.15rem;
+      max-width: 850px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0 3rem 0;
+    }
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text-main);
+      box-shadow: var(--shadow);
+    }
+    .module-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--primary);
+    }
+    .module-num {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+    .module-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 0.6rem;
+      color: var(--text-main);
+    }
+    .module-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+    .module-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .tag {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      background: var(--bg-main);
+      border-radius: 4px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .section-title-hub {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-top: 3rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper" style="max-width: 1400px; display: block; padding: 2rem 1.5rem;">
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <h1>Math 173A: Optimization Methods for Data Science</h1>
+      <p>
+        University of California, San Diego (UCSD) &bull; Department of Mathematics &bull; Halıcıoğlu Data Science Institute
+        <br>
+        Instructor: <strong>Prof. Lijun Ding</strong>
+      </p>
+      <div class="hero-stats">
+        <div class="stat-badge">&bull; 17 Comprehensive Modules</div>
+        <div class="stat-badge">&bull; Rigorous Mathematical Proofs</div>
+        <div class="stat-badge">&bull; SVG Geometric Visualizations</div>
+        <div class="stat-badge">&bull; Worked Slide Examples & Traces</div>
+        <div class="stat-badge">&bull; Practice Problems & Exam Tips</div>
+      </div>
+    </div>
+
+    <!-- Master Interactive Textbook & Cheat Sheet Hero Card -->
+    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%); border: 2px solid #6366f1; border-radius: 16px; padding: 2rem 2.5rem; margin-bottom: 2.5rem; box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.3); color: #ffffff;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+        <div style="max-width: 800px;">
+          <div style="display: inline-block; background: #4f46e5; color: #ffffff; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.35rem 0.85rem; border-radius: 9999px; margin-bottom: 0.75rem;">
+            ★ All-In-One Master Companion &amp; Study Guide
+          </div>
+          <h2 style="font-size: 1.85rem; font-weight: 800; margin: 0 0 0.6rem 0; color: #ffffff;">
+            Math 173A Master Course Companion
+          </h2>
+          <p style="color: #cbd5e1; font-size: 1.05rem; line-height: 1.6; margin: 0;">
+            A self-contained 17-part master textbook and interactive study guide covering all 29 lectures, step-by-step rigorous proofs, Homework 1 &amp; 2 solutions, custom SVG geometric diagrams, and the official 1-page single-sided exam formula cheat sheet.
+          </p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; min-width: 240px;">
+          <a href="Math173A_Master_Course_Companion.html" style="display: inline-flex; align-items: center; justify-content: center; background: #6366f1; color: #ffffff; padding: 0.9rem 1.5rem; border-radius: 8px; font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);">
+            📖 Open Master Companion
+          </a>
+          <a href="Math173A_Master_Course_Companion.html#part17" style="display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); color: #ffffff; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; text-decoration: none; backdrop-filter: blur(8px);">
+            📝 1-Page Exam Cheat Sheet
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Master Course Matrix -->
+    <h2 class="section-title-hub">Curriculum & Study Modules</h2>
+    <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 1.5rem;">
+      Select any lecture module below to access complete study notes, proofs, algorithms, and worked exercises based directly on Prof. Lijun Ding's lecture slides, blackboard annotations, and course transcripts:
+    </p>
+
+    <div class="modules-grid">
+      <!-- Module 1 -->
+      <a href="Lecture_01_02_Introduction.html" class="module-card">
+        <div>
+          <span class="module-num">Module 01 &bull; Lectures 1 & 2</span>
+          <div class="module-title">Introduction & Support Vector Machines</div>
+          <div class="module-desc">Role of optimization in ML, data science informal definition, linear classifier, canonical hyperplanes, and the geometric derivation of the margin $M = 2/\|a\|_2$.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">SVM</span><span class="tag">Margin</span><span class="tag">QP</span>
+        </div>
+      </a>
+
+      <!-- Module 2 -->
+      <a href="Lecture_03_04a_Optimization_Terminologies_Convex_Sets.html" class="module-card">
+        <div>
+          <span class="module-num">Module 02 &bull; Lectures 3 & 4 (Part 1)</span>
+          <div class="module-title">Optimization Terminologies & Convex Sets</div>
+          <div class="module-desc">Feasible sets, unconstrained vs. constrained optimization, local/global/strict minima, convex sets, intersection theorem, and secant definition of convex functions.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Convex Sets</span><span class="tag">Secant</span><span class="tag">Feasibility</span>
+        </div>
+      </a>
+
+      <!-- Module 3 -->
+      <a href="Lecture_04b_05_Convex_Optimization_Multivariate_Calculus.html" class="module-card">
+        <div>
+          <span class="module-num">Module 03 &bull; Lectures 4 (Part 2) & 5</span>
+          <div class="module-title">Convex Optimization Properties & Calculus Review</div>
+          <div class="module-desc">The "Local-is-Global" theorem (with full contradiction proof), uniqueness of strict minimizers, directional derivatives via Cauchy-Schwarz, and matrix Taylor theorem.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Local is Global</span><span class="tag">Gradient</span><span class="tag">Hessian</span>
+        </div>
+      </a>
+
+      <!-- Module 4 -->
+      <a href="Lecture_06_Equivalent_Conditions_Convex_Functions.html" class="module-card">
+        <div>
+          <span class="module-num">Module 04 &bull; Lecture 6</span>
+          <div class="module-title">Equivalent Conditions of Convex Functions</div>
+          <div class="module-desc">First-order condition (tangent plane supports epigraph), second-order condition (Hessian $\nabla^2 f(x) \succeq 0$), Positive Semidefinite tests, and gradient monotonicity.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">1st-Order</span><span class="tag">PSD Hessian</span><span class="tag">Monotonicity</span>
+        </div>
+      </a>
+
+      <!-- Module 5 -->
+      <a href="Lecture_07_Gradient_Descent.html" class="module-card">
+        <div>
+          <span class="module-num">Module 05 &bull; Lecture 7</span>
+          <div class="module-title">Gradient Descent Fundamentals & Descent Directions</div>
+          <div class="module-desc">Definition of descent directions ($v^T \nabla f < 0$), steepest descent, formal algorithm, 2D step-by-step numerical trace, level sets, and contour orthogonality.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Gradient Descent</span><span class="tag">Level Sets</span><span class="tag">Step Size</span>
+        </div>
+      </a>
+
+      <!-- Module 6 -->
+      <a href="Lecture_08_09a_Optimality_Conditions.html" class="module-card">
+        <div>
+          <span class="module-num">Module 06 &bull; Lectures 8 & 9 (Part 1)</span>
+          <div class="module-title">Necessary & Sufficient Optimality Conditions</div>
+          <div class="module-desc">FONC ($\nabla f = 0$), SONC ($\nabla^2 f \succeq 0$), SOSC ($\nabla^2 f \succ 0$), saddle point detection, and the equivalence of stationary points to global minimizers for convex functions.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">FONC</span><span class="tag">SONC</span><span class="tag">SOSC</span><span class="tag">Critical Points</span>
+        </div>
+      </a>
+
+      <!-- Module 7 -->
+      <a href="Lecture_09b_11a_Lipschitz_Condition_Convergence.html" class="module-card">
+        <div>
+          <span class="module-num">Module 07 &bull; Lectures 9 (Part 2) to 11 (Part 1)</span>
+          <div class="module-title">Lipschitz Continuity & Convergence Guarantee</div>
+          <div class="module-desc">Uniformly bounded gradients, the fundamental distance expansion identity, telescoping sums, Jensen's inequality, optimal step size $\mu^* = \frac{R}{L\sqrt{T}}$, and the $\mathcal{O}(1/\sqrt{T})$ rate.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Lipschitz</span><span class="tag">Telescoping</span><span class="tag">O(1/√T)</span>
+        </div>
+      </a>
+
+      <!-- Module 8 -->
+      <a href="Lecture_11b_13a_Smoothness_Better_Convergence.html" class="module-card">
+        <div>
+          <span class="module-num">Module 08 &bull; Lectures 11 (Part 2) to 13 (Part 1)</span>
+          <div class="module-title">Smoothness Condition & O(1/T) Convergence</div>
+          <div class="module-desc">$L$-smoothness ($\|\nabla^2 f\|_{\text{op}} \le L$), Descent Lemma (quadratic upper bound), sufficient decrease $f(x_{t+1}) \le f(x_t) - \frac{1}{2L}\|\nabla f\|^2$, $\mathcal{O}(1/T)$ rate, and non-convex stationary guarantees.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Smoothness</span><span class="tag">Descent Lemma</span><span class="tag">O(1/T)</span>
+        </div>
+      </a>
+
+      <!-- Module 9 -->
+      <a href="Lecture_13b_14a_Backtracking_Line_Search.html" class="module-card">
+        <div>
+          <span class="module-num">Module 09 &bull; Lectures 13 (Part 2) & 14 (Part 1)</span>
+          <div class="module-title">Backtracking Line Search & Practical Steps</div>
+          <div class="module-desc">Why $L$ is rarely known analytically, exact vs. inexact search, the Armijo sufficient decrease condition $f(x-\mu\nabla f) \le f(x) - c\mu\|\nabla f\|^2$, and finite termination proof.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Armijo</span><span class="tag">Line Search</span><span class="tag">Backtracking</span>
+        </div>
+      </a>
+
+      <!-- Module 10 -->
+      <a href="Lecture_14b_15_Interpretation_GD_Variations.html" class="module-card">
+        <div>
+          <span class="module-num">Module 10 &bull; Lectures 14 (Part 2) & 15</span>
+          <div class="module-title">Quadratic Surrogates & GD Variations</div>
+          <div class="module-desc">Proximal/quadratic surrogate interpretation of GD, steepest descent in general norms ($\ell_2 \to \text{GD}$, $\ell_1 \to \text{Coordinate Descent}$, $\ell_\infty \to \text{Sign-GD}$), and cyclic vs Gauss-Southwell rules.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Surrogates</span><span class="tag">Coordinate Descent</span><span class="tag">Sign-GD</span>
+        </div>
+      </a>
+
+      <!-- Module 11 -->
+      <a href="Lecture_17_18_Projection_Projected_Gradient.html" class="module-card">
+        <div>
+          <span class="module-num">Module 11 &bull; Lectures 17 & 18</span>
+          <div class="module-title">Projection & Projected Gradient Descent</div>
+          <div class="module-desc">Constrained optimization over convex sets, Euclidean projection operator, the obtuse angle variational theorem, firm non-expansiveness, closed-form projections, and PGD convergence.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Projection</span><span class="tag">PGD</span><span class="tag">Obtuse Angle</span>
+        </div>
+      </a>
+
+      <!-- Module 12 -->
+      <a href="Lecture_19_20_Data_Science_Applications.html" class="module-card">
+        <div>
+          <span class="module-num">Module 12 &bull; Lectures 19 & 20</span>
+          <div class="module-title">Core Data Science Applications</div>
+          <div class="module-desc">Ordinary Least Squares normal equations, Ridge regression invertibility, Lasso $\ell_1$ sparsity and Soft-Thresholding, convex logistic regression, Soft-Margin SVM hinge loss, and $K$-means.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">OLS</span><span class="tag">Ridge</span><span class="tag">Lasso</span><span class="tag">Logistic</span><span class="tag">K-Means</span>
+        </div>
+      </a>
+
+      <!-- Module 13 -->
+      <a href="Lecture_21_22_Newtons_Method.html" class="module-card">
+        <div>
+          <span class="module-num">Module 13 &bull; Lectures 21 & 22</span>
+          <div class="module-title">Newton's Method & Second-Order Optimization</div>
+          <div class="module-desc">Second-order Taylor model, Newton step $x - [\nabla^2 f]^{-1}\nabla f$, local quadratic convergence (doubling digits of precision), failure modes (maxima, cycles, cost), and Damped Newton.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Newton</span><span class="tag">Quadratic Rate</span><span class="tag">Damped Newton</span>
+        </div>
+      </a>
+
+      <!-- Module 14 -->
+      <a href="Lecture_23_24_Accelerated_Gradient_Descent.html" class="module-card">
+        <div>
+          <span class="module-num">Module 14 &bull; Lectures 23 & 24</span>
+          <div class="module-title">Accelerated Gradient Descent (Momentum & NAG)</div>
+          <div class="module-desc">Condition number $\kappa$, zig-zagging in ill-conditioned ravines, Polyak Heavy-Ball momentum ($\kappa \to \sqrt{\kappa}$ on quadratics), Nesterov look-ahead momentum, and optimal $\mathcal{O}(1/k^2)$ rate.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Heavy Ball</span><span class="tag">Nesterov</span><span class="tag">O(1/k²)</span><span class="tag">Momentum</span>
+        </div>
+      </a>
+
+      <!-- Module 15 -->
+      <a href="Lecture_25_26a_Conjugate_Gradient_Method.html" class="module-card">
+        <div>
+          <span class="module-num">Module 15 &bull; Lectures 25 & 26 (Part 1)</span>
+          <div class="module-title">Conjugate Gradient Method</div>
+          <div class="module-desc">Solving $Ax=b \iff \min \frac{1}{2}x^T Ax - b^T x$, $A$-conjugate directions, decoupling quadratic optimization, short Lanczos recurrence, Krylov subspaces, and $\sqrt{\kappa}$ convergence bound.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Conjugate Gradient</span><span class="tag">A-Conjugacy</span><span class="tag">Krylov</span>
+        </div>
+      </a>
+
+      <!-- Module 16 -->
+      <a href="Lecture_26b_27a_Strong_Convexity_Insights.html" class="module-card">
+        <div>
+          <span class="module-num">Module 16 &bull; Lectures 26 (Part 2) & 27 (Part 1)</span>
+          <div class="module-title">Strong Convexity & First-Order Insights</div>
+          <div class="module-desc">Modulus $m > 0$, Hessian lower bound $\nabla^2 f \succeq m I$, condition number $\kappa = L/m$, linear (geometric) convergence $(1 - m/L)^k$, NAG accelerated linear rate, and practitioner decision tree.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">Strong Convexity</span><span class="tag">Linear Rate</span><span class="tag">Decision Tree</span>
+        </div>
+      </a>
+
+      <!-- Module 17 -->
+      <a href="Lecture_27b_29_Nonconvex_Optimization.html" class="module-card">
+        <div>
+          <span class="module-num">Module 17 &bull; Lectures 27 (Part 2) to 29</span>
+          <div class="module-title">Modern Nonconvex Optimization</div>
+          <div class="module-desc">Polyak-Łojasiewicz (PL) condition, linear convergence without convexity, overparameterized neural network loss landscapes, sparse vector recovery via IHT, and low-rank matrix completion via SVD.</div>
+        </div>
+        <div class="module-tags">
+          <span class="tag">PL Condition</span><span class="tag">IHT</span><span class="tag">Matrix Completion</span><span class="tag">SVD</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Master Comparison Matrix -->
+    <h2 class="section-title-hub">Master Algorithm & Convergence Comparison Matrix</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Algorithm</th>
+          <th>Function Setting</th>
+          <th>Step Size $\mu$</th>
+          <th>Suboptimality Rate</th>
+          <th>Iterations for $\epsilon$ Error</th>
+          <th>Per-Step Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Gradient Descent</strong></td>
+          <td>$L$-Lipschitz Convex</td>
+          <td>$\mu = \frac{R}{L\sqrt{T}}$</td>
+          <td>$\mathcal{O}(1/\sqrt{T})$</td>
+          <td>$\mathcal{O}(1/\epsilon^2)$</td>
+          <td>$\mathcal{O}(n)$</td>
+        </tr>
+        <tr>
+          <td><strong>Gradient Descent</strong></td>
+          <td>$L$-Smooth Convex</td>
+          <td>$\mu = 1/L$ or Backtracking</td>
+          <td>$\mathcal{O}(1/T)$</td>
+          <td>$\mathcal{O}(1/\epsilon)$</td>
+          <td>$\mathcal{O}(n)$</td>
+        </tr>
+        <tr>
+          <td><strong>Gradient Descent</strong></td>
+          <td>$L$-Smooth, $m$-Strongly Convex</td>
+          <td>$\mu = \frac{2}{L + m}$</td>
+          <td>$\left(\frac{\kappa - 1}{\kappa + 1}\right)^k$ (Linear)</td>
+          <td>$\mathcal{O}(\kappa \ln(1/\epsilon))$</td>
+          <td>$\mathcal{O}(n)$</td>
+        </tr>
+        <tr>
+          <td><strong>Nesterov Acceleration (NAG)</strong></td>
+          <td>$L$-Smooth Convex</td>
+          <td>$\mu = 1/L$, $\beta_k = \frac{k-1}{k+2}$</td>
+          <td>$\mathcal{O}(1/k^2)$ (Optimal!)</td>
+          <td>$\mathcal{O}(1/\sqrt{\epsilon})$</td>
+          <td>$\mathcal{O}(n)$</td>
+        </tr>
+        <tr>
+          <td><strong>Nesterov Acceleration (NAG)</strong></td>
+          <td>$L$-Smooth, $m$-Strongly Convex</td>
+          <td>$\mu = 1/L$, $\beta = \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}$</td>
+          <td>$\left(1 - \frac{1}{\sqrt{\kappa}}\right)^k$ (Linear)</td>
+          <td>$\mathcal{O}(\sqrt{\kappa} \ln(1/\epsilon))$</td>
+          <td>$\mathcal{O}(n)$</td>
+        </tr>
+        <tr>
+          <td><strong>Heavy-Ball Momentum</strong></td>
+          <td>Quadratics ($A \succ 0$)</td>
+          <td>$\alpha^*, \beta^*$ tuned to $\lambda$</td>
+          <td>$\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k$ (Linear)</td>
+          <td>$\mathcal{O}(\sqrt{\kappa} \ln(1/\epsilon))$</td>
+          <td>$\mathcal{O}(n)$</td>
+        </tr>
+        <tr>
+          <td><strong>Conjugate Gradient (CG)</strong></td>
+          <td>Quadratics ($A \succ 0$)</td>
+          <td>Exact line search $\alpha_k$</td>
+          <td>$\le n$ steps exact; $\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k$</td>
+          <td>$\le n$ steps exact</td>
+          <td>1 Mat-Vec ($\mathcal{O}(n^2)$)</td>
+        </tr>
+        <tr>
+          <td><strong>Newton's Method</strong></td>
+          <td>Twice Diff, $\nabla^2 f \succ 0$</td>
+          <td>Full step or Damped $\alpha_k$</td>
+          <td>$\|x_{k+1}-x^*\| \le C \|x_k-x^*\|^2$</td>
+          <td>$\mathcal{O}(\ln \ln(1/\epsilon))$ (Quadratic!)</td>
+          <td>$\mathcal{O}(n^3)$ linear solve</td>
+        </tr>
+        <tr>
+          <td><strong>Projected GD (PGD)</strong></td>
+          <td>$L$-Smooth Convex on set $C$</td>
+          <td>$\mu = 1/L$</td>
+          <td>$\mathcal{O}(1/T)$</td>
+          <td>$\mathcal{O}(1/\epsilon)$</td>
+          <td>$\mathcal{O}(n) + \text{Cost}(\Pi_C)$</td>
+        </tr>
+        <tr>
+          <td><strong>Gradient Descent</strong></td>
+          <td>$L$-Smooth under PL Condition</td>
+          <td>$\mu = 1/L$</td>
+          <td>$\left(1 - \frac{\mu}{L}\right)^k$ (Linear!)</td>
+          <td>$\mathcal{O}\left(\frac{L}{\mu} \ln(1/\epsilon)\right)$</td>
+          <td>$\mathcal{O}(n)$</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Quick Formula Sheet -->
+    <h2 class="section-title-hub">Master Mathematical Formula Reference</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+      <div class="box definition">
+        <div class="box-title">Hard-Margin SVM QP</div>
+        $$\min_{a, b} \frac{1}{2}\|a\|_2^2 \quad \text{s.t. } y_i(a^T x_i + b) \ge 1, \; \forall i$$
+        $$\text{Margin Width: } M = \frac{2}{\|a\|_2}$$
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Convexity Equivalences</div>
+        $$\text{1st-Order: } f(y) \ge f(x) + \nabla f(x)^T(y - x)$$
+        $$\text{2nd-Order: } \nabla^2 f(x) \succeq 0$$
+        $$\text{Monotonicity: } \langle \nabla f(y) - \nabla f(x), y - x \rangle \ge 0$$
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">The Descent Lemma (Quadratic Upper Bound)</div>
+        $$f(y) \le f(x) + \nabla f(x)^T(y - x) + \frac{L}{2}\|y - x\|_2^2$$
+        $$f(x_{t+1}) \le f(x_t) - \frac{1}{2L}\|\nabla f(x_t)\|_2^2 \quad (\text{for } \mu = 1/L)$$
+      </div>
+
+      <div class="box algorithm">
+        <div class="box-title">Armijo Backtracking Condition</div>
+        $$f(x - \mu \nabla f) \le f(x) - c \mu \|\nabla f\|_2^2$$
+        $$\text{Guaranteed termination for } \mu \le \frac{2(1 - c)}{L}$$
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Projection Obtuse Angle Inequality</div>
+        $$\langle x - \Pi_C(x), y - \Pi_C(x) \rangle \le 0 \quad \forall y \in C$$
+        $$\|\Pi_C(x) - \Pi_C(y)\|_2 \le \|x - y\|_2 \quad (\text{Non-expansive})$$
+      </div>
+
+      <div class="box definition">
+        <div class="box-title">Newton's Step & Polyak PL Condition</div>
+        $$\text{Newton: } x_{k+1} = x_k - [\nabla^2 f(x_k)]^{-1} \nabla f(x_k)$$
+        $$\text{PL Condition: } \frac{1}{2}\|\nabla f(x)\|_2^2 \ge \mu (f(x) - f^*)$$
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

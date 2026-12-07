@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 8 & 9 (Part 1): Necessary & Sufficient Optimality Conditions | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#overview">1. The Quest for Optimality Criteria</a></li>
+        <li><a href="#fonc">2. First-Order Necessary Condition (FONC)</a></li>
+        <li><a href="#sonc">3. Second-Order Necessary Condition (SONC)</a></li>
+        <li><a href="#sosc">4. Second-Order Sufficient Condition (SOSC)</a></li>
+        <li><a href="#convex-optimality">5. Optimality in Convex Functions</a></li>
+        <li><a href="#worked-example">6. Step-by-Step Classification Example</a></li>
+        <li><a href="#takeaways">7. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">8. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 8 & 9 (Part 1): Necessary & Sufficient Optimality Conditions</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 6 | FONC, SONC, SOSC, Saddle Points, Stationary Points & Convex Optimality Equivalence</span>
+      </div>
+
+      <section id="overview">
+        <h2>1. The Quest for Optimality Criteria</h2>
+        <p>
+          Given a candidate solution $x^* \in \mathbb{R}^n$, how can we test whether it is truly a local minimizer without exhaustively checking infinitely many points in its neighborhood?
+        </p>
+        <p>
+          We rely on <strong>optimality conditions</strong>:
+        </p>
+        <ul>
+          <li><strong>Necessary Conditions:</strong> Properties that <em>must</em> hold if $x^*$ is a local minimum. If a point fails a necessary condition, it is instantly ruled out.</li>
+          <li><strong>Sufficient Conditions:</strong> Conditions that guarantee $x^*$ is a local minimum. If a candidate satisfies a sufficient condition, we are done!</li>
+        </ul>
+      </section>
+
+      <section id="fonc">
+        <h2>2. First-Order Necessary Condition (FONC)</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: First-Order Necessary Condition (FONC)</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be continuously differentiable on an open set containing $x^*$.
+            <br>
+            If $x^*$ is a <strong>local minimizer</strong> of $f$, then:
+            $$\nabla f(x^*) = 0$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof by Contradiction</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              Suppose by contradiction that $x^*$ is a local minimizer, but $\nabla f(x^*) \ne 0$.
+            </p>
+            <p>
+              Choose the search direction $v = -\nabla f(x^*)$. Compute the directional inner product:
+              $$\nabla f(x^*)^T v = \nabla f(x^*)^T (-\nabla f(x^*)) = -\|\nabla f(x^*)\|_2^2$$
+              Since $\nabla f(x^*) \ne 0$, its norm is strictly positive: $-\|\nabla f(x^*)\|_2^2 < 0$.
+            </p>
+            <p>
+              By our descent direction theorem (Lecture 7), $v$ is a valid descent direction! Therefore, there exists some small step size $\bar{t} > 0$ such that:
+              $$f(x^* + t v) < f(x^*) \quad \text{for all } t \in (0, \bar{t}]$$
+              This means every ball $B_\epsilon(x^*)$ contains points $x^* + t v$ with strictly smaller function values, contradicting that $x^*$ is a local minimizer!
+            </p>
+            <p>
+              Hence, we must have $\nabla f(x^*) = 0$. $\blacksquare$
+            </p>
+          </div>
+        </details>
+
+        <div class="box definition">
+          <div class="box-title">Definition: Stationary Point (Critical Point)</div>
+          <p>
+            Any point $x \in \mathbb{R}^n$ where $\nabla f(x) = 0$ is called a <strong>stationary point</strong> (or <strong>critical point</strong>).
+            <br>
+            <em>Warning:</em> Stationary points include local minima, local maxima, and saddle points!
+          </p>
+        </div>
+      </section>
+
+      <section id="sonc">
+        <h2>3. Second-Order Necessary Condition (SONC)</h2>
+        <p>
+          FONC only tells us the slope is zero. To distinguish valleys from peaks and saddle points, we check curvature:
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Second-Order Necessary Condition (SONC)</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be twice continuously differentiable ($C^2$).
+            <br>
+            If $x^*$ is a <strong>local minimizer</strong> of $f$, then:
+            $$\nabla f(x^*) = 0 \quad \text{and} \quad \nabla^2 f(x^*) \succeq 0 \quad (\text{Hessian is Positive Semidefinite})$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof of SONC</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              Let $v \in \mathbb{R}^n$ be any arbitrary direction vector. By Taylor's theorem, for any $t > 0$:
+              $$f(x^* + t v) = f(x^*) + t \nabla f(x^*)^T v + \frac{t^2}{2} v^T \nabla^2 f(x^*) v + o(t^2)$$
+              Because $x^*$ is a local minimizer, FONC gives $\nabla f(x^*) = 0$. Thus:
+              $$f(x^* + t v) - f(x^*) = \frac{t^2}{2} v^T \nabla^2 f(x^*) v + o(t^2)$$
+              Since $x^*$ is a local minimizer, $f(x^* + t v) - f(x^*) \ge 0$ for all sufficiently small $t > 0$. Therefore:
+              $$\frac{t^2}{2} v^T \nabla^2 f(x^*) v + o(t^2) \ge 0$$
+              Divide both sides by $t^2 > 0$:
+              $$\frac{1}{2} v^T \nabla^2 f(x^*) v + \frac{o(t^2)}{t^2} \ge 0$$
+              Taking the limit as $t \to 0^+$, the remainder vanishes:
+              $$\frac{1}{2} v^T \nabla^2 f(x^*) v \ge 0 \implies v^T \nabla^2 f(x^*) v \ge 0$$
+              Since $v$ was completely arbitrary, $\nabla^2 f(x^*) \succeq 0$. $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="sosc">
+        <h2>4. Second-Order Sufficient Condition (SOSC)</h2>
+        <p>
+          Notice that SONC requires $\nabla^2 f(x^*) \succeq 0$, but this alone is <em>not</em> sufficient to guarantee a local minimum (e.g. $f(x) = x^3$ has $f'(0)=0$ and $f''(0)=0 \ge 0$, but $x=0$ is an inflection point). To achieve a guarantee, we require strict positive definiteness:
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Second-Order Sufficient Condition (SOSC)</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be twice continuously differentiable.
+            <br>
+            If a point $x^*$ satisfies:
+            $$\nabla f(x^*) = 0 \quad \text{and} \quad \nabla^2 f(x^*) \succ 0 \quad (\text{Hessian is Strictly Positive Definite})$$
+            then $x^*$ is a <strong>strict local minimizer</strong> of $f$.
+          </p>
+        </div>
+
+        <details class="proof-box">
+          <summary>Click to view Proof of SOSC</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              Since $\nabla^2 f(x^*) \succ 0$, its smallest eigenvalue is strictly positive: $\lambda_{\min}(\nabla^2 f(x^*)) = 2\gamma > 0$.
+              By Rayleigh quotient: $v^T \nabla^2 f(x^*) v \ge 2\gamma \|v\|_2^2$ for all $v \in \mathbb{R}^n$.
+              <br>
+              By continuity of the second partial derivatives, there exists a neighborhood $B_\epsilon(x^*)$ such that for all $\xi \in B_\epsilon(x^*)$, the minimum eigenvalue satisfies $\lambda_{\min}(\nabla^2 f(\xi)) \ge \gamma > 0$.
+              <br>
+              Now for any $x \in B_\epsilon(x^*)$ with $x \ne x^*$, apply Taylor's theorem with Mean Value remainder:
+              $$f(x) = f(x^*) + \nabla f(x^*)^T(x - x^*) + \frac{1}{2}(x - x^*)^T \nabla^2 f(\xi)(x - x^*)$$
+              for some $\xi$ between $x^*$ and $x$. Since $\nabla f(x^*) = 0$:
+              $$f(x) - f(x^*) = \frac{1}{2}(x - x^*)^T \nabla^2 f(\xi)(x - x^*) \ge \frac{\gamma}{2} \|x - x^*\|_2^2 > 0$$
+              Therefore $f(x) > f(x^*)$ for all $x \in B_\epsilon(x^*) \setminus \{x^*\}$, proving that $x^*$ is a strict local minimizer! $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="convex-optimality">
+        <h2>5. Optimality in Convex Functions</h2>
+        <p>
+          What happens when the objective function $f$ is convex? The entire distinction between necessary and sufficient conditions collapses into a single condition!
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Stationary Points of Convex Functions are Global Minimizers</div>
+          <p>
+            Let $f: \mathbb{R}^n \to \mathbb{R}$ be a continuously differentiable <strong>convex function</strong>.
+            <br>
+            Then $x^*$ is a <strong>global minimizer</strong> of $f$ if and only if:
+            $$\nabla f(x^*) = 0$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              <strong>($\implies$):</strong> If $x^*$ is a global minimizer, it is trivially a local minimizer. By FONC, $\nabla f(x^*) = 0$.
+            </p>
+            <p>
+              <strong>($\impliedby$):</strong> Suppose $\nabla f(x^*) = 0$.
+              Because $f$ is convex, the first-order condition (Lecture 6) holds for all $y \in \mathbb{R}^n$:
+              $$f(y) \ge f(x^*) + \nabla f(x^*)^T(y - x^*)$$
+              Substitute $\nabla f(x^*) = 0$:
+              $$f(y) \ge f(x^*) + 0^T(y - x^*) = f(x^*)$$
+              Since $f(y) \ge f(x^*)$ holds for <em>every</em> $y \in \mathbb{R}^n$, $x^*$ is by definition a <strong>global minimizer</strong> of $f$! $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="worked-example">
+        <h2>6. Step-by-Step Classification Example</h2>
+        <div class="box example">
+          <div class="box-title">Example (from Lecture 8 Slides): Finding & Classifying Stationary Points</div>
+          <p>
+            Let $f(x_1, x_2) = x_1^3 + x_2^2 - 3 x_1$. Find and classify all stationary points.
+          </p>
+          <p>
+            <strong>Step 1: Compute the gradient</strong>
+            $$\nabla f(x) = \begin{pmatrix} 3 x_1^2 - 3 \\ 2 x_2 \end{pmatrix}$$
+          </p>
+          <p>
+            <strong>Step 2: Solve FONC ($\nabla f(x) = 0$)</strong>
+            $$\begin{cases} 3 x_1^2 - 3 = 0 \implies x_1^2 = 1 \implies x_1 = \pm 1 \\ 2 x_2 = 0 \implies x_2 = 0 \end{cases}$$
+            There are exactly two candidate stationary points:
+            $$p_1 = \begin{pmatrix} 1 \\ 0 \end{pmatrix} \quad \text{and} \quad p_2 = \begin{pmatrix} -1 \\ 0 \end{pmatrix}$$
+          </p>
+          <p>
+            <strong>Step 3: Compute the Hessian matrix</strong>
+            $$\nabla^2 f(x) = \begin{pmatrix} 6 x_1 & 0 \\ 0 & 2 \end{pmatrix}$$
+          </p>
+          <p>
+            <strong>Step 4: Test Point $p_1 = (1, 0)^T$</strong>
+            $$\nabla^2 f(1, 0) = \begin{pmatrix} 6(1) & 0 \\ 0 & 2 \end{pmatrix} = \begin{pmatrix} 6 & 0 \\ 0 & 2 \end{pmatrix}$$
+            The eigenvalues are $\lambda_1 = 6 > 0$ and $\lambda_2 = 2 > 0$.
+            Since both eigenvalues are strictly positive, $\nabla^2 f(1, 0) \succ 0$.
+            By SOSC, <strong>$p_1 = (1, 0)^T$ is a strict local minimizer</strong> with value $f(1, 0) = 1 - 3 = -2$.
+          </p>
+          <p>
+            <strong>Step 5: Test Point $p_2 = (-1, 0)^T$</strong>
+            $$\nabla^2 f(-1, 0) = \begin{pmatrix} 6(-1) & 0 \\ 0 & 2 \end{pmatrix} = \begin{pmatrix} -6 & 0 \\ 0 & 2 \end{pmatrix}$$
+            The eigenvalues are $\lambda_1 = -6 < 0$ and $\lambda_2 = 2 > 0$.
+            Because the Hessian has both positive and negative eigenvalues, it is <strong>indefinite</strong>.
+            Therefore, <strong>$p_2 = (-1, 0)^T$ is a saddle point</strong> (neither a local min nor a local max).
+          </p>
+        </div>
+      </section>
+
+      <section id="takeaways">
+        <h2>7. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>FONC:</strong> Local minimum $\implies \nabla f(x^*) = 0$. (Used to find candidates).</li>
+            <li><strong>SONC:</strong> Local minimum $\implies \nabla^2 f(x^*) \succeq 0$. (Positive semidefiniteness).</li>
+            <li><strong>SOSC:</strong> $\nabla f(x^*) = 0$ AND $\nabla^2 f(x^*) \succ 0 \implies$ strict local minimum.</li>
+            <li><strong>Convex Functions:</strong> For convex differentiable functions, $\nabla f(x^*) = 0 \iff x^*$ is a global minimum. No second-derivative test needed!</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>8. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Classifying Stationary Points of a Coupled Function</h4>
+          <p>
+            Find and classify all stationary points of $f(x, y) = x^4 + y^4 - 4 x y + 1$.
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                <br>
+                1. Gradient:
+                $$\nabla f(x, y) = \begin{pmatrix} 4 x^3 - 4 y \\ 4 y^3 - 4 x \end{pmatrix} = 0 \implies y = x^3 \text{ and } x = y^3$$
+                Substituting $y = x^3$ into $x = y^3$ gives $x = (x^3)^3 = x^9 \implies x(x^8 - 1) = 0$.
+                Thus $x = 0, +1, -1$.
+                Candidate points: $(0, 0)$, $(1, 1)$, and $(-1, -1)$.
+                <br>
+                2. Hessian:
+                $$\nabla^2 f(x, y) = \begin{pmatrix} 12 x^2 & -4 \\ -4 & 12 y^2 \end{pmatrix}$$
+                <br>
+                3. At $(0, 0)$: $\nabla^2 f(0, 0) = \begin{pmatrix} 0 & -4 \\ -4 & 0 \end{pmatrix}$. Determinant is $-16 < 0$, eigenvalues are $\pm 4$.
+                Indefinite $\implies$ <strong>Saddle point</strong>.
+                <br>
+                4. At $(1, 1)$ and $(-1, -1)$:
+                $$\nabla^2 f = \begin{pmatrix} 12 & -4 \\ -4 & 12 \end{pmatrix}$$
+                Leading minors: $12 > 0$, determinant is $144 - 16 = 128 > 0$.
+                Eigenvalues: $\lambda = 12 \pm 4 = 16, 8 > 0$.
+                Strictly positive definite $\implies$ <strong>Strict local minimizers</strong>!
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_07_Gradient_Descent.html" class="module-nav-btn">&larr; Lecture 7: Gradient Descent Fundamentals</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_09b_11a_Lipschitz_Condition_Convergence.html" class="module-nav-btn">Lectures 9 (Part 2) to 11 (Part 1): Lipschitz Condition & Convergence &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

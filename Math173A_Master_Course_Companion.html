@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math 173A: Master Course Companion & Exam Handbook | Complete Study Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+  <style>
+    .hero-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: white;
+      padding: 3rem 2.5rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero-banner h1 { color: white !important; }
+    @media (max-width: 1024px) {
+      aside.sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization Methods for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Module Portal</a>
+        <a href="#part17" class="nav-link" style="color:var(--primary); font-weight:700;">Cheat Sheet</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Master Curriculum</h3>
+      <ul class="toc-list">
+        <li><a href="#part0">0. Master Syllabus & Algorithm Matrix</a></li>
+<li><a href="#part1">Part I: Foundations & SVM (L1-2)</a></li>
+<li><a href="#part2">Part II: Terminologies & Convex Sets (L3-4a)</a></li>
+<li><a href="#part3">Part III: Properties & Calculus Review (L4b-5)</a></li>
+<li><a href="#part4">Part IV: Equivalent Convexity Conditions (L6)</a></li>
+<li><a href="#part5">Part V: Optimality & Gradient Descent (L7-9a)</a></li>
+<li><a href="#part6">Part VI: Lipschitz Theory & O(1/√T) (L9b-11a)</a></li>
+<li><a href="#part7">Part VII: Smoothness & O(1/t) Rate (L11b-13a)</a></li>
+<li><a href="#part8">Part VIII: Line Search & Norm Variations (L13b-15)</a></li>
+<li><a href="#part9">Part IX: Projection & PGD (L17-18)</a></li>
+<li><a href="#part10">Part X: Machine Learning Applications (L19-20)</a></li>
+<li><a href="#part11">Part XI: Newton's Method (L21-22)</a></li>
+<li><a href="#part12">Part XII: Acceleration & Momentum (L23-24)</a></li>
+<li><a href="#part13">Part XIII: Conjugate Gradient (L25-26a)</a></li>
+<li><a href="#part14">Part XIV: Strong Convexity & Decision Matrix (L26b-27a)</a></li>
+<li><a href="#part15">Part XV: Modern Nonconvex Optimization (L27b-29)</a></li>
+<li><a href="#part16">Part XVI: Homework 1 & 2 Deep Dive</a></li>
+<li><a href="#part17">Part XVII: Exam Playbook & Cheat Sheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      
+    <section id="part0">
+      <div class="hero-banner">
+        <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff; font-size:0.85rem; padding:4px 10px; border-radius:20px; text-transform:uppercase; font-weight:700; letter-spacing:1px;">MATH 173A / DSC 123A &bull; Fall 2026</span>
+        <h1 style="font-size:2.6rem; font-weight:800; margin-top:0.75rem; color:#fff;">Optimization Methods for Data Science</h1>
+        <p style="font-size:1.15rem; color:#dbeafe; max-width:850px; margin-top:0.5rem; line-height:1.6;">
+          Complete Master Course Companion, Rigorous Mathematical Foundations, Step-by-Step Proofs, Algorithm Implementations, Homework Deep Dives, and Exam Preparation Guide.
+        </p>
+        <div style="display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:1.5rem; font-size:0.95rem; color:#eff6ff;">
+          <div><strong>Instructor:</strong> Prof. Lijun Ding (UC San Diego)</div>
+          <div><strong>Scope:</strong> Lectures 1 &ndash; 29 (Full Curriculum)</div>
+          <div><strong>Format:</strong> All-in-One Comprehensive Textbook & Cheat Sheet</div>
+        </div>
+      </div>
+
+      <div class="box insight">
+        <div class="box-title">Why This Master Course Companion Exists</div>
+        <p>
+          This document is designed as a <strong>100% self-contained master text</strong> for UC San Diego's Math 173A / DSC 123A. Whether you are preparing for homework assignments (like HW1 and HW2), studying for the in-class midterm (which permits a <strong>one-page single-sided formula cheat sheet and no calculators</strong>), or mastering optimization foundations for data science, machine learning research, and algorithm engineering, this compendium covers every single definition, theorem, lemma, proof, algorithm trace, and practical trick presented across all 29 lectures.
+        </p>
+      </div>
+
+      <h2>1. The Master Algorithm & Convergence Rate Comparison Matrix</h2>
+      <p>
+        The central theme of Math 173A is understanding how the structural properties of an objective function $f(x)$ dictate the <em>best attainable convergence rate</em> and the <em>appropriate algorithmic choice</em>. The table below summarizes the core algorithms taught in this course.
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>Function Class / Assumptions</th>
+              <th>Step Size $\eta_t$</th>
+              <th>Convergence Metric & Rate</th>
+              <th>Guarantee Type</th>
+              <th>Per-Iteration Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Gradient Descent (GD)</strong></td>
+              <td>Convex, $G$-Lipschitz: $|f(x)-f(y)| \le G\|x-y\|$</td>
+              <td>$\eta = \frac{R}{G\sqrt{T}}$ ($R = \|x_0 - x^*\|$)</td>
+              <td>$f(\bar{x}_T) - f^* \le \frac{RG}{\sqrt{T}} = \mathcal{O}(1/\sqrt{T})$</td>
+              <td><strong>Average</strong> iterate $\bar{x}_T = \frac{1}{T}\sum_{t=0}^{T-1}x_t$</td>
+              <td>$\mathcal{O}(d)$</td>
+            </tr>
+            <tr>
+              <td><strong>Gradient Descent (GD)</strong></td>
+              <td>Convex, $L$-Smooth: $\|\nabla f(x) - \nabla f(y)\| \le L\|x-y\|$</td>
+              <td>$\eta \in (0, 1/L]$, typically $\eta = 1/L$</td>
+              <td>$f(x_t) - f^* \le \frac{\|x_0 - x^*\|^2}{2\eta t} = \mathcal{O}(1/t)$</td>
+              <td><strong>Last</strong> iterate $x_t$ (monotonic decrease)</td>
+              <td>$\mathcal{O}(d)$</td>
+            </tr>
+            <tr>
+              <td><strong>Gradient Descent (GD)</strong></td>
+              <td>Non-Convex, $L$-Smooth, bounded below by $f^*$</td>
+              <td>$\eta \in (0, 1/L]$, typically $\eta = 1/L$</td>
+              <td>$\min_{0 \le \tau < t} \|\nabla f(x_\tau)\| \le \sqrt{\frac{2(f(x_0)-f^*)}{\eta t}} = \mathcal{O}(1/\sqrt{t})$</td>
+              <td>Best iterate to <strong>Stationary Point</strong> ($\|\nabla f\| \le \epsilon$)</td>
+              <td>$\mathcal{O}(d)$</td>
+            </tr>
+            <tr>
+              <td><strong>Gradient Descent (GD)</strong></td>
+              <td>$m$-Strongly Convex, $L$-Smooth</td>
+              <td>$\eta = 1/L$ (or $\frac{2}{m+L}$)</td>
+              <td>$f(x_t) - f^* \le \left(1 - \frac{m}{L}\right)^t (f(x_0)-f^*)$</td>
+              <td><strong>Linear (Geometric)</strong> Convergence</td>
+              <td>$\mathcal{O}(d)$</td>
+            </tr>
+            <tr>
+              <td><strong>GD under PL Condition</strong></td>
+              <td>$L$-Smooth, Polyak-Łojasiewicz: $\frac{1}{2}\|\nabla f\|^2 \ge \mu(f-f^*)$</td>
+              <td>$\eta = 1/L$</td>
+              <td>$f(x_t) - f^* \le \left(1 - \frac{\mu}{L}\right)^t (f(x_0)-f^*)$</td>
+              <td><strong>Linear</strong> Convergence (no convexity required!)</td>
+              <td>$\mathcal{O}(d)$</td>
+            </tr>
+            <tr>
+              <td><strong>Polyak Heavy-Ball (Momentum)</strong></td>
+              <td>Quadratic, $m I \preceq A \preceq L I$ ($\kappa = L/m$)</td>
+              <td>$\eta = \frac{4}{(\sqrt{L}+\sqrt{m})^2}$, $\beta = \left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^2$</td>
+              <td>$\|x_t - x^*\| \le C \left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^t \|x_0 - x^*\|$</td>
+              <td>Accelerated Linear (Exact on Quadratics only)</td>
+              <td>$\mathcal{O}(d)$</td>
+            </tr>
+            <tr>
+              <td><strong>Nesterov Accelerated GD (NAG)</strong></td>
+              <td>Convex, $L$-Smooth</td>
+              <td>$\eta = 1/L$, $\beta_t = \frac{t-1}{t+2}$</td>
+              <td>$f(x_t) - f^* \le \frac{2L\|x_0 - x^*\|^2}{(t+1)^2} = \mathcal{O}(1/t^2)$</td>
+              <td><strong>Optimal First-Order Rate</strong> (Nemirovski-Yudin)</td>
+              <td>$\mathcal{O}(d)$</td>
+            </tr>
+            <tr>
+              <td><strong>Nesterov Accelerated GD (NAG)</strong></td>
+              <td>$m$-Strongly Convex, $L$-Smooth</td>
+              <td>$\eta = 1/L$, $\beta = \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}$</td>
+              <td>$f(x_t) - f^* \le C \left(1 - \frac{1}{\sqrt{\kappa}}\right)^t (f(x_0)-f^*)$</td>
+              <td>Accelerated Linear Convergence</td>
+              <td>$\mathcal{O}(d)$</td>
+            </tr>
+            <tr>
+              <td><strong>Newton's Method (Pure)</strong></td>
+              <td>$C^2$, $\nabla^2 f(x^*) \succ 0$, Lipschitz Hessian</td>
+              <td>$\eta = 1$ (Pure step $d_N = -[\nabla^2 f]^{-1}\nabla f$)</td>
+              <td>$\|x_{t+1} - x^*\| \le M \|x_t - x^*\|^2$</td>
+              <td><strong>Local Quadratic</strong> Convergence (doubles digits)</td>
+              <td>$\mathcal{O}(d^3)$ solve, $\mathcal{O}(d^2)$ memory</td>
+            </tr>
+            <tr>
+              <td><strong>Conjugate Gradient (CG)</strong></td>
+              <td>Strictly Convex Quadratic $f(x) = \frac{1}{2}x^\top A x - b^\top x$</td>
+              <td>Optimal line search $\alpha_k = \frac{r_k^\top r_k}{d_k^\top A d_k}$</td>
+              <td>Exact solution in $\le d$ steps; $\|x_k - x^*\|_A \le 2\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k$</td>
+              <td>Finite termination in $\mathbb{R}^d$ + Superlinear</td>
+              <td>$\mathcal{O}(d^2)$ or $\mathcal{O}(\text{nnz}(A))$</td>
+            </tr>
+            <tr>
+              <td><strong>Projected GD (PGD)</strong></td>
+              <td>Convex, $L$-Smooth on Closed Convex Set $C$</td>
+              <td>$\eta \in (0, 1/L]$</td>
+              <td>$f(x_t) - f^* \le \frac{\|x_0 - x^*\|^2}{2\eta t} = \mathcal{O}(1/t)$</td>
+              <td>Constrained Optimization ($\Pi_C$ projection)</td>
+              <td>$\mathcal{O}(d) + \text{Cost}(\Pi_C)$</td>
+            </tr>
+            <tr>
+              <td><strong>Coordinate Descent (CD)</strong></td>
+              <td>Convex, Coordinate-wise $L_i$-Smooth</td>
+              <td>$\eta_i = 1/L_i$ along chosen coordinate $i$</td>
+              <td>$\mathcal{O}(1/t)$ overall; faster per-step when $d \gg 1$</td>
+              <td>Gauss-Southwell (greedy), Cyclic, or Randomized</td>
+              <td>$\mathcal{O}(1)$ or $\mathcal{O}(d)$ per coordinate update</td>
+            </tr>
+            <tr>
+              <td><strong>Iterative Hard Thresholding (IHT)</strong></td>
+              <td>Non-Convex Sparsity Constraint $\|x\|_0 \le k$</td>
+              <td>$\eta \le 1/L$, projection $\mathcal{H}_k$ (keep top $k$)</td>
+              <td>Linear convergence to sparse minimizer under RIP / RSC</td>
+              <td>Non-Convex Projected First-Order Method</td>
+              <td>$\mathcal{O}(d \log k)$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Concept Dependency Architecture (DAG)</h2>
+      <p>
+        The curriculum of Math 173A builds progressively. Every advanced algorithm is an elegant response to a geometric or practical limitation of a simpler predecessor:
+      </p>
+
+      <div style="background:var(--bg-card); padding:1.5rem; border-radius:var(--radius-md); border:1px solid var(--border); margin:1.5rem 0;">
+        <pre style="font-family:ui-monospace, SFMono-Regular, monospace; font-size:0.88rem; line-height:1.5; color:var(--text-main); overflow-x:auto;">
+[Data Science Goals: Loss Min / SVM (L1-2)]
+           │
+           ▼
+[Convex Sets & Convex Functions (L3-4a)] ────► [Fundamental Thm: Local Min = Global Min (L4b-5)]
+           │                                                              │
+           ▼                                                              ▼
+[Calculus: Gradient, Hessian, Taylor (L5-6)] ────► [Optimality Conditions: FONC, SONC, SOSC (L8-9a)]
+           │                                                              │
+           ▼                                                              │
+[Equivalent Convexity Conditions: ∇²f ≥ 0, Monotone ∇ (L6)]               │
+           │                                                              ▼
+           ▼                                               [Gradient Descent Algorithm (L7)]
+[Theory 1: Lipschitz f ──► O(1/√T) Average Rate (L9b-11a)]               │
+           │                                                              │
+           ▼                                                              ▼
+[Theory 2: L-Smooth f ──► Descent Lemma ──► O(1/T) Last Iterate Rate (L11b-13a)]
+           │                                                              │
+           ├───────────────────────────────┬──────────────────────────────┤
+           ▼                               ▼                              ▼
+[Line Search: Armijo/Backtracking] [Constrained: PGD]       [Theory 3: Strong Convexity]
+      (L13b-14a)                       (L17-18)                           │
+           │                               │                              ▼
+           ▼                               ▼                  [Linear Rate (1 - m/L)^t]
+[Norm Variations: Coordinate / Sign] [Data Science Apps]                  │
+      (L14b-15)                        (L19-20)                           ▼
+                                                    [Acceleration: Heavy-Ball & Nesterov O(1/t²)]
+                                                                      (L23-24)
+                                                                          │
+                                                                          ▼
+                                                    [Conjugate Gradient Method (L25-26a)]
+                                                                          │
+                                                                          ▼
+                                                    [Second-Order: Newton's Method (L21-22)]
+                                                                          │
+                                                                          ▼
+                                                    [Frontier: Modern Nonconvex & PL (L27b-29)]
+        </pre>
+      </div>
+    </section>
+    
+
+    <section id="part1">
+      <h2>Part I: Foundations of Optimization & Support Vector Machines (Lectures 1 & 2)</h2>
+      
+      <h3>1. Optimization as the Engine of Data Science</h3>
+      <p>
+        In modern data science, we rarely program explicit rules. Instead, we formulate learning as an <strong>optimization problem</strong>. In his opening lecture, Prof. Lijun Ding establishes the canonical pipeline:
+      </p>
+      <ol>
+        <li><strong>Observed Data:</strong> A sample of $n$ instances $\mathcal{D} = \{(x_1, y_1), (x_2, y_2), \dots, (x_n, y_n)\}$ where $x_i \in \mathbb{R}^d$ represents a feature vector and $y_i$ represents a target label or response.</li>
+        <li><strong>Model Hypothesis:</strong> A parameterized family of candidate functions $f_\theta: \mathbb{R}^d \to \mathcal{Y}$ indexed by parameters $\theta \in \Theta$.</li>
+        <li><strong>Loss / Cost Function:</strong> A scalar objective function $\mathcal{L}(\theta; \mathcal{D})$ penalizing deviations between predicted outputs $f_\theta(x_i)$ and actual targets $y_i$, often regularized by a penalty $R(\theta)$ to prevent overfitting:
+          $$\min_{\theta \in \Theta} \frac{1}{n} \sum_{i=1}^n \ell(f_\theta(x_i), y_i) + \lambda R(\theta)$$
+        </li>
+        <li><strong>Optimization Engine:</strong> An iterative algorithm (e.g., Gradient Descent, Projected Gradient, Newton's method) designed to find the optimal parameter configuration $\theta^*$.</li>
+      </ol>
+
+      <h3>2. Case Study: Binary Linear Classification</h3>
+      <p>
+        Consider a classification task where observations belong to one of two categories, encoded as labels $y_i \in \{-1, +1\}$. We seek an <strong>affine classifier</strong>:
+        $$f(x) = a^\top x + b = \sum_{j=1}^d a_j x_j + b$$
+        where $a \in \mathbb{R}^d$ is the weight vector (normal to the separating hyperplane) and $b \in \mathbb{R}$ is the scalar bias (offset).
+      </p>
+      <p>
+        The decision rule assigns:
+        $$\hat{y}(x) = \text{sign}(a^\top x + b) = \begin{cases} +1 & \text{if } a^\top x + b \ge 0 \\ -1 & \text{if } a^\top x + b < 0 \end{cases}$$
+        The decision boundary separating positive and negative predictions is the <strong>hyperplane</strong>:
+        $$\mathcal{H}_{a, b} = \{x \in \mathbb{R}^d : a^\top x + b = 0\}$$
+      </p>
+
+      <div class="box definition">
+        <div class="box-title">Definition: Linear Separability</div>
+        <p>
+          A dataset $\mathcal{D} = \{(x_i, y_i)\}_{i=1}^n$ is said to be <strong>linearly separable</strong> if there exists a weight vector $a \in \mathbb{R}^d \setminus \{\mathbf{0}\}$ and bias $b \in \mathbb{R}$ such that:
+          $$\begin{cases} a^\top x_i + b > 0 & \text{for all } i \text{ with } y_i = +1 \\ a^\top x_i + b < 0 & \text{for all } i \text{ with } y_i = -1 \end{cases}$$
+          Equivalently, this compact single inequality holds for all $i = 1, \dots, n$:
+          $$y_i (a^\top x_i + b) > 0$$
+        </p>
+      </div>
+
+      <h3>3. Geometry of Hyperplanes & Derivation of Margin Width</h3>
+      <p>
+        Why is the vector $a$ perpendicular to the hyperplane $\mathcal{H}_{a, b}$?
+        Let $x_1, x_2 \in \mathcal{H}_{a, b}$. Then $a^\top x_1 + b = 0$ and $a^\top x_2 + b = 0$. Subtracting these equations gives:
+        $$a^\top (x_1 - x_2) = 0$$
+        Since $x_1 - x_2$ represents an arbitrary displacement vector lying entirely within the hyperplane, $a$ is orthogonal to all vectors within $\mathcal{H}_{a, b}$.
+      </p>
+
+      <!-- SVG SVM Graphic -->
+      <div style="text-align:center; margin:2rem 0;">
+        <svg viewBox="0 0 720 380" width="100%" height="auto" style="max-width:680px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow);">
+          <!-- Axis lines -->
+          <line x1="50" y1="330" x2="670" y2="330" stroke="#94a3b8" stroke-width="1.5" />
+          <line x1="90" y1="40" x2="90" y2="350" stroke="#94a3b8" stroke-width="1.5" />
+          <text x="660" y="355" fill="#64748b" font-size="14" font-family="sans-serif">x₁</text>
+          <text x="65" y="55" fill="#64748b" font-size="14" font-family="sans-serif">x₂</text>
+
+          <!-- Hyperplanes -->
+          <line x1="130" y1="340" x2="550" y2="50" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,6" />
+          <text x="560" y="65" fill="#ef4444" font-size="13" font-family="sans-serif" font-weight="600">aᵀx + b = -1</text>
+
+          <line x1="190" y1="340" x2="610" y2="50" stroke="#2563eb" stroke-width="3" />
+          <text x="620" y="45" fill="#2563eb" font-size="14" font-family="sans-serif" font-weight="bold">aᵀx + b = 0 (Boundary)</text>
+
+          <line x1="250" y1="340" x2="670" y2="50" stroke="#10b981" stroke-width="2" stroke-dasharray="6,6" />
+          <text x="590" y="25" fill="#10b981" font-size="13" font-family="sans-serif" font-weight="600">aᵀx + b = +1</text>
+
+          <!-- Normal vector a -->
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+            <marker id="dim-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b5cf6" />
+            </marker>
+          </defs>
+          <line x1="400" y1="195" x2="470" y2="93" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow)" />
+          <text x="475" y="105" fill="#2563eb" font-weight="bold" font-size="14">normal vector a</text>
+
+          <!-- Margin distance dimension -->
+          <line x1="340" y1="195" x2="460" y2="282" stroke="#8b5cf6" stroke-width="2" marker-end="url(#dim-arrow)" marker-start="url(#dim-arrow)" />
+          <text x="420" y="250" fill="#8b5cf6" font-weight="bold" font-size="13">Margin γ = 2 / ||a||₂</text>
+
+          <!-- Data Points -->
+          <!-- Positive points -->
+          <circle cx="340" cy="278" r="7" fill="#10b981" stroke="#047857" stroke-width="2" />
+          <circle cx="430" cy="300" r="6" fill="#10b981" />
+          <circle cx="510" cy="270" r="6" fill="#10b981" />
+          <circle cx="580" cy="220" r="6" fill="#10b981" />
+          <circle cx="480" cy="200" r="7" fill="#10b981" stroke="#047857" stroke-width="2" />
+          <text x="310" y="270" fill="#047857" font-size="11" font-weight="bold">Support Vector</text>
+
+          <!-- Negative points -->
+          <circle cx="220" cy="205" r="7" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+          <circle cx="160" cy="180" r="6" fill="#ef4444" />
+          <circle cx="250" cy="130" r="6" fill="#ef4444" />
+          <circle cx="340" cy="115" r="7" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+          <circle cx="300" cy="70" r="6" fill="#ef4444" />
+          <text x="130" y="225" fill="#b91c1c" font-size="11" font-weight="bold">Support Vector</text>
+        </svg>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem (HW1 Question 1): Distance Between Parallel Hyperplanes</div>
+        <p>
+          Let $H_{a, b_1} = \{x \in \mathbb{R}^d : a^\top x = b_1\}$ and $H_{a, b_2} = \{x \in \mathbb{R}^d : a^\top x = b_2\}$ be two parallel hyperplanes with normal vector $a \ne \mathbf{0}$. The Euclidean distance between $H_{a, b_1}$ and $H_{a, b_2}$ is:
+          $$\text{dist}(H_{a, b_1}, H_{a, b_2}) = \frac{|b_1 - b_2|}{\|a\|_2}$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Rigorous Step-by-Step Proof</summary>
+        <div class="proof-content">
+          <p>We follow the exact three-step construction tested in <strong>Homework 1, Question 1</strong>:</p>
+          <ol>
+            <li><strong>Step 1: Pick an arbitrary starting point on the first hyperplane.</strong><br>
+              Let $x_0 \in H_{a, b_1}$, which satisfies $a^\top x_0 = b_1$. Consider the line passing through $x_0$ in the normal direction $a$:
+              $$\ell(t) = x_0 + a t, \quad t \in \mathbb{R}$$
+            </li>
+            <li><strong>Step 2: Find the parameter $t^*$ where the line intersects the second hyperplane.</strong><br>
+              Since the intersection point $\ell(t^*)$ lies on $H_{a, b_2}$, it must satisfy:
+              $$a^\top \ell(t^*) = b_2 \implies a^\top (x_0 + a t^*) = b_2$$
+              Expanding by linearity of the inner product:
+              $$a^\top x_0 + t^* (a^\top a) = b_2$$
+              Substitute $a^\top x_0 = b_1$ and $a^\top a = \|a\|_2^2$:
+              $$b_1 + t^* \|a\|_2^2 = b_2 \implies t^* = \frac{b_2 - b_1}{\|a\|_2^2}$$
+            </li>
+            <li><strong>Step 3: Compute the Euclidean distance between $x_0$ and $\ell(t^*)$.</strong><br>
+              $$\text{dist} = \|\ell(t^*) - x_0\|_2 = \|(x_0 + a t^*) - x_0\|_2 = \|a t^*\|_2 = |t^*| \|a\|_2$$
+              Plugging in our expression for $t^*$:
+              $$\text{dist} = \left| \frac{b_2 - b_1}{\|a\|_2^2} \right| \|a\|_2 = \frac{|b_1 - b_2|}{\|a\|_2^2} \|a\|_2 = \frac{|b_1 - b_2|}{\|a\|_2}$$
+              Since the line was constructed along the normal vector $a$, which is perpendicular to both hyperplanes, this segment realizes the shortest path between the sets. $\blacksquare$
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="box insight">
+        <div class="box-title">Prof. Ding's Classroom Remark: Fixing the Canonical Scale</div>
+        <p>
+          Notice that for any scalar $c > 0$, the pair $(c a, c b)$ defines the <em>exact same separating hyperplane</em> as $(a, b)$ because $\{x : (c a)^\top x + (c b) = 0\} = \{x : a^\top x + b = 0\}$.
+          To eliminate this scaling ambiguity, in Lecture 2 Prof. Ding explains that we normalize the closest data points (the support vectors) so that:
+          $$\min_{i=1,\dots,n} |a^\top x_i + b| = 1$$
+          Under this canonical normalization, the boundary hyperplanes bounding the margin are $a^\top x + b = +1$ and $a^\top x + b = -1$.
+          Setting $b_1 = 1$ and $b_2 = -1$ in our distance formula gives the <strong>total geometric margin width</strong>:
+          $$\gamma = \frac{|1 - (-1)|}{\|a\|_2} = \frac{2}{\|a\|_2}$$
+        </p>
+      </div>
+
+      <h3>4. The Hard-Margin SVM Optimization Problem</h3>
+      <p>
+        To achieve maximum robustness and statistical generalization, Support Vector Machines select the hyperplane that <strong>maximizes the margin width</strong> $\gamma = \frac{2}{\|a\|_2}$, subject to correctly separating all training points:
+        $$\max_{a \in \mathbb{R}^d, b \in \mathbb{R}} \frac{2}{\|a\|_2} \quad \text{subject to} \quad y_i(a^\top x_i + b) \ge 1, \quad \forall i=1, \dots, n$$
+        Maximizing $\frac{2}{\|a\|_2}$ is equivalent to minimizing $\frac{\|a\|_2}{2}$, which is equivalent to minimizing $\frac{1}{2}\|a\|_2^2$.
+      </p>
+
+      <div class="box definition">
+        <div class="box-title">The Hard-Margin SVM (Canonical Quadratic Program)</div>
+        <p>
+          $$\begin{aligned}
+          \min_{a \in \mathbb{R}^d, b \in \mathbb{R}} \quad & \frac{1}{2} \|a\|_2^2 \\
+          \text{subject to} \quad & y_i(a^\top x_i + b) \ge 1, \quad i = 1, \dots, n
+          \end{aligned}$$
+        </p>
+      </div>
+      <p>
+        This is a <strong>Convex Quadratic Program (QP)</strong>:
+      </p>
+      <ul>
+        <li>The objective function $f(a) = \frac{1}{2}\|a\|_2^2 = \frac{1}{2}\sum_{j=1}^d a_j^2$ is strictly convex with constant positive definite Hessian $\nabla^2 f(a) = I$.</li>
+        <li>The constraints are $n$ affine inequalities $1 - y_i(a^\top x_i + b) \le 0$, which define a convex polyhedral feasible set.</li>
+        <li>Hence, any local minimizer is the <strong>unique global minimizer</strong>!</li>
+      </ul>
+
+      <h3>5. Soft-Margin SVM & Hinge Loss Formulation</h3>
+      <p>
+        When the data is not linearly separable, or has outliers, the hard-margin constraints cannot be simultaneously satisfied. We introduce slack variables $\xi_i \ge 0$ allowing margin violations:
+        $$\begin{aligned}
+        \min_{a \in \mathbb{R}^d, b \in \mathbb{R}, \xi \in \mathbb{R}^n} \quad & \frac{1}{2}\|a\|_2^2 + C \sum_{i=1}^n \xi_i \\
+        \text{subject to} \quad & y_i(a^\top x_i + b) \ge 1 - \xi_i, \quad i=1,\dots,n \\
+        & \xi_i \ge 0, \quad i=1,\dots,n
+        \end{aligned}$$
+        For any candidate $(a, b)$, the optimal slack value is $\xi_i^* = \max\left(0, 1 - y_i(a^\top x_i + b)\right)$. Substituting this gives the famous <strong>unconstrained regularized empirical risk minimization</strong>:
+        $$\min_{a \in \mathbb{R}^d, b \in \mathbb{R}} \underbrace{\frac{1}{2}\|a\|_2^2}_{\text{Regularizer}} + C \sum_{i=1}^n \underbrace{\max\left(0, 1 - y_i(a^\top x_i + b)\right)}_{\text{Hinge Loss}}$$
+      </p>
+    </section>
+    
+
+    <section id="part2">
+      <h2>Part II: Optimization Terminologies, Convex Sets & Convex Functions (Lectures 3 & 4a)</h2>
+
+      <h3>1. Standard Mathematical Formulation</h3>
+      <p>
+        In general mathematical optimization, a problem is formulated in <strong>canonical minimization form</strong>:
+        $$\begin{aligned}
+        \min_{x \in \mathbb{R}^n} \quad & f(x) \\
+        \text{subject to} \quad & g_i(x) \le 0, \quad i = 1, \dots, m \quad \text{(Inequality Constraints)} \\
+        & h_j(x) = 0, \quad j = 1, \dots, p \quad \text{(Equality Constraints)}
+        \end{aligned}$$
+      </p>
+      <ul>
+        <li>$x = (x_1, \dots, x_n)^\top \in \mathbb{R}^n$: the <strong>decision variable</strong> (or parameter vector).</li>
+        <li>$f: \mathbb{R}^n \to \mathbb{R}$: the <strong>objective function</strong> (cost function, energy function, loss function).</li>
+        <li>$\mathcal{S} = \{x \in \mathbb{R}^n : g_i(x) \le 0, \forall i \text{ and } h_j(x) = 0, \forall j\}$: the <strong>feasible set</strong> (feasible region).</li>
+        <li>If $\mathcal{S} = \mathbb{R}^n$, the problem is <strong>unconstrained</strong>; otherwise, it is <strong>constrained</strong>.</li>
+      </ul>
+
+      <div class="box definition">
+        <div class="box-title">Definitions: Local vs. Global Optimizers</div>
+        <p>Let $f: \mathbb{R}^n \to \mathbb{R}$ and let $\mathcal{S} \subseteq \mathbb{R}^n$ be the feasible set:</p>
+        <ul>
+          <li><strong>Global Minimizer:</strong> A point $x^* \in \mathcal{S}$ is a global minimizer if $f(x^*) \le f(x)$ for all $x \in \mathcal{S}$.</li>
+          <li><strong>Strict Global Minimizer:</strong> $f(x^*) < f(x)$ for all $x \in \mathcal{S} \setminus \{x^*\}$.</li>
+          <li><strong>Local Minimizer:</strong> A point $x^* \in \mathcal{S}$ is a local minimizer if there exists a radius $\epsilon > 0$ such that $f(x^*) \le f(x)$ for all $x \in \mathcal{S} \cap \mathcal{B}_\epsilon(x^*)$, where $\mathcal{B}_\epsilon(x^*) = \{x \in \mathbb{R}^n : \|x - x^*\|_2 < \epsilon\}$.</li>
+          <li><strong>Strict Local Minimizer:</strong> $f(x^*) < f(x)$ for all $x \in (\mathcal{S} \cap \mathcal{B}_\epsilon(x^*)) \setminus \{x^*\}$.</li>
+        </ul>
+      </div>
+
+      <div class="box warning">
+        <div class="box-title">The Fundamental Dilemma of General Optimization</div>
+        <p>
+          For general non-convex functions, <strong>local information does not reveal global structure</strong>. First- and second-order calculus conditions only verify local optimality. Finding a global minimizer of a general non-convex function is NP-hard. This motivates the paramount importance of <strong>convexity</strong>, where local optimality implies global optimality.
+        </p>
+      </div>
+
+      <h3>2. Convex Sets & Their Geometry</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: Line Segment & Convex Set</div>
+        <p>
+          Let $x, y \in \mathbb{R}^n$. The <strong>line segment</strong> connecting $x$ and $y$ is the set:
+          $$[x, y] = \{\lambda x + (1-\lambda)y : \lambda \in [0, 1]\}$$
+          A set $\mathcal{C} \subseteq \mathbb{R}^n$ is called a <strong>convex set</strong> if for every pair of points $x, y \in \mathcal{C}$ and every scalar $\lambda \in [0, 1]$, the line segment connecting them lies entirely within $\mathcal{C}$:
+          $$\lambda x + (1-\lambda)y \in \mathcal{C}, \quad \forall x, y \in \mathcal{C}, \; \forall \lambda \in [0, 1]$$
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem (HW1 Question 3): Intersections of Convex Sets</div>
+        <p>
+          Let $\{S_\alpha\}_{\alpha \in I}$ be an arbitrary collection of convex sets (where the index set $I$ can be finite, countably infinite, or uncountably infinite). Then their intersection:
+          $$S = \bigcap_{\alpha \in I} S_\alpha$$
+          is also a convex set.
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Complete Proof (HW1 Question 3a, 3b)</summary>
+        <div class="proof-content">
+          <ol>
+            <li>Let $x, y \in S = \bigcap_{\alpha \in I} S_\alpha$ and let $\lambda \in [0, 1]$.</li>
+            <li>By the definition of set intersection, $x \in S$ and $y \in S$ implies that $x \in S_\alpha$ and $y \in S_\alpha$ for <em>every</em> $\alpha \in I$.</li>
+            <li>Because each individual set $S_\alpha$ is convex, the convex combination must lie within that set:
+              $$\lambda x + (1-\lambda)y \in S_\alpha \quad \text{for every } \alpha \in I$$
+            </li>
+            <li>Since $\lambda x + (1-\lambda)y$ belongs to $S_\alpha$ for all $\alpha \in I$, it belongs to their intersection:
+              $$\lambda x + (1-\lambda)y \in \bigcap_{\alpha \in I} S_\alpha = S$$
+            </li>
+            <li>Hence, $S$ satisfies the definition of a convex set. $\blacksquare$</li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="box warning">
+        <div class="box-title">Crucial Counterexample: Unions are NOT Convex</div>
+        <p>
+          The union of convex sets is generally <strong>non-convex</strong>. For example, let $S = [0, 1] \subset \mathbb{R}$ and $T = [2, 3] \subset \mathbb{R}$. Both $S$ and $T$ are convex intervals. However, for $x = 1 \in S \cup T$ and $y = 2 \in S \cup T$, choosing $\lambda = 0.5$ gives $\lambda x + (1-\lambda)y = 1.5 \notin S \cup T$.
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem (HW1 Question 3c): Hyperplanes are Convex Sets</div>
+        <p>
+          Any affine hyperplane $H = \{x \in \mathbb{R}^d : a^\top x = b\}$ with $a \ne \mathbf{0}$ is a convex set.
+        </p>
+      </div>
+      <details class="proof-box" open>
+        <summary>Click to view Proof</summary>
+        <div class="proof-content">
+          <p>Let $x, y \in H$ and $\lambda \in [0, 1]$. By definition, $a^\top x = b$ and $a^\top y = b$. Evaluating the linear combination:</p>
+          $$a^\top (\lambda x + (1-\lambda)y) = \lambda (a^\top x) + (1-\lambda)(a^\top y) = \lambda b + (1-\lambda)b = b$$
+          <p>Thus $\lambda x + (1-\lambda)y \in H$, proving that hyperplanes are convex. $\blacksquare$</p>
+        </div>
+      </details>
+
+      <h3>3. Convex Functions: The Secant Inequality</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: Convex Function (Zeroth-Order)</div>
+        <p>
+          Let $\mathcal{C} \subseteq \mathbb{R}^n$ be a convex set. A function $f: \mathcal{C} \to \mathbb{R}$ is called <strong>convex</strong> if for all $x, y \in \mathcal{C}$ and all $\lambda \in [0, 1]$:
+          $$f(\lambda x + (1-\lambda)y) \le \lambda f(x) + (1-\lambda)f(y)$$
+          The function is <strong>strictly convex</strong> if for all $x \ne y$ and $\lambda \in (0, 1)$:
+          $$f(\lambda x + (1-\lambda)y) < \lambda f(x) + (1-\lambda)f(y)$$
+        </p>
+      </div>
+
+      <div class="box insight">
+        <div class="box-title">Geometric Meaning of the Secant Inequality</div>
+        <p>
+          The right-hand side $\lambda f(x) + (1-\lambda)f(y)$ parameterizes the <strong>chord (secant line)</strong> connecting the points $(x, f(x))$ and $(y, f(y))$ on the graph of $f$. Convexity asserts that the graph of the function always <strong>lies on or below the chord</strong> connecting any two points.
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem (HW1 Question 2a): Rigorous Convexity Proof of $\|x\|_2^2$</div>
+        <p>
+          The squared Euclidean norm function $f(x) = \|x\|_2^2 = \sum_{j=1}^d x_j^2$ is strictly convex on $\mathbb{R}^d$.
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Exact Algebraic Proof (HW1 Question 2a)</summary>
+        <div class="proof-content">
+          <p>Let $x, y \in \mathbb{R}^d$ and $\lambda \in [0, 1]$. Consider the difference $\Delta$ between the secant line and the function value:</p>
+          $$\begin{aligned}
+          \Delta &= \lambda f(x) + (1-\lambda)f(y) - f(\lambda x + (1-\lambda)y) \\
+          &= \lambda \|x\|_2^2 + (1-\lambda)\|y\|_2^2 - \|\lambda x + (1-\lambda)y\|_2^2
+          \end{aligned}$$
+          <p>Expanding the norm square of the linear combination:</p>
+          $$\|\lambda x + (1-\lambda)y\|_2^2 = \lambda^2 \|x\|_2^2 + 2\lambda(1-\lambda)x^\top y + (1-\lambda)^2 \|y\|_2^2$$
+          <p>Regrouping like terms:</p>
+          $$\begin{aligned}
+          \Delta &= (\lambda - \lambda^2)\|x\|_2^2 - 2\lambda(1-\lambda)x^\top y + \left((1-\lambda) - (1-\lambda)^2\right)\|y\|_2^2 \\
+          &= \lambda(1-\lambda)\|x\|_2^2 - 2\lambda(1-\lambda)x^\top y + \lambda(1-\lambda)\|y\|_2^2 \\
+          &= \lambda(1-\lambda)\left( \|x\|_2^2 - 2x^\top y + \|y\|_2^2 \right) \\
+          &= \lambda(1-\lambda)\|x - y\|_2^2
+          \end{aligned}$$
+          <p>
+            Because $\lambda \in [0, 1]$, we have $\lambda(1-\lambda) \ge 0$, and the norm square $\|x - y\|_2^2 \ge 0$ for all vectors.
+            Hence $\Delta = \lambda(1-\lambda)\|x - y\|_2^2 \ge 0$, which proves that $f$ is convex.
+            Furthermore, for $x \ne y$ and $\lambda \in (0, 1)$, $\lambda(1-\lambda) > 0$ and $\|x - y\|_2^2 > 0$, so $\Delta > 0$, establishing <strong>strict convexity</strong>. $\blacksquare$
+          </p>
+        </div>
+      </details>
+
+      <h3>4. Classic Convexity & Non-Convexity Counterexamples (HW1 Q2b-d)</h3>
+      <ul>
+        <li><strong>$f(x) = |x|$ is convex:</strong> By triangle inequality, $|\lambda x + (1-\lambda)y| \le |\lambda x| + |(1-\lambda)y| = \lambda|x| + (1-\lambda)|y|$ for $\lambda \in [0, 1]$.</li>
+        <li><strong>$f(x) = |x|$ is NOT strictly convex:</strong> Pick $x = 1, y = 2, \lambda = 0.5$. Then $f(0.5(1) + 0.5(2)) = |1.5| = 1.5$, while $0.5|1| + 0.5|2| = 1.5$. Equality holds, violating strict convexity.</li>
+        <li><strong>$f(x) = \sqrt{|x|}$ is NOT convex:</strong> Pick $x = 0, y = 4, \lambda = 0.5$. Then $f(0.5(0) + 0.5(4)) = \sqrt{2} \approx 1.414$. But $\frac{1}{2}f(0) + \frac{1}{2}f(4) = 0 + 1 = 1.0$. Because $1.414 > 1.0$, the function value lies strictly <em>above</em> the chord, violating convexity.</li>
+        <li><strong>$f(x) = x^3$ is NOT convex on $\mathbb{R}$:</strong> Pick $x = -2, y = 2, \lambda = 0.5$. $f(0) = 0$, but $0.5(-8) + 0.5(8) = 0$. For $x = -2, y = 0, \lambda = 0.5$, $f(-1) = -1$, while $0.5(-8) + 0 = -4$. Since $-1 > -4$, it violates convexity.</li>
+      </ul>
+
+      <h3>5. The Epigraph Characterization (HW1 Question 4)</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: Epigraph of a Function</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$. The <strong>epigraph</strong> of $f$, denoted $\text{epi}(f)$ (or $E_f$), is the set of points lying on or above its graph in $\mathbb{R}^{n+1}$:
+          $$\text{epi}(f) = E_f = \left\{ (x, w) \in \mathbb{R}^{n+1} : x \in \mathbb{R}^n, \; w \in \mathbb{R}, \; f(x) \le w \right\}$$
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem (HW1 Question 4): Equivalence of Convex Function & Convex Epigraph</div>
+        <p>
+          A function $f: \mathbb{R}^n \to \mathbb{R}$ is convex if and only if its epigraph $\text{epi}(f)$ is a convex set in $\mathbb{R}^{n+1}$.
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Complete Two-Way Proof (HW1 Question 4b, 4c)</summary>
+        <div class="proof-content">
+          <p><strong>$(\implies)$ Assume $f$ is a convex function. We prove $\text{epi}(f)$ is a convex set:</strong></p>
+          <ol>
+            <li>Let $(x_1, w_1), (x_2, w_2) \in \text{epi}(f)$ and let $\lambda \in [0, 1]$.</li>
+            <li>By definition of the epigraph, $f(x_1) \le w_1$ and $f(x_2) \le w_2$.</li>
+            <li>Consider the convex combination:
+              $$\lambda(x_1, w_1) + (1-\lambda)(x_2, w_2) = \left(\lambda x_1 + (1-\lambda)x_2, \; \lambda w_1 + (1-\lambda)w_2\right)$$
+            </li>
+            <li>Since $f$ is convex, $f(\lambda x_1 + (1-\lambda)x_2) \le \lambda f(x_1) + (1-\lambda)f(x_2)$.</li>
+            <li>Since $\lambda \ge 0$ and $1-\lambda \ge 0$, $\lambda f(x_1) + (1-\lambda)f(x_2) \le \lambda w_1 + (1-\lambda)w_2$.</li>
+            <li>Chaining these inequalities: $f(\lambda x_1 + (1-\lambda)x_2) \le \lambda w_1 + (1-\lambda)w_2$.</li>
+            <li>Therefore, the convex combination lies in $\text{epi}(f)$, proving $\text{epi}(f)$ is a convex set.</li>
+          </ol>
+          <p><strong>$(\impliedby)$ Assume $\text{epi}(f)$ is a convex set. We prove $f$ is a convex function:</strong></p>
+          <ol>
+            <li>Let $x_1, x_2 \in \mathbb{R}^n$ and $\lambda \in [0, 1]$.</li>
+            <li>Notice that $(x_1, f(x_1)) \in \text{epi}(f)$ and $(x_2, f(x_2)) \in \text{epi}(f)$ because $f(x) \le f(x)$ holds trivially.</li>
+            <li>Because $\text{epi}(f)$ is a convex set, their convex combination must lie in $\text{epi}(f)$:
+              $$\lambda(x_1, f(x_1)) + (1-\lambda)(x_2, f(x_2)) = \left(\lambda x_1 + (1-\lambda)x_2, \; \lambda f(x_1) + (1-\lambda)f(x_2)\right) \in \text{epi}(f)$$
+            </li>
+            <li>By the defining inequality of $\text{epi}(f)$, this immediately implies:
+              $$f(\lambda x_1 + (1-\lambda)x_2) \le \lambda f(x_1) + (1-\lambda)f(x_2)$$
+            </li>
+            <li>Since this holds for all $x_1, x_2$ and all $\lambda \in [0, 1]$, $f$ is convex. $\blacksquare$</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+    
+
+    <section id="part3">
+      <h2>Part III: Properties of Convex Optimization & Multivariable Calculus Review (Lectures 4b & 5)</h2>
+
+      <h3>1. The Fundamental Theorem of Convex Optimization</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: Local Minimizers are Global Minimizers</div>
+        <p>
+          Let $\mathcal{S} \subseteq \mathbb{R}^n$ be a convex set, and let $f: \mathcal{S} \to \mathbb{R}$ be a convex function. If $x^* \in \mathcal{S}$ is a local minimizer of $f$ on $\mathcal{S}$, then $x^*$ is a <strong>global minimizer</strong> of $f$ on $\mathcal{S}$.
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof by Contradiction (Prof. Ding's Blackboard Proof)</summary>
+        <div class="proof-content">
+          <ol>
+            <li>Suppose for contradiction that $x^*$ is a local minimizer, but <em>not</em> a global minimizer.</li>
+            <li>Then there exists some point $y \in \mathcal{S}$ such that $f(y) < f(x^*)$.</li>
+            <li>Because $x^*$ is a local minimizer, there exists a radius $\epsilon > 0$ such that:
+              $$f(x^*) \le f(z) \quad \text{for all } z \in \mathcal{S} \text{ with } \|z - x^*\|_2 < \epsilon$$
+            </li>
+            <li>Now consider the line segment connecting $x^*$ and $y$:
+              $$x_\lambda = (1-\lambda)x^* + \lambda y, \quad \lambda \in (0, 1]$$
+              Since $\mathcal{S}$ is a convex set, $x_\lambda \in \mathcal{S}$ for all $\lambda \in [0, 1]$.
+            </li>
+            <li>The distance from $x_\lambda$ to $x^*$ is:
+              $$\|x_\lambda - x^*\|_2 = \|(1-\lambda)x^* + \lambda y - x^*\|_2 = \|\lambda(y - x^*)\|_2 = \lambda \|y - x^*\|_2$$
+            </li>
+            <li>Choose $\lambda \in (0, 1)$ sufficiently small such that $\lambda < \frac{\epsilon}{\|y - x^*\|_2}$. This guarantees that $\|x_\lambda - x^*\|_2 < \epsilon$, placing $x_\lambda$ strictly inside the local neighborhood $\mathcal{B}_\epsilon(x^*)$.</li>
+            <li>Now apply the convexity of $f$ along the secant line:
+              $$f(x_\lambda) = f((1-\lambda)x^* + \lambda y) \le (1-\lambda)f(x^*) + \lambda f(y)$$
+            </li>
+            <li>Since $f(y) < f(x^*)$ and $\lambda > 0$:
+              $$f(x_\lambda) < (1-\lambda)f(x^*) + \lambda f(x^*) = f(x^*)$$
+            </li>
+            <li>We have produced a point $x_\lambda \in \mathcal{S} \cap \mathcal{B}_\epsilon(x^*)$ with $f(x_\lambda) < f(x^*)$. This directly contradicts the assumption that $x^*$ is a local minimizer!</li>
+            <li>Therefore, no such point $y$ can exist, and $x^*$ is a global minimizer. $\blacksquare$</li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Uniqueness under Strict Convexity</div>
+        <p>
+          Let $\mathcal{S} \subseteq \mathbb{R}^n$ be a convex set, and let $f: \mathcal{S} \to \mathbb{R}$ be <strong>strictly convex</strong>. Then $f$ has <strong>at most one global minimizer</strong> on $\mathcal{S}$.
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof</summary>
+        <div class="proof-content">
+          <p>Suppose $x_1^*, x_2^* \in \mathcal{S}$ are distinct global minimizers with $x_1^* \ne x_2^*$. Let the optimal objective value be $f^* = f(x_1^*) = f(x_2^*)$.</p>
+          <p>Consider the midpoint $x_m = \frac{1}{2}x_1^* + \frac{1}{2}x_2^*$. Since $\mathcal{S}$ is convex, $x_m \in \mathcal{S}$. By strict convexity:</p>
+          $$f(x_m) = f\left(\frac{1}{2}x_1^* + \frac{1}{2}x_2^*\right) < \frac{1}{2}f(x_1^*) + \frac{1}{2}f(x_2^*) = \frac{1}{2}f^* + \frac{1}{2}f^* = f^*$$
+          <p>This asserts that $f(x_m) < f^*$, which contradicts the assumption that $f^*$ is the minimum value. Hence, the minimizer must be unique. $\blacksquare$</p>
+        </div>
+      </details>
+
+      <h3>2. Multivariable Calculus Essentials</h3>
+      <p>
+        First- and second-order optimization methods rely entirely on local polynomial approximations generated by multivariable calculus:
+      </p>
+
+      <div class="box definition">
+        <div class="box-title">Definition: Gradient & Directional Derivative</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be continuously differentiable ($C^1$).
+        </p>
+        <ul>
+          <li><strong>Gradient Vector:</strong> The column vector of first partial derivatives:
+            $$\nabla f(x) = \begin{bmatrix} \frac{\partial f}{\partial x_1}(x) \\ \frac{\partial f}{\partial x_2}(x) \\ \vdots \\ \frac{\partial f}{\partial x_n}(x) \end{bmatrix} \in \mathbb{R}^n$$
+          </li>
+          <li><strong>Directional Derivative:</strong> The instantaneous rate of change of $f$ at $x$ along direction vector $v \in \mathbb{R}^n$:
+            $$D_v f(x) = \lim_{t \to 0} \frac{f(x + t v) - f(x)}{t} = \langle \nabla f(x), v \rangle = \nabla f(x)^\top v$$
+          </li>
+        </ul>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Directions of Steepest Ascent and Steepest Descent</div>
+        <p>
+          Let $\nabla f(x) \ne \mathbf{0}$. Among all unit vectors $v$ with $\|v\|_2 = 1$:
+          $$\max_{\|v\|_2 = 1} D_v f(x) = \|\nabla f(x)\|_2 \quad \text{achieved exclusively at } v = \frac{\nabla f(x)}{\|\nabla f(x)\|_2} \quad \text{(Steepest Ascent)}$$
+          $$\min_{\|v\|_2 = 1} D_v f(x) = -\|\nabla f(x)\|_2 \quad \text{achieved exclusively at } v = -\frac{\nabla f(x)}{\|\nabla f(x)\|_2} \quad \text{(Steepest Descent)}$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof via Cauchy-Schwarz</summary>
+        <div class="proof-content">
+          <p>By Cauchy-Schwarz inequality, for any unit vector $v$ with $\|v\|_2 = 1$:</p>
+          $$-\|\nabla f(x)\|_2 = -\|\nabla f(x)\|_2 \|v\|_2 \le \langle \nabla f(x), v \rangle \le \|\nabla f(x)\|_2 \|v\|_2 = \|\nabla f(x)\|_2$$
+          <p>
+            Equality holds on the upper bound if and only if $v$ is a non-negative scalar multiple of $\nabla f(x)$, giving $v = \frac{\nabla f(x)}{\|\nabla f(x)\|_2}$.
+            Equality holds on the lower bound if and only if $v$ is a negative scalar multiple, giving $v = -\frac{\nabla f(x)}{\|\nabla f(x)\|_2}$.
+            This proves that the negative gradient $-\nabla f(x)$ is the <strong>unique direction of steepest decrease</strong> per unit step. $\blacksquare$
+          </p>
+        </div>
+      </details>
+
+      <div class="box warning">
+        <div class="box-title">Prof. Ding's Warning on the Jacobian Matrix (Exam Pitfall!)</div>
+        <p>
+          For a vector-valued function $f: \mathbb{R}^n \to \mathbb{R}^m$, the <strong>Jacobian matrix</strong> $Df(x) \in \mathbb{R}^{m \times n}$ has dimensions $m \times n$. Its $(i, j)$-entry is $\frac{\partial f_i}{\partial x_j}$.
+          Crucially, the $i$-th <strong>ROW</strong> of $Df(x)$ is the transpose gradient $\nabla f_i(x)^\top$:
+          $$Df(x) = \begin{bmatrix} \nabla f_1(x)^\top \\ \nabla f_2(x)^\top \\ \vdots \\ \nabla f_m(x)^\top \end{bmatrix} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix}$$
+          <em>In Lecture 6, Prof. Ding explicitly warns:</em> Do NOT write the Jacobian as a column vector of gradients or confuse it with $(Df(x))^\top$. In exams, points are deducted if dimensions are transposed.
+        </p>
+      </div>
+
+      <div class="box definition">
+        <div class="box-title">Definition: The Hessian Matrix</div>
+        <p>
+          For a twice-differentiable function $f: \mathbb{R}^n \to \mathbb{R}$, the <strong>Hessian matrix</strong> $\nabla^2 f(x) \in \mathbb{R}^{n \times n}$ is the symmetric matrix of second partial derivatives:
+          $$\nabla^2 f(x) = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \frac{\partial^2 f}{\partial x_1 \partial x_2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \frac{\partial^2 f}{\partial x_2 \partial x_1} & \frac{\partial^2 f}{\partial x_2^2} & \cdots & \frac{\partial^2 f}{\partial x_2 \partial x_n} \\ \vdots & \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \frac{\partial^2 f}{\partial x_n \partial x_2} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix}$$
+          By Clairaut's theorem (Schwarz's theorem), if $f$ is $C^2$, mixed partials commute: $\frac{\partial^2 f}{\partial x_i \partial x_j} = \frac{\partial^2 f}{\partial x_j \partial x_i}$, so $\nabla^2 f(x) = (\nabla^2 f(x))^\top$.
+        </p>
+      </div>
+
+      <h3>3. Multivariable Taylor's Theorem</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: Multivariable Taylor Expansion with Remainder</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be continuously differentiable on an open set containing the segment $[x, y]$.
+        </p>
+        <ul>
+          <li><strong>Zeroth-Order (Mean Value Theorem):</strong> There exists $\xi \in [x, y]$ such that:
+            $$f(y) = f(x) + \nabla f(\xi)^\top (y - x)$$
+          </li>
+          <li><strong>First-Order with Lagrange Remainder ($C^2$ functions):</strong> There exists $\xi \in [x, y]$ such that:
+            $$f(y) = f(x) + \nabla f(x)^\top (y - x) + \frac{1}{2}(y - x)^\top \nabla^2 f(\xi)(y - x)$$
+          </li>
+          <li><strong>Second-Order Asymptotic:</strong> As $y \to x$:
+            $$f(y) = f(x) + \nabla f(x)^\top (y - x) + \frac{1}{2}(y - x)^\top \nabla^2 f(x)(y - x) + o(\|y - x\|_2^2)$$
+          </li>
+        </ul>
+      </div>
+
+      <h3>4. Essential Matrix Calculus Formulas (HW1 Question 5)</h3>
+      <div class="box example">
+        <div class="box-title">Gradients and Hessians of Canonical Machine Learning Objectives</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Function $f(x)$</th>
+              <th>Gradient $\nabla f(x)$</th>
+              <th>Hessian $\nabla^2 f(x)$</th>
+              <th>Convexity Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$\|x\|_2^2 = x^\top x$</td>
+              <td>$2x$</td>
+              <td>$2 I_n$</td>
+              <td>Strictly Convex ($2I \succ 0$)</td>
+            </tr>
+            <tr>
+              <td>$\|Ax\|_2^2 = x^\top A^\top A x$</td>
+              <td>$2 A^\top A x$</td>
+              <td>$2 A^\top A$</td>
+              <td>Convex ($2A^\top A \succeq 0$)</td>
+            </tr>
+            <tr>
+              <td>$\|Ax - b\|_2^2$ (Least Squares)</td>
+              <td>$2 A^\top (Ax - b)$</td>
+              <td>$2 A^\top A$</td>
+              <td>Convex; strictly convex if $A$ has full column rank</td>
+            </tr>
+            <tr>
+              <td>$\|Ax - b\|_2^2 + \gamma \|x\|_2^2$ (Ridge)</td>
+              <td>$2(A^\top A + \gamma I)x - 2 A^\top b$</td>
+              <td>$2(A^\top A + \gamma I)$</td>
+              <td><strong>Strictly Convex</strong> for any $\gamma > 0$</td>
+            </tr>
+            <tr>
+              <td>$x^\top Q x + b^\top x + c$ ($Q = Q^\top$)</td>
+              <td>$2 Q x + b$</td>
+              <td>$2 Q$</td>
+              <td>Convex $\iff Q \succeq 0$; Strictly convex $\iff Q \succ 0$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+
+    <section id="part4">
+      <h2>Part IV: Equivalent Characterizations of Convex Functions & Monotonicity (Lecture 6)</h2>
+
+      <h3>1. The Three Pillars of Convexity Characterizations</h3>
+      <p>
+        For continuously differentiable functions on open convex domains, convexity can be equivalently characterized via zeroth-, first-, or second-order calculus properties, or via monotonicity of the gradient mapping:
+      </p>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: First-Order Condition for Convexity (Supporting Hyperplane)</div>
+        <p>
+          Let $\mathcal{C} \subseteq \mathbb{R}^n$ be an open convex set and let $f: \mathcal{C} \to \mathbb{R}$ be continuously differentiable. Then $f$ is convex on $\mathcal{C}$ if and only if for all $x, y \in \mathcal{C}$:
+          $$f(y) \ge f(x) + \nabla f(x)^\top (y - x)$$
+          Furthermore, $f$ is <strong>strictly convex</strong> if and only if strict inequality holds for all $x \ne y$:
+          $$f(y) > f(x) + \nabla f(x)^\top (y - x), \quad \forall x \ne y$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Complete Two-Way Proof of First-Order Condition</summary>
+        <div class="proof-content">
+          <p><strong>$(\implies)$ Assume $f$ is convex. We prove the tangent plane lies below the function:</strong></p>
+          <ol>
+            <li>Let $x, y \in \mathcal{C}$ and let $\lambda \in (0, 1]$. By zeroth-order convexity:
+              $$f((1-\lambda)x + \lambda y) = f(x + \lambda(y - x)) \le (1-\lambda)f(x) + \lambda f(y) = f(x) + \lambda(f(y) - f(x))$$
+            </li>
+            <li>Subtract $f(x)$ from both sides and divide by $\lambda > 0$:
+              $$\frac{f(x + \lambda(y - x)) - f(x)}{\lambda} \le f(y) - f(x)$$
+            </li>
+            <li>Take the limit as $\lambda \to 0^+$. The left-hand side is the directional derivative $D_{y-x}f(x) = \nabla f(x)^\top (y - x)$:
+              $$\nabla f(x)^\top (y - x) \le f(y) - f(x) \implies f(y) \ge f(x) + \nabla f(x)^\top (y - x)$$
+            </li>
+          </ol>
+          <p><strong>$(\impliedby)$ Assume $f(v) \ge f(u) + \nabla f(u)^\top (v - u)$ for all $u, v$. We prove $f$ is convex:</strong></p>
+          <ol>
+            <li>Let $x, y \in \mathcal{C}$ and $\lambda \in [0, 1]$. Define the convex combination $z = \lambda x + (1-\lambda)y \in \mathcal{C}$.</li>
+            <li>Apply the first-order condition twice, taking base point $u = z$ and evaluating at $v = x$ and $v = y$:
+              $$f(x) \ge f(z) + \nabla f(z)^\top (x - z)$$
+              $$f(y) \ge f(z) + \nabla f(z)^\top (y - z)$$
+            </li>
+            <li>Multiply the first inequality by $\lambda \ge 0$ and the second by $(1-\lambda) \ge 0$, then add them:
+              $$\lambda f(x) + (1-\lambda)f(y) \ge f(z) + \nabla f(z)^\top \left[ \lambda(x - z) + (1-\lambda)(y - z) \right]$$
+            </li>
+            <li>Examine the bracketed linear combination:
+              $$\lambda(x - z) + (1-\lambda)(y - z) = \lambda x + (1-\lambda)y - z = z - z = \mathbf{0}$$
+            </li>
+            <li>Therefore, the gradient term vanishes identically, leaving:
+              $$\lambda f(x) + (1-\lambda)f(y) \ge f(z) = f(\lambda x + (1-\lambda)y)$$
+            </li>
+            <li>This recovers the zeroth-order definition of convexity! $\blacksquare$</li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Second-Order Condition for Convexity (Hessian PSD)</div>
+        <p>
+          Let $f: \mathcal{C} \to \mathbb{R}$ be twice continuously differentiable ($C^2$) on an open convex set $\mathcal{C}$.
+        </p>
+        <ul>
+          <li>$f$ is <strong>convex</strong> on $\mathcal{C}$ $\iff \nabla^2 f(x) \succeq 0$ (positive semidefinite) for all $x \in \mathcal{C}$.</li>
+          <li>If $\nabla^2 f(x) \succ 0$ (strictly positive definite) for all $x \in \mathcal{C}$, then $f$ is <strong>strictly convex</strong> on $\mathcal{C}$. (Note: the converse is not true; e.g. $f(x) = x^4$ is strictly convex on $\mathbb{R}$, but $f''(0) = 0$).</li>
+        </ul>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof via Taylor's Theorem</summary>
+        <div class="proof-content">
+          <p><strong>$(\impliedby)$ Assume $\nabla^2 f(z) \succeq 0$ for all $z \in \mathcal{C}$.</strong></p>
+          <p>By Multivariable Taylor's Theorem with Lagrange remainder, for any $x, y \in \mathcal{C}$, there exists $\xi \in [x, y]$ such that:</p>
+          $$f(y) = f(x) + \nabla f(x)^\top (y - x) + \frac{1}{2}(y - x)^\top \nabla^2 f(\xi) (y - x)$$
+          <p>Since $\nabla^2 f(\xi) \succeq 0$, the quadratic form $(y - x)^\top \nabla^2 f(\xi) (y - x) \ge 0$ for all vectors. Thus:</p>
+          $$f(y) \ge f(x) + \nabla f(x)^\top (y - x)$$
+          <p>By the first-order theorem, $f$ is convex.</p>
+          <p><strong>$(\implies)$ Assume $f$ is convex.</strong></p>
+          <p>Let $x \in \mathcal{C}$ and $v \in \mathbb{R}^n$. For sufficiently small $t > 0$, second-order Taylor expansion yields:</p>
+          $$f(x + t v) = f(x) + t \nabla f(x)^\top v + \frac{t^2}{2} v^\top \nabla^2 f(x) v + o(t^2)$$
+          <p>By the first-order convexity condition, $f(x + tv) \ge f(x) + t \nabla f(x)^\top v$. Subtracting this linear term:</p>
+          $$\frac{t^2}{2} v^\top \nabla^2 f(x) v + o(t^2) \ge 0 \implies v^\top \nabla^2 f(x) v + \frac{o(t^2)}{t^2} \ge 0$$
+          <p>Taking $t \to 0$ gives $v^\top \nabla^2 f(x) v \ge 0$. Since this holds for all $v \in \mathbb{R}^n$, $\nabla^2 f(x) \succeq 0$. $\blacksquare$</p>
+        </div>
+      </details>
+
+      <h3>2. Monotonicity of the Gradient Operator (HW2 Question 1c)</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: Monotone Vector Operator</div>
+        <p>
+          A vector mapping $F: \mathbb{R}^n \to \mathbb{R}^n$ is called <strong>monotone</strong> if for all $x, y \in \mathbb{R}^n$:
+          $$\langle F(x) - F(y), \; x - y \rangle \ge 0$$
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Convexity is Equivalent to Gradient Monotonicity</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be continuously differentiable. Then $f$ is convex if and only if its gradient operator $\nabla f$ is monotone:
+          $$\langle \nabla f(x) - \nabla f(y), \; x - y \rangle \ge 0, \quad \forall x, y \in \mathbb{R}^n$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof of Monotonicity (HW2 Question 1c)</summary>
+        <div class="proof-content">
+          <p><strong>$(\implies)$ Convexity implies monotonicity:</strong></p>
+          <ol>
+            <li>By the first-order characterization of convexity, evaluate the supporting hyperplane at $y$ with base $x$:
+              $$f(y) \ge f(x) + \langle \nabla f(x), y - x \rangle \implies f(y) - f(x) \ge \langle \nabla f(x), y - x \rangle$$
+            </li>
+            <li>Next, evaluate the supporting hyperplane at $x$ with base $y$:
+              $$f(x) \ge f(y) + \langle \nabla f(y), x - y \rangle \implies f(x) - f(y) \ge \langle \nabla f(y), x - y \rangle$$
+            </li>
+            <li>Add the two inequalities. The left-hand sides sum to zero:
+              $$0 \ge \langle \nabla f(x), y - x \rangle + \langle \nabla f(y), x - y \rangle$$
+            </li>
+            <li>Rewrite $\langle \nabla f(x), y - x \rangle = -\langle \nabla f(x), x - y \rangle$:
+              $$0 \ge -\langle \nabla f(x), x - y \rangle + \langle \nabla f(y), x - y \rangle = -\langle \nabla f(x) - \nabla f(y), x - y \rangle$$
+            </li>
+            <li>Multiplying by $-1$ flips the inequality:
+              $$\langle \nabla f(x) - \nabla f(y), x - y \rangle \ge 0 \quad \blacksquare$$
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <h3>3. Comprehensive Analysis of Quadratic Forms (HW2 Question 1)</h3>
+      <p>
+        Consider the quadratic objective from <strong>Homework 2, Question 1</strong>:
+        $$f(x) = x_1^2 + 2x_2^2 + x_3^2 + 2x_1 x_2 = x^\top Q x, \quad \text{where } Q = \begin{bmatrix} 1 & 1 & 0 \\ 1 & 2 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+      </p>
+      <ul>
+        <li><strong>Completing the square:</strong> $f(x) = (x_1^2 + 2x_1 x_2 + x_2^2) + x_2^2 + x_3^2 = (x_1 + x_2)^2 + x_2^2 + x_3^2 \ge 0$.</li>
+        <li><strong>Gradient:</strong> $\nabla f(x) = 2 Q x = \begin{bmatrix} 2x_1 + 2x_2 \\ 2x_1 + 4x_2 \\ 2x_3 \end{bmatrix}$.</li>
+        <li><strong>Hessian:</strong> $\nabla^2 f(x) = 2 Q = \begin{bmatrix} 2 & 2 & 0 \\ 2 & 4 & 0 \\ 0 & 0 & 2 \end{bmatrix}$.</li>
+        <li><strong>PSD Verification via Eigenvalues:</strong>
+          $$\det(2Q - \lambda I) = (2 - \lambda)\left[(2 - \lambda)(4 - \lambda) - 4\right] = (2 - \lambda)(\lambda^2 - 6\lambda + 4) = 0$$
+          Roots: $\lambda_1 = 2 > 0$, $\lambda_{2, 3} = 3 \pm \sqrt{5} \approx \{5.236, 0.764\} > 0$.
+          Since all eigenvalues are strictly positive, $\nabla^2 f(x) \succ 0$ everywhere, proving $f$ is strictly convex on $\mathbb{R}^3$.
+        </li>
+      </ul>
+    </section>
+    
+
+    <section id="part5">
+      <h2>Part V: Optimality Conditions & Gradient Descent Fundamentals (Lectures 7, 8 & 9a)</h2>
+
+      <h3>1. The Hierarchy of Optimality Conditions</h3>
+      <p>
+        How do we determine whether a given point $x^* \in \mathbb{R}^n$ is an unconstrained minimizer of a smooth function $f: \mathbb{R}^n \to \mathbb{R}$? We categorize criteria into necessary conditions (which any local minimizer must satisfy) and sufficient conditions (which guarantee local optimality).
+      </p>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: First-Order Necessary Condition (FONC)</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be continuously differentiable on an open set containing $x^*$. If $x^*$ is an unconstrained local minimizer of $f$, then:
+          $$\nabla f(x^*) = \mathbf{0}$$
+          A point where $\nabla f(x^*) = \mathbf{0}$ is called a <strong>stationary point</strong> (or <strong>critical point</strong>).
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof by Contradiction</summary>
+        <div class="proof-content">
+          <ol>
+            <li>Suppose for contradiction that $x^*$ is a local minimizer, but $\nabla f(x^*) \ne \mathbf{0}$.</li>
+            <li>Choose the direction $d = -\nabla f(x^*)$. Then $\langle \nabla f(x^*), d \rangle = -\|\nabla f(x^*)\|_2^2 < 0$.</li>
+            <li>By Taylor's Theorem, for any step size $\eta > 0$:
+              $$f(x^* + \eta d) = f(x^*) + \eta \langle \nabla f(x^*), d \rangle + o(\eta) = f(x^*) - \eta \|\nabla f(x^*)\|_2^2 + o(\eta)$$
+            </li>
+            <li>Dividing the difference by $\eta > 0$:
+              $$\frac{f(x^* + \eta d) - f(x^*)}{\eta} = -\|\nabla f(x^*)\|_2^2 + \frac{o(\eta)}{\eta}$$
+            </li>
+            <li>As $\eta \to 0^+$, $\frac{o(\eta)}{\eta} \to 0$, so the right-hand side converges to $-\|\nabla f(x^*)\|_2^2 < 0$.</li>
+            <li>Thus, for all sufficiently small $\eta > 0$, $f(x^* + \eta d) < f(x^*)$, which contradicts the local minimality of $x^*$. Hence $\nabla f(x^*) = \mathbf{0}$. $\blacksquare$</li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Second-Order Necessary Condition (SONC)</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be twice continuously differentiable on an open set containing $x^*$. If $x^*$ is an unconstrained local minimizer of $f$, then:
+          $$\nabla f(x^*) = \mathbf{0} \quad \text{and} \quad \nabla^2 f(x^*) \succeq 0 \quad \text{(Positive Semidefinite)}$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof of SONC</summary>
+        <div class="proof-content">
+          <p>By FONC, $\nabla f(x^*) = \mathbf{0}$. For any direction $d \in \mathbb{R}^n$ and $t > 0$, second-order Taylor expansion gives:</p>
+          $$f(x^* + t d) = f(x^*) + t \nabla f(x^*)^\top d + \frac{t^2}{2} d^\top \nabla^2 f(x^*) d + o(t^2) = f(x^*) + \frac{t^2}{2} d^\top \nabla^2 f(x^*) d + o(t^2)$$
+          <p>Since $x^*$ is a local minimizer, $f(x^* + t d) \ge f(x^*)$ for all small $t > 0$. Subtracting $f(x^*)$ and dividing by $t^2 / 2 > 0$:</p>
+          $$d^\top \nabla^2 f(x^*) d + \frac{2 o(t^2)}{t^2} \ge 0$$
+          <p>Taking $t \to 0^+$ yields $d^\top \nabla^2 f(x^*) d \ge 0$ for all $d \in \mathbb{R}^n$. Hence $\nabla^2 f(x^*) \succeq 0$. $\blacksquare$</p>
+        </div>
+      </details>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Second-Order Sufficient Condition (SOSC)</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be $C^2$ on an open neighborhood of $x^*$. If:
+          $$\nabla f(x^*) = \mathbf{0} \quad \text{and} \quad \nabla^2 f(x^*) \succ 0 \quad \text{(Strictly Positive Definite)}$$
+          then $x^*$ is a <strong>strict local minimizer</strong> of $f$.
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof of SOSC</summary>
+        <div class="proof-content">
+          <p>Since $\nabla^2 f(x^*) \succ 0$ is symmetric, its minimum eigenvalue $\lambda_{\min} > 0$. For any non-zero vector $d \in \mathbb{R}^n$:</p>
+          $$d^\top \nabla^2 f(x^*) d \ge \lambda_{\min} \|d\|_2^2$$
+          <p>By second-order Taylor expansion around $x^*$:</p>
+          $$f(x^* + d) - f(x^*) = \frac{1}{2} d^\top \nabla^2 f(x^*) d + o(\|d\|_2^2) \ge \frac{\lambda_{\min}}{2}\|d\|_2^2 + o(\|d\|_2^2) = \|d\|_2^2 \left( \frac{\lambda_{\min}}{2} + \frac{o(\|d\|_2^2)}{\|d\|_2^2} \right)$$
+          <p>For $\|d\|_2$ sufficiently small, $\left|\frac{o(\|d\|_2^2)}{\|d\|_2^2}\right| < \frac{\lambda_{\min}}{4}$. Thus:</p>
+          $$f(x^* + d) - f(x^*) \ge \frac{\lambda_{\min}}{4}\|d\|_2^2 > 0 \implies f(x^* + d) > f(x^*)$$
+          <p>This proves that $x^*$ is a strict local minimizer. $\blacksquare$</p>
+        </div>
+      </details>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Optimality in Convex Functions (Global Equivalence)</div>
+        <p>
+          If $f: \mathbb{R}^n \to \mathbb{R}$ is convex and continuously differentiable, then:
+          $$\nabla f(x^*) = \mathbf{0} \iff x^* \text{ is a global minimizer of } f$$
+        </p>
+      </div>
+      <p>
+        <em>Proof:</em> By the first-order condition of convexity, $f(y) \ge f(x^*) + \nabla f(x^*)^\top (y - x^*)$ for all $y \in \mathbb{R}^n$. If $\nabla f(x^*) = \mathbf{0}$, this collapses to $f(y) \ge f(x^*)$ for all $y$, which is the exact definition of a global minimizer! $\blacksquare$
+      </p>
+
+      <h3>2. Critical Point Classification Example (HW2 Question 2a)</h3>
+      <p>
+        Consider $f(x_1, x_2) = x_1^4 + 2x_2^4 - 4x_1 x_2$. Find and classify all stationary points:
+      </p>
+      <ol>
+        <li><strong>Compute Gradient:</strong>
+          $$\nabla f(x) = \begin{bmatrix} 4x_1^3 - 4x_2 \\ 8x_2^3 - 4x_1 \end{bmatrix} = \mathbf{0} \implies \begin{cases} x_2 = x_1^3 \\ x_1 = 2x_2^3 \end{cases}$$
+        </li>
+        <li><strong>Solve System:</strong> Substituting $x_2 = x_1^3$ into the second equation:
+          $$x_1 = 2(x_1^3)^3 = 2x_1^9 \implies x_1 (2x_1^8 - 1) = 0$$
+          Roots:
+          <ul>
+            <li>$x_1 = 0 \implies x_2 = 0 \implies \mathbf{p}_1 = (0, 0)^\top$.</li>
+            <li>$x_1 = +(1/2)^{1/8} \approx 0.917 \implies x_2 = (1/2)^{3/8} \approx 0.771 \implies \mathbf{p}_2 \approx (0.917, 0.771)^\top$.</li>
+            <li>$x_1 = -(1/2)^{1/8} \approx -0.917 \implies x_2 = -(1/2)^{3/8} \approx -0.771 \implies \mathbf{p}_3 \approx (-0.917, -0.771)^\top$.</li>
+          </ul>
+        </li>
+        <li><strong>Hessian Matrix:</strong>
+          $$\nabla^2 f(x) = \begin{bmatrix} 12x_1^2 & -4 \\ -4 & 24x_2^2 \end{bmatrix}$$
+        </li>
+        <li><strong>Classify Critical Points:</strong>
+          <ul>
+            <li>At $\mathbf{p}_1 = (0, 0)$: $\nabla^2 f(0, 0) = \begin{bmatrix} 0 & -4 \\ -4 & 0 \end{bmatrix}$. Eigenvalues: $\det(-\lambda I - H) = \lambda^2 - 16 = 0 \implies \lambda = \pm 4$. Since one eigenvalue is positive and one is negative, the Hessian is <strong>indefinite</strong>. Point $(0, 0)$ is a <strong>saddle point</strong>!</li>
+            <li>At $\mathbf{p}_2$ and $\mathbf{p}_3$: $12x_1^2 \approx 10.09 > 0$ and $24x_2^2 \approx 14.27 > 0$. Determinant $\det(\nabla^2 f) = (12x_1^2)(24x_2^2) - 16 = 288(x_1 x_2)^2 - 16 = 288(1/2) - 16 = 144 - 16 = 128 > 0$. Since the trace is positive and determinant is positive, both eigenvalues are strictly positive ($\nabla^2 f \succ 0$). By SOSC, both $\mathbf{p}_2$ and $\mathbf{p}_3$ are <strong>strict local (and global) minimizers</strong>!</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h3>3. The Gradient Descent Algorithm</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: Descent Direction</div>
+        <p>
+          A vector $d \in \mathbb{R}^n$ is called a <strong>descent direction</strong> for $f$ at point $x$ if there exists a maximum allowable step size $\bar{\eta} > 0$ such that:
+          $$f(x + \eta d) < f(x) \quad \text{for all } \eta \in (0, \bar{\eta}]$$
+          <strong>First-Order Characterization:</strong> If $f$ is continuously differentiable, $d$ is a descent direction if and only if:
+          $$\langle \nabla f(x), d \rangle < 0$$
+        </p>
+      </div>
+
+      <div class="box algorithm">
+        <div class="box-title">Algorithm: Standard Gradient Descent (GD)</div>
+        <strong>Input:</strong> Initial point $x_0 \in \mathbb{R}^n$, step size sequence $\{\eta_t\}_{t \ge 0}$, tolerance $\epsilon > 0$.<br>
+        <strong>For $t = 0, 1, 2, \dots$ do:</strong><br>
+        &nbsp;&nbsp;1. Compute gradient: $g_t = \nabla f(x_t)$<br>
+        &nbsp;&nbsp;2. Check stopping criterion: if $\|g_t\|_2 \le \epsilon$, <strong>terminate</strong> and return $x_t$<br>
+        &nbsp;&nbsp;3. Update iterate along steepest descent direction:
+        $$x_{t+1} = x_t - \eta_t \nabla f(x_t)$$
+      </div>
+
+      <div class="box insight">
+        <div class="box-title">Geometric Property: Orthogonality to Level Curves</div>
+        <p>
+          Let $S_c = \{x \in \mathbb{R}^n : f(x) = c\}$ be a level set (contour) of $f$. For any smooth curve $\gamma(t)$ lying entirely within $S_c$ passing through $x = \gamma(0)$, differentiating $f(\gamma(t)) = c$ with respect to $t$ gives $\nabla f(x)^\top \gamma'(0) = 0$.
+          Thus, the gradient $\nabla f(x)$ is perpendicular to the tangent space of the level set. Consequently, <strong>Gradient Descent paths always intersect level curves at right angles ($90^\circ$)</strong>.
+        </p>
+      </div>
+    </section>
+    
+
+    <section id="part6">
+      <h2>Part VI: Lipschitz Continuity & $\mathcal{O}(1/\sqrt{T})$ Convergence Theory (Lectures 9b & 10–11a)</h2>
+
+      <h3>1. Lipschitz Continuous Functions</h3>
+      <p>
+        To prove rigorous convergence guarantees for Gradient Descent, we must impose regularity conditions on the objective function. The first foundational framework assumes the function is <strong>Lipschitz continuous</strong>.
+      </p>
+
+      <div class="box definition">
+        <div class="box-title">Definition: Lipschitz Continuous Function</div>
+        <p>
+          A function $f: \mathbb{R}^n \to \mathbb{R}$ is called <strong>$G$-Lipschitz continuous</strong> (with Lipschitz constant $G \ge 0$) if for all $x, y \in \mathbb{R}^n$:
+          $$|f(x) - f(y)| \le G \|x - y\|_2$$
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Lipschitz Continuity is Equivalent to Bounded Gradients</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be continuously differentiable on $\mathbb{R}^n$. Then $f$ is $G$-Lipschitz continuous if and only if its gradient is uniformly bounded by $G$:
+          $$\|\nabla f(x)\|_2 \le G \quad \text{for all } x \in \mathbb{R}^n$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof via Mean Value Theorem</summary>
+        <div class="proof-content">
+          <p><strong>$(\implies)$ Assume $f$ is $G$-Lipschitz:</strong> Let $x \in \mathbb{R}^n$ and $v = \frac{\nabla f(x)}{\|\nabla f(x)\|_2}$ (assuming $\nabla f(x) \ne \mathbf{0}$). For $t > 0$:</p>
+          $$\frac{|f(x + tv) - f(x)|}{t} \le \frac{G \|tv\|_2}{t} = G$$
+          <p>Taking $t \to 0^+$, the left side converges to the directional derivative $D_v f(x) = \nabla f(x)^\top v = \|\nabla f(x)\|_2$. Thus $\|\nabla f(x)\|_2 \le G$.</p>
+          <p><strong>$(\impliedby)$ Assume $\|\nabla f(z)\|_2 \le G$ for all $z$:</strong> By the multivariable Mean Value Theorem, for any $x, y \in \mathbb{R}^n$, there exists $\xi \in [x, y]$ such that:</p>
+          $$f(y) - f(x) = \nabla f(\xi)^\top (y - x)$$
+          <p>Applying the Cauchy-Schwarz inequality:</p>
+          $$|f(y) - f(x)| = |\nabla f(\xi)^\top (y - x)| \le \|\nabla f(\xi)\|_2 \|y - x\|_2 \le G \|y - x\|_2 \quad \blacksquare$$
+        </div>
+      </details>
+
+      <h3>2. The Fundamental Distance Identity of Gradient Descent</h3>
+      <p>
+        In Lecture 10 and reinforced in Lecture 12, Prof. Lijun Ding highlights the master identity governing all first-order convergence proofs:
+      </p>
+
+      <div class="box theorem">
+        <div class="box-title">Lemma: Fundamental Distance Contraction Identity</div>
+        <p>
+          Let $x_{t+1} = x_t - \eta \nabla f(x_t)$ be one step of Gradient Descent, and let $x^*$ be any target point (such as a global minimizer). Then:
+          $$\|x_{t+1} - x^*\|_2^2 = \|x_t - x^*\|_2^2 - 2\eta \langle \nabla f(x_t), x_t - x^* \rangle + \eta^2 \|\nabla f(x_t)\|_2^2$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof</summary>
+        <div class="proof-content">
+          <p>Substitute the gradient update definition $x_{t+1} - x^* = (x_t - x^*) - \eta \nabla f(x_t)$:</p>
+          $$\begin{aligned}
+          \|x_{t+1} - x^*\|_2^2 &= \|(x_t - x^*) - \eta \nabla f(x_t)\|_2^2 \\
+          &= \langle (x_t - x^*) - \eta \nabla f(x_t), \; (x_t - x^*) - \eta \nabla f(x_t) \rangle \\
+          &= \|x_t - x^*\|_2^2 - 2\eta \langle \nabla f(x_t), x_t - x^* \rangle + \eta^2 \|\nabla f(x_t)\|_2^2 \quad \blacksquare
+          \end{aligned}$$
+        </div>
+      </details>
+
+      <h3>3. The Full Convergence Proof via Telescoping Sums</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: Convergence of Gradient Descent for Convex $G$-Lipschitz Functions</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be convex and $G$-Lipschitz continuous, with a global minimizer $x^*$.
+          Let $R = \|x_0 - x^*\|_2$ denote the initial distance to the solution.
+          Running Gradient Descent for $T$ iterations with constant step size $\eta = \frac{R}{G\sqrt{T}}$ guarantees that the <strong>average iterate</strong>:
+          $$\bar{x}_T = \frac{1}{T} \sum_{t=0}^{T-1} x_t$$
+          satisfies the suboptimality bound:
+          $$f(\bar{x}_T) - f(x^*) \le \frac{R G}{\sqrt{T}} = \mathcal{O}\left(\frac{1}{\sqrt{T}}\right)$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Complete Proof by Telescoping</summary>
+        <div class="proof-content">
+          <ol>
+            <li><strong>Step 1: Apply Convexity.</strong>
+              By first-order convexity evaluated at $x^*$ with base $x_t$:
+              $$f(x^*) \ge f(x_t) + \langle \nabla f(x_t), x^* - x_t \rangle \implies \langle \nabla f(x_t), x_t - x^* \rangle \ge f(x_t) - f(x^*)$$
+            </li>
+            <li><strong>Step 2: Substitute into Distance Identity.</strong>
+              Using $\|\nabla f(x_t)\|_2 \le G$:
+              $$\|x_{t+1} - x^*\|_2^2 \le \|x_t - x^*\|_2^2 - 2\eta (f(x_t) - f(x^*)) + \eta^2 G^2$$
+            </li>
+            <li><strong>Step 3: Rearrange to isolate the suboptimality gap:</strong>
+              $$2\eta (f(x_t) - f(x^*)) \le \|x_t - x^*\|_2^2 - \|x_{t+1} - x^*\|_2^2 + \eta^2 G^2$$
+            </li>
+            <li><strong>Step 4: Sum over $t = 0, 1, \dots, T-1$ (Telescoping Sum).</strong>
+              Notice that the distance terms telescope:
+              $$\sum_{t=0}^{T-1} \left( \|x_t - x^*\|_2^2 - \|x_{t+1} - x^*\|_2^2 \right) = \|x_0 - x^*\|_2^2 - \|x_T - x^*\|_2^2$$
+              Since $\|x_T - x^*\|_2^2 \ge 0$, we have:
+              $$2\eta \sum_{t=0}^{T-1} (f(x_t) - f(x^*)) \le \|x_0 - x^*\|_2^2 - \|x_T - x^*\|_2^2 + T \eta^2 G^2 \le \|x_0 - x^*\|_2^2 + T \eta^2 G^2$$
+            </li>
+            <li><strong>Step 5: Divide both sides by $2\eta T$:</strong>
+              $$\frac{1}{T}\sum_{t=0}^{T-1} (f(x_t) - f(x^*)) \le \frac{\|x_0 - x^*\|_2^2}{2\eta T} + \frac{\eta G^2}{2} = \frac{R^2}{2\eta T} + \frac{\eta G^2}{2}$$
+            </li>
+            <li><strong>Step 6: Jensen's Inequality for the Average Iterate.</strong>
+              Since $f$ is convex, the function value at the average iterate is upper-bounded by the average of function values:
+              $$f(\bar{x}_T) = f\left(\frac{1}{T}\sum_{t=0}^{T-1} x_t\right) \le \frac{1}{T}\sum_{t=0}^{T-1} f(x_t)$$
+              Subtracting $f(x^*)$:
+              $$f(\bar{x}_T) - f(x^*) \le \frac{R^2}{2\eta T} + \frac{\eta G^2}{2}$$
+            </li>
+            <li><strong>Step 7: Optimize Step Size $\eta$.</strong>
+              Consider the function $\phi(\eta) = \frac{R^2}{2\eta T} + \frac{\eta G^2}{2}$. Differentiating with respect to $\eta$:
+              $$\phi'(\eta) = -\frac{R^2}{2\eta^2 T} + \frac{G^2}{2} = 0 \implies \eta^2 = \frac{R^2}{G^2 T} \implies \eta^* = \frac{R}{G\sqrt{T}}$$
+              Plugging this optimal step size back into the bound:
+              $$f(\bar{x}_T) - f(x^*) \le \frac{R^2}{2\left(\frac{R}{G\sqrt{T}}\right)T} + \frac{\left(\frac{R}{G\sqrt{T}}\right)G^2}{2} = \frac{RG}{2\sqrt{T}} + \frac{RG}{2\sqrt{T}} = \frac{RG}{\sqrt{T}} \quad \blacksquare$$
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="box warning">
+        <div class="box-title">Prof. Ding's Crucial Classroom Nuances (Lecture 12)</div>
+        <p>In Lecture 12, Prof. Ding emphasizes four severe practical limitations of this theorem:</p>
+        <ol>
+          <li><strong>Average vs. Last Iterate:</strong> The bound guarantees convergence for the <em>running average</em> $\bar{x}_T$, <strong>NOT the last iterate $x_T$</strong>. In practice, the last iterate may oscillate around the minimizer.</li>
+          <li><strong>Pre-specifying Total Iterations $T$:</strong> The optimal step size $\eta = \frac{R}{G\sqrt{T}}$ depends explicitly on $T$. If you run the algorithm for 1,000 steps and decide to run 1,000 more, the theoretical step size must change!</li>
+          <li><strong>Diminishing Step Sizes in Practice:</strong> To avoid fixing $T$ beforehand, practitioners use a diminishing schedule:
+            $$\eta_t = \frac{c}{\sqrt{t+1}}$$
+            which achieves the same $\mathcal{O}(1/\sqrt{T})$ asymptotic rate.
+          </li>
+          <li><strong>Quadratics Violate Lipschitz Continuity:</strong> Even the simplest 1D parabola $f(x) = x^2$ has derivative $f'(x) = 2x$. As $|x| \to \infty$, $|f'(x)| \to \infty$, so $f(x) = x^2$ is <strong>NOT globally Lipschitz</strong>! This motivates shifting our theory to <strong>$L$-smooth functions</strong>.</li>
+        </ol>
+      </div>
+    </section>
+    
+
+    <section id="part7">
+      <h2>Part VII: Smoothness, The Descent Lemma & $\mathcal{O}(1/T)$ Convergence (Lectures 11b & 12–13a)</h2>
+
+      <h3>1. The $L$-Smoothness Condition</h3>
+      <p>
+        While Lipschitz continuity of $f$ restricts the growth of the function (bounding first derivatives), <strong>$L$-smoothness</strong> restricts how rapidly the gradient itself can change (bounding second derivatives).
+      </p>
+
+      <div class="box definition">
+        <div class="box-title">Definition: $L$-Smooth Function</div>
+        <p>
+          A continuously differentiable function $f: \mathbb{R}^n \to \mathbb{R}$ is called <strong>$L$-smooth</strong> (with smoothness parameter $L > 0$) if its gradient is $L$-Lipschitz continuous:
+          $$\|\nabla f(x) - \nabla f(y)\|_2 \le L \|x - y\|_2 \quad \text{for all } x, y \in \mathbb{R}^n$$
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Equivalent Hessian Condition for $C^2$ Functions</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be twice continuously differentiable. Then $f$ is $L$-smooth if and only if the operator (spectral) norm of its Hessian is uniformly bounded by $L$:
+          $$\|\nabla^2 f(x)\|_2 \le L \quad \text{for all } x \in \mathbb{R}^n$$
+          where $\|\nabla^2 f(x)\|_2 = \max_{i} |\lambda_i(\nabla^2 f(x))| = \max\{|\lambda_{\max}|, |\lambda_{\min}|\}$.
+          For convex functions ($\nabla^2 f(x) \succeq 0$), this is equivalent to:
+          $$\mathbf{0} \preceq \nabla^2 f(x) \preceq L I_n \quad \text{for all } x \in \mathbb{R}^n$$
+        </p>
+      </div>
+
+      <h3>2. The Descent Lemma (Quadratic Upper Bound)</h3>
+      <p>
+        The central mathematical tool in smooth optimization is the <strong>Descent Lemma</strong>, which provides a global quadratic upper envelope for $f$:
+      </p>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: The Descent Lemma</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be $L$-smooth. Then for all $x, y \in \mathbb{R}^n$:
+          $$f(y) \le f(x) + \nabla f(x)^\top (y - x) + \frac{L}{2} \|y - x\|_2^2$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof via Fundamental Theorem of Calculus</summary>
+        <div class="proof-content">
+          <ol>
+            <li>Express the difference $f(y) - f(x)$ by integrating the gradient along the line segment connecting $x$ and $y$:
+              $$f(y) - f(x) = \int_0^1 \frac{d}{dt} f(x + t(y - x)) \, dt = \int_0^1 \nabla f(x + t(y - x))^\top (y - x) \, dt$$
+            </li>
+            <li>Add and subtract $\nabla f(x)^\top (y - x)$:
+              $$f(y) - f(x) = \nabla f(x)^\top (y - x) + \int_0^1 \left[ \nabla f(x + t(y - x)) - \nabla f(x) \right]^\top (y - x) \, dt$$
+            </li>
+            <li>Apply Cauchy-Schwarz inequality to the integrand:
+              $$\left| \left[ \nabla f(x + t(y - x)) - \nabla f(x) \right]^\top (y - x) \right| \le \|\nabla f(x + t(y - x)) - \nabla f(x)\|_2 \|y - x\|_2$$
+            </li>
+            <li>By $L$-smoothness, $\|\nabla f(x + t(y - x)) - \nabla f(x)\|_2 \le L \|t(y - x)\|_2 = t L \|y - x\|_2$. Thus:
+              $$\int_0^1 \|\nabla f(x + t(y - x)) - \nabla f(x)\|_2 \|y - x\|_2 \, dt \le L \|y - x\|_2^2 \int_0^1 t \, dt = \frac{L}{2} \|y - x\|_2^2$$
+            </li>
+            <li>Substituting this upper bound yields:
+              $$f(y) \le f(x) + \nabla f(x)^\top (y - x) + \frac{L}{2} \|y - x\|_2^2 \quad \blacksquare$$
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <h3>3. Sufficient Decrease per Iteration</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: Guaranteed Descent of GD</div>
+        <p>
+          Let $f$ be $L$-smooth. Applying one step of Gradient Descent $x_{t+1} = x_t - \eta \nabla f(x_t)$ with step size $\eta \in (0, 2/L)$ yields:
+          $$f(x_{t+1}) \le f(x_t) - \eta \left(1 - \frac{\eta L}{2}\right) \|\nabla f(x_t)\|_2^2$$
+          In particular, choosing the canonical step size $\eta = \frac{1}{L}$ guarantees:
+          $$f(x_{t+1}) \le f(x_t) - \frac{1}{2L} \|\nabla f(x_t)\|_2^2$$
+          Whenever the current iterate is not stationary ($\nabla f(x_t) \ne \mathbf{0}$), the objective value strictly decreases!
+        </p>
+      </div>
+
+      <h3>4. Prof. Ding's Blackboard Proof: $\mathcal{O}(1/t)$ Rate for Convex $L$-Smooth Functions</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: $\mathcal{O}(1/t)$ Convergence for Last Iterate</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be convex, $L$-smooth, with a minimizer $x^*$. Running Gradient Descent with constant step size $\eta \in (0, 1/L]$ guarantees that for any iteration $t \ge 1$:
+          $$f(x_t) - f(x^*) \le \frac{\|x_0 - x^*\|_2^2}{2\eta t} = \mathcal{O}\left(\frac{1}{t}\right)$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Prof. Lijun Ding's Lecture 12 Step-by-Step Proof</summary>
+        <div class="proof-content">
+          <p>Prof. Ding presents this proof by tracking two descending quantities simultaneously:</p>
+          <ol>
+            <li><strong>Descent in Distance:</strong> From convexity and the fundamental distance identity:
+              $$\|x_{\tau+1} - x^*\|_2^2 \le \|x_\tau - x^*\|_2^2 - 2\eta (f(x_\tau) - f(x^*)) + \eta^2 \|\nabla f(x_\tau)\|_2^2$$
+              Rearranging:
+              $$2\eta (f(x_\tau) - f(x^*)) \le \|x_\tau - x^*\|_2^2 - \|x_{\tau+1} - x^*\|_2^2 + \eta^2 \|\nabla f(x_\tau)\|_2^2$$
+            </li>
+            <li><strong>Descent in Function Value:</strong> For $\eta \le 1/L$, the Descent Lemma gives:
+              $$f(x_{\tau+1}) \le f(x_\tau) - \frac{\eta}{2}\|\nabla f(x_\tau)\|_2^2 \implies \eta^2 \|\nabla f(x_\tau)\|_2^2 \le 2\eta (f(x_\tau) - f(x_{\tau+1}))$$
+            </li>
+            <li><strong>Combine and Cancel $f(x_\tau)$:</strong>
+              $$2\eta (f(x_\tau) - f(x^*)) \le \|x_\tau - x^*\|_2^2 - \|x_{\tau+1} - x^*\|_2^2 + 2\eta (f(x_\tau) - f(x_{\tau+1}))$$
+              Notice that $2\eta f(x_\tau)$ appears on both sides! Canceling it:
+              $$-2\eta f(x^*) \le \|x_\tau - x^*\|_2^2 - \|x_{\tau+1} - x^*\|_2^2 - 2\eta f(x_{\tau+1})$$
+              Moving $2\eta f(x_{\tau+1})$ to the left gives the clean per-step inequality:
+              $$2\eta (f(x_{\tau+1}) - f(x^*)) \le \|x_\tau - x^*\|_2^2 - \|x_{\tau+1} - x^*\|_2^2$$
+            </li>
+            <li><strong>Telescoping Sum from $\tau = 0$ to $t - 1$:</strong>
+              Summing both sides over $\tau = 0, 1, \dots, t-1$:
+              $$2\eta \sum_{\tau=0}^{t-1} (f(x_{\tau+1}) - f(x^*)) \le \sum_{\tau=0}^{t-1} \left( \|x_\tau - x^*\|_2^2 - \|x_{\tau+1} - x^*\|_2^2 \right) = \|x_0 - x^*\|_2^2 - \|x_t - x^*\|_2^2 \le \|x_0 - x^*\|_2^2$$
+              Dividing by $t$:
+              $$\frac{1}{t}\sum_{\tau=0}^{t-1} (f(x_{\tau+1}) - f(x^*)) \le \frac{\|x_0 - x^*\|_2^2}{2\eta t}$$
+            </li>
+            <li><strong>Monotonic Decrease Implies Last Iterate Bound:</strong>
+              Because the Descent Lemma ensures $f(x_t) \le f(x_{t-1}) \le \dots \le f(x_1)$, the final value $f(x_t)$ is the <em>smallest</em> of all the terms $\{f(x_1), f(x_2), \dots, f(x_t)\}$.
+              Since the average of $t$ numbers is always greater than or equal to their minimum:
+              $$f(x_t) - f(x^*) \le \frac{1}{t}\sum_{\tau=0}^{t-1} (f(x_{\tau+1}) - f(x^*)) \le \frac{\|x_0 - x^*\|_2^2}{2\eta t}$$
+              Setting $\eta = 1/L$ yields the standard bound:
+              $$f(x_t) - f(x^*) \le \frac{L \|x_0 - x^*\|_2^2}{2 t} \quad \blacksquare$$
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="box insight">
+        <div class="box-title">Lipschitz vs. Smooth: The Quantum Leap in Theory</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Lipschitz Assumption ($|f(x)-f(y)| \le G\|x-y\|$)</th>
+              <th>Smoothness Assumption ($\|\nabla f(x)-\nabla f(y)\| \le L\|x-y\|$)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Convergence Rate</strong></td>
+              <td>$\mathcal{O}(1/\sqrt{T})$ (Slow sublinear)</td>
+              <td>$\mathcal{O}(1/t)$ (Fast sublinear: $10^6$ steps $\implies 10^{-6}$ vs $10^{-3}$)</td>
+            </tr>
+            <tr>
+              <td><strong>Guaranteed Iterate</strong></td>
+              <td>Running <strong>Average</strong> $\bar{x}_T$ only</td>
+              <td><strong>Last Iterate</strong> $x_t$ (due to monotonic descent)</td>
+            </tr>
+            <tr>
+              <td><strong>Step Size $\eta$</strong></td>
+              <td>Depends on total iterations $T$ ($\eta = \frac{R}{G\sqrt{T}}$)</td>
+              <td>Independent of $t$ ($\eta = 1/L$; can run indefinitely!)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5. Non-Convex Smooth Functions: Convergence to Stationary Points</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: Approximate Stationary Point Guarantee</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be $L$-smooth (possibly non-convex) and bounded below by $f^*$. Running Gradient Descent with step size $\eta \in (0, 1/L]$ guarantees:
+          $$\min_{0 \le \tau < t} \|\nabla f(x_\tau)\|_2 \le \sqrt{\frac{2(f(x_0) - f^*)}{\eta t}} = \mathcal{O}\left(\frac{1}{\sqrt{t}}\right)$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof via Telescoping Descent Lemma</summary>
+        <div class="proof-content">
+          <p>From the Descent Lemma with $\eta \le 1/L$, $f(x_{\tau+1}) \le f(x_\tau) - \frac{\eta}{2}\|\nabla f(x_\tau)\|_2^2$. Rearranging:</p>
+          $$\frac{\eta}{2}\|\nabla f(x_\tau)\|_2^2 \le f(x_\tau) - f(x_{\tau+1})$$
+          <p>Summing both sides from $\tau = 0$ to $t - 1$:</p>
+          $$\frac{\eta}{2}\sum_{\tau=0}^{t-1} \|\nabla f(x_\tau)\|_2^2 \le \sum_{\tau=0}^{t-1} (f(x_\tau) - f(x_{\tau+1})) = f(x_0) - f(x_t) \le f(x_0) - f^*$$
+          <p>Dividing by $t$ on both sides:</p>
+          $$\frac{1}{t}\sum_{\tau=0}^{t-1} \|\nabla f(x_\tau)\|_2^2 \le \frac{2(f(x_0) - f^*)}{\eta t}$$
+          <p>The minimum of non-negative numbers is upper-bounded by their average:</p>
+          $$\min_{0 \le \tau < t} \|\nabla f(x_\tau)\|_2^2 \le \frac{1}{t}\sum_{\tau=0}^{t-1} \|\nabla f(x_\tau)\|_2^2 \le \frac{2(f(x_0) - f^*)}{\eta t}$$
+          <p>Taking the square root on both sides yields the $\mathcal{O}(1/\sqrt{t})$ bound! $\blacksquare$</p>
+        </div>
+      </details>
+    </section>
+    
+
+    <section id="part8">
+      <h2>Part VIII: Practical Step Size Selection & Variations of Gradient Descent (Lectures 13b–15)</h2>
+
+      <h3>1. The Step Size Dilemma: Knowing $L$ in Practice</h3>
+      <p>
+        In theoretical proofs, we rely on the step size $\eta = 1/L$. However, in practice, computing the Lipschitz constant of the gradient $L = \sup_x \|\nabla^2 f(x)\|_2$ is often as hard as solving the original optimization problem.
+        If we choose $\eta > 2/L$, Gradient Descent diverges. If we choose $\eta \ll 1/L$, convergence is unnecessarily sluggish.
+      </p>
+
+      <h3>2. The Armijo Condition & Backtracking Line Search</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: The Armijo Sufficient Decrease Condition</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be continuously differentiable. A step size $\eta > 0$ satisfies the <strong>Armijo condition</strong> with parameter $c \in (0, 1)$ (typically $c \in [0.1, 0.5]$) if:
+          $$f(x - \eta \nabla f(x)) \le f(x) - c \eta \|\nabla f(x)\|_2^2$$
+        </p>
+      </div>
+
+      <div class="box algorithm">
+        <div class="box-title">Algorithm: Gradient Descent with Backtracking Line Search</div>
+        <strong>Input:</strong> Current point $x$, gradient $g = \nabla f(x)$, initial step size $\eta_0 > 0$, contraction factor $\rho \in (0, 1)$ (e.g., $0.5$ or $0.8$), slope parameter $c \in (0, 1)$ (e.g., $0.1$).<br>
+        <strong>1. Initialize:</strong> $\eta \leftarrow \eta_0$<br>
+        <strong>2. While</strong> $f(x - \eta g) > f(x) - c \eta \|g\|_2^2$ <strong>do:</strong><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;$\eta \leftarrow \rho \eta$<br>
+        <strong>3. Return:</strong> accepted step size $\eta$ and next iterate $x_{\text{next}} = x - \eta g$.
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Guaranteed Finite Termination of Backtracking</div>
+        <p>
+          If $f$ is $L$-smooth, the Backtracking Line Search algorithm is guaranteed to terminate in a finite number of shrinkage steps. Specifically, any step size satisfying:
+          $$\eta \le \frac{2(1 - c)}{L}$$
+          automatically satisfies the Armijo condition.
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof via Descent Lemma</summary>
+        <div class="proof-content">
+          <p>By the Descent Lemma, evaluating $f$ at the candidate iterate $y = x - \eta \nabla f(x)$ gives:</p>
+          $$f(x - \eta \nabla f(x)) \le f(x) - \eta \|\nabla f(x)\|_2^2 + \frac{\eta^2 L}{2}\|\nabla f(x)\|_2^2 = f(x) - \eta \left(1 - \frac{\eta L}{2}\right) \|\nabla f(x)\|_2^2$$
+          <p>To satisfy the Armijo condition $f(x - \eta \nabla f(x)) \le f(x) - c \eta \|\nabla f(x)\|_2^2$, it suffices that:</p>
+          $$1 - \frac{\eta L}{2} \ge c \iff 1 - c \ge \frac{\eta L}{2} \iff \eta \le \frac{2(1 - c)}{L}$$
+          <p>Since $\rho \in (0, 1)$, repeated multiplication by $\rho$ shrinks $\eta$ geometrically until $\eta \le \frac{2(1-c)}{L}$, ensuring termination! $\blacksquare$</p>
+        </div>
+      </details>
+
+      <h3>3. The Quadratic Surrogate (Proximal) Interpretation of GD</h3>
+      <div class="box insight">
+        <div class="box-title">Core Insight: Gradient Descent as Model Minimization</div>
+        <p>
+          In Lecture 14b, Prof. Ding introduces a profound alternative perspective: <strong>Gradient Descent is the exact minimizer of a localized quadratic surrogate</strong>:
+          $$x_{t+1} = \arg\min_{z \in \mathbb{R}^n} \left\{ \underbrace{f(x_t) + \nabla f(x_t)^\top (z - x_t)}_{\text{First-Order Taylor Model}} + \underbrace{\frac{1}{2\eta} \|z - x_t\|_2^2}_{\text{Proximity / Trust Penalty}} \right\}$$
+        </p>
+      </div>
+      <p>
+        <em>Verification:</em> Let $M_t(z) = f(x_t) + \nabla f(x_t)^\top (z - x_t) + \frac{1}{2\eta}\|z - x_t\|_2^2$. This is a strictly convex quadratic in $z$. Setting its gradient to zero:
+        $$\nabla_z M_t(z) = \nabla f(x_t) + \frac{1}{\eta}(z - x_t) = \mathbf{0} \implies z - x_t = -\eta \nabla f(x_t) \implies z^* = x_t - \eta \nabla f(x_t)$$
+        This perspective serves as the direct gateway to <strong>Proximal Gradient Methods</strong> for non-smooth optimization (e.g. Lasso) and <strong>Projected Gradient Methods</strong> for constrained optimization!
+      </p>
+
+      <h3>4. Steepest Descent in General Norms</h3>
+      <p>
+        Given an arbitrary norm $\|\cdot\|$ on $\mathbb{R}^n$, the normalized steepest descent direction is defined as the unit vector achieving the most negative directional derivative:
+        $$d_{\|\cdot\|} = \arg\min_{\|v\| \le 1} \langle \nabla f(x), v \rangle$$
+      </p>
+
+      <div class="box theorem">
+        <div class="box-title">Classification of Steepest Descent under Canonical Norms</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Norm $\|\cdot\|$</th>
+              <th>Steepest Descent Direction $d$</th>
+              <th>Corresponding Optimization Algorithm</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>$\ell_2$-norm</strong> ($\|v\|_2 \le 1$)</td>
+              <td>$d = -\frac{\nabla f(x)}{\|\nabla f(x)\|_2}$</td>
+              <td><strong>Standard Gradient Descent</strong></td>
+            </tr>
+            <tr>
+              <td><strong>$\ell_1$-norm</strong> ($\|v\|_1 \le 1$)</td>
+              <td>$d = -\text{sign}(\nabla_{i^*} f(x)) e_{i^*}$ where $i^* = \arg\max_i |\nabla_i f(x)|$</td>
+              <td><strong>Coordinate Descent</strong> (Gauss-Southwell Rule)</td>
+            </tr>
+            <tr>
+              <td><strong>$\ell_\infty$-norm</strong> ($\|v\|_\infty \le 1$)</td>
+              <td>$d = -\text{sign}(\nabla f(x))$</td>
+              <td><strong>Sign-Gradient Descent</strong> (Fast Gradient Sign Method)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof that $\ell_1$-Steepest Descent is Coordinate Descent</summary>
+        <div class="proof-content">
+          <p>We want to minimize $\langle \nabla f(x), v \rangle = \sum_{i=1}^n \nabla_i f(x) v_i$ subject to $\sum_{i=1}^n |v_i| \le 1$. By Hölder's inequality:</p>
+          $$\left| \sum_{i=1}^n \nabla_i f(x) v_i \right| \le \|\nabla f(x)\|_\infty \|v\|_1 \le \|\nabla f(x)\|_\infty = \max_{1 \le i \le n} |\nabla_i f(x)|$$
+          <p>
+            Thus $\langle \nabla f(x), v \rangle \ge -\max_i |\nabla_i f(x)|$.
+            To achieve this minimum, we place all budget $\|v\|_1 = 1$ onto the single coordinate $i^* = \arg\max_i |\nabla_i f(x)|$ with opposite sign:
+            $$v_{i^*} = -\text{sign}(\nabla_{i^*} f(x)), \quad v_j = 0 \text{ for } j \ne i^*$$
+            This updates only the single coordinate with the steepest partial derivative, which is precisely <strong>Coordinate Descent</strong>! $\blacksquare$
+          </p>
+        </div>
+      </details>
+    </section>
+    
+
+    <section id="part9">
+      <h2>Part IX: Constrained Optimization & Projected Gradient Descent (Lectures 17 & 18)</h2>
+
+      <h3>1. Constrained Formulation & The Projection Operator</h3>
+      <p>
+        In many machine learning applications, parameters must satisfy physical, operational, or statistical constraints (e.g., non-negative probabilities, bounded budgets, or norm constraints):
+        $$\min_{x \in \mathcal{C}} f(x)$$
+        where $\mathcal{C} \subset \mathbb{R}^n$ is a <strong>non-empty, closed, convex set</strong>.
+      </p>
+
+      <div class="box definition">
+        <div class="box-title">Definition: Euclidean Projection</div>
+        <p>
+          Let $\mathcal{C} \subseteq \mathbb{R}^n$ be a non-empty closed convex set. The <strong>Euclidean projection</strong> of a point $x \in \mathbb{R}^n$ onto $\mathcal{C}$, denoted $\Pi_\mathcal{C}(x)$, is defined as:
+          $$\Pi_\mathcal{C}(x) = \arg\min_{z \in \mathcal{C}} \|z - x\|_2 = \arg\min_{z \in \mathcal{C}} \frac{1}{2} \|z - x\|_2^2$$
+          Since $g(z) = \frac{1}{2}\|z - x\|_2^2$ is strictly convex with $\nabla^2 g(z) = I \succ 0$, the projection exists and is <strong>unique</strong> for every $x \in \mathbb{R}^n$.
+        </p>
+      </div>
+
+      <h3>2. The Obtuse Angle Variational Characterization</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: Fundamental Variational Characterization of Projection</div>
+        <p>
+          Let $\mathcal{C}$ be a closed convex set and let $x \in \mathbb{R}^n$. A point $z^* \in \mathcal{C}$ is the projection $\Pi_\mathcal{C}(x)$ if and only if:
+          $$\langle x - z^*, \; y - z^* \rangle \le 0 \quad \text{for all } y \in \mathcal{C}$$
+        </p>
+      </div>
+
+      <div class="box insight">
+        <div class="box-title">Geometric Intuition: Obtuse Angles</div>
+        <p>
+          The condition $\langle x - \Pi_\mathcal{C}(x), y - \Pi_\mathcal{C}(x) \rangle \le 0$ means that the angle between the error vector $x - \Pi_\mathcal{C}(x)$ (pointing outward from the set) and any displacement vector $y - \Pi_\mathcal{C}(x)$ (pointing toward any other point in the set) is always <strong>obtuse ($\ge 90^\circ$)</strong>.
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Complete Proof</summary>
+        <div class="proof-content">
+          <p><strong>$(\implies)$ Assume $z^* = \Pi_\mathcal{C}(x)$ minimizes $g(z) = \frac{1}{2}\|z - x\|_2^2$ over $\mathcal{C}$:</strong></p>
+          <ol>
+            <li>Let $y \in \mathcal{C}$ and let $\lambda \in (0, 1]$. Since $\mathcal{C}$ is convex, $z_\lambda = (1-\lambda)z^* + \lambda y = z^* + \lambda(y - z^*) \in \mathcal{C}$.</li>
+            <li>Because $z^*$ is the global minimizer over $\mathcal{C}$, $g(z_\lambda) \ge g(z^*)$:
+              $$\frac{1}{2}\|z^* + \lambda(y - z^*) - x\|_2^2 \ge \frac{1}{2}\|z^* - x\|_2^2$$
+            </li>
+            <li>Expanding the norm squared:
+              $$\frac{1}{2}\|z^* - x\|_2^2 + \lambda \langle z^* - x, y - z^* \rangle + \frac{\lambda^2}{2}\|y - z^*\|_2^2 \ge \frac{1}{2}\|z^* - x\|_2^2$$
+            </li>
+            <li>Subtracting $\frac{1}{2}\|z^* - x\|_2^2$ and dividing by $\lambda > 0$:
+              $$\langle z^* - x, y - z^* \rangle + \frac{\lambda}{2}\|y - z^*\|_2^2 \ge 0$$
+            </li>
+            <li>Taking the limit as $\lambda \to 0^+$:
+              $$\langle z^* - x, y - z^* \rangle \ge 0 \iff \langle x - z^*, y - z^* \rangle \le 0$$
+            </li>
+          </ol>
+          <p><strong>$(\impliedby)$ Assume $\langle x - z^*, y - z^* \rangle \le 0$ for all $y \in \mathcal{C}$:</strong></p>
+          <p>For any $y \in \mathcal{C}$:</p>
+          $$\|y - x\|_2^2 = \|(y - z^*) + (z^* - x)\|_2^2 = \|y - z^*\|_2^2 + \|z^* - x\|_2^2 + 2\langle y - z^*, z^* - x \rangle$$
+          <p>Since $\langle y - z^*, z^* - x \rangle = -\langle x - z^*, y - z^* \rangle \ge 0$ and $\|y - z^*\|_2^2 \ge 0$:</p>
+          $$\|y - x\|_2^2 \ge \|z^* - x\|_2^2$$
+          <p>Thus $z^*$ minimizes the distance to $x$ over all $y \in \mathcal{C}$, so $z^* = \Pi_\mathcal{C}(x)$. $\blacksquare$</p>
+        </div>
+      </details>
+
+      <h3>3. Non-Expansiveness (Contractive Property)</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: Firm Non-Expansiveness of Projection</div>
+        <p>
+          For any two points $x, y \in \mathbb{R}^n$ and any closed convex set $\mathcal{C}$:
+          $$\|\Pi_\mathcal{C}(x) - \Pi_\mathcal{C}(y)\|_2 \le \|x - y\|_2$$
+          Projection onto a convex set never increases Euclidean distance!
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof</summary>
+        <div class="proof-content">
+          <p>Apply the variational characterization for $x$ with test point $\Pi_\mathcal{C}(y) \in \mathcal{C}$:</p>
+          $$\langle x - \Pi_\mathcal{C}(x), \; \Pi_\mathcal{C}(y) - \Pi_\mathcal{C}(x) \rangle \le 0$$
+          <p>Apply the variational characterization for $y$ with test point $\Pi_\mathcal{C}(x) \in \mathcal{C}$:</p>
+          $$\langle y - \Pi_\mathcal{C}(y), \; \Pi_\mathcal{C}(x) - \Pi_\mathcal{C}(y) \rangle \le 0 \iff \langle \Pi_\mathcal{C}(y) - y, \; \Pi_\mathcal{C}(y) - \Pi_\mathcal{C}(x) \rangle \le 0$$
+          <p>Adding these two inequalities together:</p>
+          $$\langle (x - y) - (\Pi_\mathcal{C}(x) - \Pi_\mathcal{C}(y)), \; \Pi_\mathcal{C}(y) - \Pi_\mathcal{C}(x) \rangle \le 0$$
+          $$\langle x - y, \; \Pi_\mathcal{C}(y) - \Pi_\mathcal{C}(x) \rangle - \|\Pi_\mathcal{C}(x) - \Pi_\mathcal{C}(y)\|_2^2 \ge 0 \implies \|\Pi_\mathcal{C}(x) - \Pi_\mathcal{C}(y)\|_2^2 \le \langle x - y, \; \Pi_\mathcal{C}(x) - \Pi_\mathcal{C}(y) \rangle$$
+          <p>Applying Cauchy-Schwarz:</p>
+          $$\|\Pi_\mathcal{C}(x) - \Pi_\mathcal{C}(y)\|_2^2 \le \|x - y\|_2 \|\Pi_\mathcal{C}(x) - \Pi_\mathcal{C}(y)\|_2 \implies \|\Pi_\mathcal{C}(x) - \Pi_\mathcal{C}(y)\|_2 \le \|x - y\|_2 \quad \blacksquare$$
+        </div>
+      </details>
+
+      <h3>4. Closed-Form Projection Catalog</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Convex Constraint Set $\mathcal{C}$</th>
+            <th>Mathematical Definition</th>
+            <th>Closed-Form Projection Formula $\Pi_\mathcal{C}(x)$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Affine Hyperplane</strong></td>
+            <td>$\{z \in \mathbb{R}^n : a^\top z = b\}$ ($a \ne \mathbf{0}$)</td>
+            <td>$$\Pi(x) = x - \frac{a^\top x - b}{\|a\|_2^2} a$$</td>
+          </tr>
+          <tr>
+            <td><strong>Halfspace</strong></td>
+            <td>$\{z \in \mathbb{R}^n : a^\top z \le b\}$ ($a \ne \mathbf{0}$)</td>
+            <td>$$\Pi(x) = x - \frac{\max(0, a^\top x - b)}{\|a\|_2^2} a$$</td>
+          </tr>
+          <tr>
+            <td><strong>Euclidean Ball</strong></td>
+            <td>$\{z \in \mathbb{R}^n : \|z\|_2 \le R\}$ ($R > 0$)</td>
+            <td>$$\Pi(x) = \begin{cases} x & \text{if } \|x\|_2 \le R \\ R \frac{x}{\|x\|_2} & \text{if } \|x\|_2 > R \end{cases}$$</td>
+          </tr>
+          <tr>
+            <td><strong>Box / Hyper-Rectangle</strong></td>
+            <td>$\{z \in \mathbb{R}^n : \ell_i \le z_i \le u_i, \; \forall i\}$</td>
+            <td>$$\Pi(x)_i = \min(u_i, \max(\ell_i, x_i)) = \text{clip}(x_i, \ell_i, u_i)$$</td>
+          </tr>
+          <tr>
+            <td><strong>Non-Negative Orthant</strong></td>
+            <td>$\{z \in \mathbb{R}^n : z_i \ge 0, \; \forall i\}$</td>
+            <td>$$\Pi(x)_i = \max(0, x_i) = [x_i]_+$$</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>5. Projected Gradient Descent (PGD) Algorithm</h3>
+      <div class="box algorithm">
+        <div class="box-title">Algorithm: Projected Gradient Descent (PGD)</div>
+        <strong>Input:</strong> Initial feasible point $x_0 \in \mathcal{C}$, step size $\eta \in (0, 1/L]$.<br>
+        <strong>For $t = 0, 1, 2, \dots$ do:</strong><br>
+        &nbsp;&nbsp;1. Take unconstrained gradient descent step: $\tilde{x}_{t+1} = x_t - \eta \nabla f(x_t)$<br>
+        &nbsp;&nbsp;2. Project back onto feasible set:
+        $$x_{t+1} = \Pi_\mathcal{C}(\tilde{x}_{t+1}) = \Pi_\mathcal{C}\left(x_t - \eta \nabla f(x_t)\right)$$
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Convergence Guarantee of PGD</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be convex and $L$-smooth on a closed convex set $\mathcal{C}$. Running Projected Gradient Descent with constant step size $\eta \in (0, 1/L]$ achieves:
+          $$f(x_t) - f(x^*) \le \frac{\|x_0 - x^*\|_2^2}{2\eta t} = \mathcal{O}\left(\frac{1}{t}\right)$$
+          The non-expansiveness of $\Pi_\mathcal{C}$ ensures that the exact same $\mathcal{O}(1/t)$ convergence rate of unconstrained Gradient Descent is preserved in constrained optimization!
+        </p>
+      </div>
+    </section>
+    
+
+    <section id="part10">
+      <h2>Part X: Core Machine Learning & Data Science Applications (Lectures 19 & 20)</h2>
+
+      <h3>1. Optimization as the Core Engine of Machine Learning</h3>
+      <p>
+        In Lectures 19 and 20, Prof. Lijun Ding establishes the direct mapping between theoretical optimization principles and the central algorithms of modern data science:
+      </p>
+
+      <h3>2. Ordinary Least Squares (OLS) & Normal Equations</h3>
+      <div class="box definition">
+        <div class="box-title">Formulation: Linear Least Squares</div>
+        <p>
+          Given design matrix $X \in \mathbb{R}^{n \times d}$ and target vector $y \in \mathbb{R}^n$, find the weight vector $w \in \mathbb{R}^d$ minimizing squared residual error:
+          $$\min_{w \in \mathbb{R}^d} f(w) = \frac{1}{2} \|Xw - y\|_2^2$$
+        </p>
+      </div>
+      <p>
+        Computing the gradient and setting it to zero:
+        $$\nabla f(w) = X^\top (Xw - y) = X^\top X w - X^\top y = \mathbf{0} \implies X^\top X w = X^\top y \quad \text{(The Normal Equations)}$$
+        The Hessian is $\nabla^2 f(w) = X^\top X \succeq 0$. If $X$ has full column rank ($d$ linearly independent columns, requiring $n \ge d$), then $X^\top X \succ 0$ is strictly positive definite, yielding the unique closed-form solution:
+        $$w^* = (X^\top X)^{-1} X^\top y$$
+      </p>
+
+      <div class="box insight">
+        <div class="box-title">Why Use Gradient Descent When a Closed-Form Formula Exists?</div>
+        <p>
+          Computing $(X^\top X)^{-1} X^\top y$ directly requires:
+        </p>
+        <ul>
+          <li><strong>$\mathcal{O}(n d^2)$ operations</strong> to form the matrix product $X^\top X$.</li>
+          <li><strong>$\mathcal{O}(d^3)$ operations</strong> to perform matrix inversion (or Cholesky factorization).</li>
+          <li><strong>$\mathcal{O}(d^2)$ memory</strong> to store the matrix $X^\top X$.</li>
+        </ul>
+        <p>
+          In modern data science where $d = 10^5$ features, $d^3 = 10^{15}$ operations, which exceeds the memory and compute capacity of standard machines.
+          In contrast, <strong>Gradient Descent</strong> never forms or inverts $X^\top X$! Each iteration requires only two matrix-vector products:
+          $$w_{t+1} = w_t - \eta X^\top (X w_t - y)$$
+          costing only $\mathcal{O}(n d)$ operations per step with $\mathcal{O}(d)$ memory!
+        </p>
+      </div>
+
+      <h3>3. Ridge Regression ($\ell_2$ Regularization)</h3>
+      <div class="box definition">
+        <div class="box-title">Formulation: Ridge Regression (Tikhonov Regularization)</div>
+        <p>
+          $$\min_{w \in \mathbb{R}^d} f_{\text{ridge}}(w) = \frac{1}{2} \|Xw - y\|_2^2 + \frac{\lambda}{2} \|w\|_2^2, \quad \lambda > 0$$
+        </p>
+      </div>
+      <p>
+        Setting the gradient to zero:
+        $$\nabla f_{\text{ridge}}(w) = X^\top (Xw - y) + \lambda w = (X^\top X + \lambda I) w - X^\top y = \mathbf{0} \implies w^* = (X^\top X + \lambda I)^{-1} X^\top y$$
+      </p>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Guaranteed Invertibility of the Ridge Matrix</div>
+        <p>
+          For any matrix $X \in \mathbb{R}^{n \times d}$ (even if $n < d$ or $X^\top X$ is rank-deficient), the matrix $(X^\top X + \lambda I)$ is <strong>strictly positive definite</strong> for all $\lambda > 0$:
+          $$v^\top (X^\top X + \lambda I) v = \|Xv\|_2^2 + \lambda \|v\|_2^2 \ge \lambda \|v\|_2^2 > 0 \quad \text{for all } v \ne \mathbf{0}$$
+          Thus, all eigenvalues satisfy $\lambda_i(X^\top X + \lambda I) \ge \lambda > 0$, guaranteeing that the inverse exists and is numerically well-conditioned!
+        </p>
+      </div>
+
+      <h3>4. Lasso Regression ($\ell_1$ Regularization & Sparsity)</h3>
+      <div class="box definition">
+        <div class="box-title">Formulation: Lasso (Least Absolute Shrinkage and Selection Operator)</div>
+        <p>
+          $$\min_{w \in \mathbb{R}^d} f_{\text{lasso}}(w) = \frac{1}{2} \|Xw - y\|_2^2 + \lambda \|w\|_1 = \frac{1}{2}\|Xw - y\|_2^2 + \lambda \sum_{j=1}^d |w_j|$$
+        </p>
+      </div>
+      <p>
+        Because the $\ell_1$-norm has sharp corners at zero (non-differentiable at $w_j = 0$), its level sets are cross-polytopes (diamonds in 2D). Minimization pushes coefficients to hit corners where coordinates become <strong>identically zero</strong> ($w_j = 0$).
+        For orthogonal design $X^\top X = I$, the problem decouples into $d$ independent 1D problems solved in closed-form by the <strong>Soft-Thresholding Operator</strong>:
+        $$\mathcal{S}_\lambda(z) = \text{sign}(z) \max(|z| - \lambda, 0) = \begin{cases} z - \lambda & \text{if } z > \lambda \\ 0 & \text{if } |z| \le \lambda \\ z + \lambda & \text{if } z < -\lambda \end{cases}$$
+      </p>
+
+      <h3>5. Logistic Regression & Binary Cross-Entropy</h3>
+      <div class="box definition">
+        <div class="box-title">Formulation: Logistic Regression</div>
+        <p>
+          For binary classification $y_i \in \{-1, +1\}$, the conditional probability is modeled via the sigmoid function $\sigma(z) = \frac{1}{1 + e^{-z}}$:
+          $$P(y_i \mid x_i; w) = \sigma(y_i w^\top x_i) = \frac{1}{1 + e^{-y_i w^\top x_i}}$$
+          Maximizing likelihood is equivalent to minimizing the <strong>negative log-likelihood (binary cross-entropy loss)</strong>:
+          $$L(w) = \sum_{i=1}^n \log\left(1 + e^{-y_i w^\top x_i}\right)$$
+        </p>
+      </div>
+      <p>
+        The gradient is:
+        $$\nabla L(w) = -\sum_{i=1}^n \left(1 - \sigma(y_i w^\top x_i)\right) y_i x_i$$
+        The Hessian is:
+        $$\nabla^2 L(w) = \sum_{i=1}^n \sigma(w^\top x_i)\left(1 - \sigma(w^\top x_i)\right) x_i x_i^\top \succeq 0$$
+        Since $\sigma(z)(1 - \sigma(z)) > 0$ for all real $z$, each summand is a positive semidefinite outer product $x_i x_i^\top$. Thus $L(w)$ is convex on $\mathbb{R}^d$!
+      </p>
+
+      <h3>6. $K$-Means Clustering via Alternating Minimization</h3>
+      <div class="box definition">
+        <div class="box-title">Formulation: $K$-Means Clustering</div>
+        <p>
+          Given $n$ points $\{x_1, \dots, x_n\} \subset \mathbb{R}^d$, partition them into $K$ disjoint clusters $S_1, \dots, S_K$ with centroids $c_1, \dots, c_K \in \mathbb{R}^d$ to minimize intra-cluster variance:
+          $$\min_{\{c_k\}_{k=1}^K, \{S_k\}_{k=1}^K} \sum_{k=1}^K \sum_{x_i \in S_k} \|x_i - c_k\|_2^2$$
+        </p>
+      </div>
+      <p>
+        This is a non-convex combinatorial problem. It is solved via <strong>Alternating Minimization (Lloyd's Algorithm)</strong>:
+      </p>
+      <ol>
+        <li><strong>Step 1 (Cluster Assignment):</strong> Fix centroids $\{c_k\}_{k=1}^K$. Assign each point $x_i$ to its closest centroid:
+          $$S_k = \left\{ x_i : \|x_i - c_k\|_2 \le \|x_i - c_j\|_2, \; \forall j \ne k \right\}$$
+        </li>
+        <li><strong>Step 2 (Centroid Update):</strong> Fix clusters $\{S_k\}_{k=1}^K$. Update each centroid to the sample mean of its cluster:
+          $$c_k = \arg\min_c \sum_{x_i \in S_k} \|x_i - c\|_2^2 = \frac{1}{|S_k|} \sum_{x_i \in S_k} x_i$$
+        </li>
+      </ol>
+      <p>
+        Each step strictly decreases (or maintains) the objective function value. Since there are only finitely many ($K^n$) cluster assignments, Lloyd's algorithm is guaranteed to converge in a finite number of iterations to a local minimum.
+      </p>
+    </section>
+    
+
+    <section id="part11">
+      <h2>Part XI: Second-Order Methods (Newton's Method) (Lectures 21 & 22)</h2>
+
+      <h3>1. The Second-Order Model Perspective</h3>
+      <p>
+        Gradient descent approximates $f$ with a linear function plus a spherical quadratic penalty. In contrast, <strong>Newton's Method</strong> constructs a full <strong>second-order Taylor approximation</strong> at each iteration, incorporating curvature:
+        $$m_t(x) = f(x_t) + \nabla f(x_t)^\top (x - x_t) + \frac{1}{2}(x - x_t)^\top \nabla^2 f(x_t)(x - x_t)$$
+      </p>
+      <p>
+        Assuming the Hessian $\nabla^2 f(x_t) \succ 0$ is strictly positive definite, $m_t(x)$ is strictly convex. Differentiating with respect to $x$ and setting the gradient to zero:
+        $$\nabla_x m_t(x) = \nabla f(x_t) + \nabla^2 f(x_t)(x - x_t) = \mathbf{0} \implies x - x_t = -[\nabla^2 f(x_t)]^{-1} \nabla f(x_t)$$
+        This yields the celebrated <strong>Newton Update</strong>:
+        $$x_{t+1} = x_t - [\nabla^2 f(x_t)]^{-1} \nabla f(x_t)$$
+        The vector $d_N = -[\nabla^2 f(x_t)]^{-1}\nabla f(x_t)$ is the <strong>Newton Direction</strong>.
+      </p>
+
+      <div class="box insight">
+        <div class="box-title">One-Step Convergence for Quadratic Functions</div>
+        <p>
+          Let $f(x) = \frac{1}{2}x^\top A x - b^\top x$ where $A \succ 0$. Then $\nabla f(x) = Ax - b$ and $\nabla^2 f(x) = A$ is constant everywhere. From <em>any</em> starting point $x_0 \in \mathbb{R}^n$:
+          $$x_1 = x_0 - A^{-1}(A x_0 - b) = x_0 - x_0 + A^{-1}b = A^{-1}b = x^*$$
+          Newton's method finds the exact global minimizer in <strong>exactly one step</strong>!
+        </p>
+      </div>
+
+      <h3>2. Local Quadratic Convergence Theorem</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: Local Quadratic Convergence of Newton's Method</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be twice continuously differentiable, with a local minimizer $x^*$ satisfying $\nabla^2 f(x^*) \succeq m I$ for $m > 0$.
+          Assume the Hessian is $M$-Lipschitz continuous near $x^*$: $\|\nabla^2 f(x) - \nabla^2 f(y)\|_2 \le M \|x - y\|_2$.
+          Then if the initial point $x_0$ is sufficiently close to $x^*$ ($\|x_0 - x^*\|_2 < \frac{2m}{3M}$), the sequence of Newton iterates converges <strong>quadratically</strong>:
+          $$\|x_{t+1} - x^*\|_2 \le \frac{M}{2(m - M \|x_t - x^*\|_2)} \|x_t - x^*\|_2^2 \le \frac{M}{m} \|x_t - x^*\|_2^2$$
+        </p>
+      </div>
+
+      <div class="box insight">
+        <div class="box-title">Linear vs. Quadratic Convergence</div>
+        <ul>
+          <li><strong>Linear (Geometric) Convergence (GD on Strongly Convex):</strong> $\|x_{t+1} - x^*\| \le \rho \|x_t - x^*\|$ with $\rho \in (0, 1)$. Adds a fixed number of accurate digits every few iterations.</li>
+          <li><strong>Quadratic Convergence (Newton's Method):</strong> $\|x_{t+1} - x^*\| \le C \|x_t - x^*\|^2$. The number of correct decimal digits <strong>doubles at every single iteration</strong>!
+            $$\text{Error: } 10^{-2} \xrightarrow{\text{Step 1}} 10^{-4} \xrightarrow{\text{Step 2}} 10^{-8} \xrightarrow{\text{Step 3}} 10^{-16} \quad (\text{Machine Precision!})$$
+          </li>
+        </ul>
+      </div>
+
+      <h3>3. Catastrophic Failure Modes of Pure Newton's Method</h3>
+      <p>
+        Despite its blistering local speed, pure Newton's method is notoriously fragile globally. Prof. Ding outlines three severe failure modes:
+      </p>
+      <div class="box warning">
+        <div class="box-title">Pitfall 1: Attraction to Local Maximizers and Saddle Points</div>
+        <p>
+          Newton's method searches for stationary points where $\nabla f(x) = \mathbf{0}$, without distinguishing between minima, maxima, and saddles.
+          If $\nabla^2 f(x_t)$ has negative eigenvalues, the Newton direction $d_N = -[\nabla^2 f(x_t)]^{-1}\nabla f(x_t)$ is <strong>NOT a descent direction</strong>:
+          $$\langle \nabla f(x_t), d_N \rangle = -\nabla f(x_t)^\top [\nabla^2 f(x_t)]^{-1} \nabla f(x_t)$$
+          If $[\nabla^2 f(x_t)]^{-1}$ has negative eigenvalues, this inner product can be positive, causing the algorithm to climb uphill toward a local maximum!
+        </p>
+      </div>
+
+      <div class="box warning">
+        <div class="box-title">Pitfall 2: Sensitivity to Initialization & Non-Convergence</div>
+        <p>
+          For non-quadratic functions, Newton's method can cycle or diverge wildly if started outside the narrow basin of attraction.
+          Consider the 1D function $f(x) = |x|^{4/3}$. Here $f'(x) = \frac{4}{3}x^{1/3}$ and $f''(x) = \frac{4}{9}x^{-2/3}$.
+          The Newton update is:
+          $$x_{t+1} = x_t - \frac{f'(x_t)}{f''(x_t)} = x_t - \frac{\frac{4}{3}x_t^{1/3}}{\frac{4}{9}x_t^{-2/3}} = x_t - 3 x_t = -2 x_t$$
+          The iterates oscillate with exponentially exploding amplitude: $x_0, -2x_0, 4x_0, -8x_0, \dots \to \infty$!
+        </p>
+      </div>
+
+      <div class="box warning">
+        <div class="box-title">Pitfall 3: The $\mathcal{O}(d^3)$ Computational Bottleneck</div>
+        <p>
+          At every single step, Newton's method requires computing the $d \times d$ Hessian matrix and solving the linear system $\nabla^2 f(x_t) d_N = -\nabla f(x_t)$.
+          This costs $\mathcal{O}(d^3)$ floating-point operations and $\mathcal{O}(d^2)$ memory. For deep learning models with $d = 10^7$ weights, a single Hessian would require 400 terabytes of RAM, rendering pure Newton's method completely infeasible.
+        </p>
+      </div>
+
+      <h3>4. Practical Remedies: Damped Newton & Hessian Regularization</h3>
+      <ul>
+        <li><strong>Damped Newton's Method:</strong> Introduce a step size $\eta_t \in (0, 1]$ chosen via backtracking line search to guarantee monotonic decrease:
+          $$x_{t+1} = x_t - \eta_t [\nabla^2 f(x_t)]^{-1} \nabla f(x_t)$$
+        </li>
+        <li><strong>Hessian Regularization (Levenberg-Marquardt):</strong> When the Hessian is indefinite or poorly conditioned, add a positive multiple of the identity matrix:
+          $$x_{t+1} = x_t - [\nabla^2 f(x_t) + \delta_t I]^{-1} \nabla f(x_t), \quad \delta_t > 0$$
+          Choosing $\delta_t > |\lambda_{\min}(\nabla^2 f(x_t))|$ guarantees the modified matrix is strictly positive definite, smoothly interpolating between Newton's method (when $\delta_t \to 0$) and standard Gradient Descent (when $\delta_t \to \infty$).
+        </li>
+      </ul>
+    </section>
+    
+
+    <section id="part12">
+      <h2>Part XII: Accelerated Gradient Descent & Momentum (Lectures 23 & 24)</h2>
+
+      <h3>1. Ill-Conditioning & The Zig-Zag Dilemma</h3>
+      <p>
+        Consider optimizing an ill-conditioned quadratic objective $f(x) = \frac{1}{2}x^\top A x - b^\top x$ where $A \succ 0$ has minimum eigenvalue $m > 0$ and maximum eigenvalue $L$.
+        The <strong>condition number</strong> is defined as:
+        $$\kappa = \frac{L}{m} = \frac{\lambda_{\max}(A)}{\lambda_{\min}(A)} \ge 1$$
+      </p>
+      <p>
+        Standard Gradient Descent achieves a linear convergence contraction factor of:
+        $$\rho_{\text{GD}} = \frac{\kappa - 1}{\kappa + 1} \approx 1 - \frac{2}{\kappa}$$
+        When $\kappa = 10^4$ (an elongated narrow ravine), $\rho_{\text{GD}} \approx 0.9998$. The algorithm bounces back and forth across the steep canyon walls while making frustratingly slow progress along the valley floor, requiring $\mathcal{O}(\kappa \log(1/\epsilon))$ iterations.
+      </p>
+
+      <!-- SVG Acceleration Comparison Graphic -->
+      <div style="text-align:center; margin:2rem 0;">
+        <svg viewBox="0 0 720 320" width="100%" height="auto" style="max-width:680px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow);">
+          <!-- Elliptical Contours -->
+          <ellipse cx="360" cy="160" rx="300" ry="70" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+          <ellipse cx="360" cy="160" rx="220" ry="50" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+          <ellipse cx="360" cy="160" rx="140" ry="30" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+          <ellipse cx="360" cy="160" rx="60" ry="12" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+          <circle cx="360" cy="160" r="4" fill="#2563eb" />
+          <text x="368" y="165" fill="#2563eb" font-size="12" font-weight="bold">x*</text>
+
+          <!-- Standard GD Trajectory (Zig Zag) -->
+          <polyline points="90,140 120,210 150,120 180,195 210,135 240,180 270,145 300,172 325,152 345,165 355,158 360,160" 
+                    fill="none" stroke="#ef4444" stroke-width="2" />
+          <text x="130" y="240" fill="#ef4444" font-size="13" font-weight="bold">Standard GD (Zig-Zagging)</text>
+
+          <!-- Accelerated GD Trajectory (Smooth Momentum) -->
+          <path d="M 90 140 Q 180 180, 260 168 T 360 160" fill="none" stroke="#10b981" stroke-width="3" />
+          <text x="210" y="115" fill="#10b981" font-size="13" font-weight="bold">Nesterov Accelerated GD (Fast & Direct)</text>
+        </svg>
+      </div>
+
+      <h3>2. Polyak's Heavy-Ball Method (Classical Momentum)</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: Polyak's Heavy-Ball Method</div>
+        <p>
+          Boris Polyak (1964) modeled optimization as a heavy particle sliding down a potential well with friction. The update adds an inertial momentum term proportional to the previous displacement:
+          $$x_{t+1} = x_t - \eta \nabla f(x_t) + \beta (x_t - x_{t-1})$$
+          where $\eta > 0$ is the learning rate and $\beta \in [0, 1)$ is the momentum coefficient.
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Heavy-Ball Acceleration on Quadratics</div>
+        <p>
+          For quadratic functions with $m I \preceq \nabla^2 f(x) \preceq L I$, choosing the optimal hyperparameters:
+          $$\eta^* = \frac{4}{(\sqrt{L} + \sqrt{m})^2}, \quad \beta^* = \left( \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1} \right)^2$$
+          yields an accelerated linear convergence rate:
+          $$\|x_t - x^*\|_2 \le C \left( \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1} \right)^t \|x_0 - x^*\|_2$$
+          The iteration complexity drops from $\mathcal{O}(\kappa \log(1/\epsilon))$ to <strong>$\mathcal{O}(\sqrt{\kappa} \log(1/\epsilon))$</strong>.
+          For $\kappa = 10^4$, $\sqrt{\kappa} = 100$, providing an astounding <strong>100-fold computational speedup</strong>!
+        </p>
+      </div>
+
+      <div class="box warning">
+        <div class="box-title">Prof. Ding's Warning: Fragility of Heavy-Ball on Non-Quadratics</div>
+        <p>
+          In Lecture 23, Prof. Ding emphasizes: <em>The $\sqrt{\kappa}$ guarantee of Polyak's Heavy-Ball only holds for quadratic functions!</em>
+          On general smooth convex functions, Heavy-Ball can oscillate uncontrollably and even diverge. This motivated Yurii Nesterov to discover a universally stable acceleration scheme.
+        </p>
+      </div>
+
+      <h3>3. Nesterov's Accelerated Gradient (NAG)</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: Nesterov Accelerated Gradient (NAG)</div>
+        <p>
+          Instead of computing the gradient at the current position $x_t$ and then adding momentum, Nesterov (1983) applies momentum <em>first</em> to reach a "lookahead" point $y_t$, and computes the gradient at $y_t$:
+          $$\begin{aligned}
+          y_t &= x_t + \beta_t (x_t - x_{t-1}) \quad \text{(Extrapolation / Lookahead Step)} \\
+          x_{t+1} &= y_t - \eta \nabla f(y_t) \quad \text{(Gradient Descent from Lookahead)}
+          \end{aligned}$$
+        </p>
+      </div>
+
+      <div class="box insight">
+        <div class="box-title">Geometric Intuition: The Lookahead Braking Effect</div>
+        <p>
+          In Heavy-Ball, if momentum carries the iterate toward an ascending slope, the gradient calculated at $x_t$ cannot detect the upcoming hill.
+          In NAG, computing the gradient at the extrapolated point $y_t$ senses that the function is about to rise, applying an <strong>automatic corrective brake</strong> that suppresses oscillations!
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Nesterov's $\mathcal{O}(1/t^2)$ Accelerated Rate</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be convex and $L$-smooth. Running Nesterov's Accelerated Gradient with step size $\eta = \frac{1}{L}$ and momentum sequence $\beta_t = \frac{t-1}{t+2}$ guarantees:
+          $$f(x_t) - f(x^*) \le \frac{2 L \|x_0 - x^*\|_2^2}{(t + 1)^2} = \mathcal{O}\left(\frac{1}{t^2}\right)$$
+        </p>
+      </div>
+
+      <div class="box insight">
+        <div class="box-title">Nemirovski-Yudin Optimality</div>
+        <p>
+          Nemirovski and Yudin (1983) proved a fundamental information-theoretic lower bound: <em>Any first-order method (using only function values and gradients) must require at least $\Omega(1/\sqrt{\epsilon})$ iterations to find an $\epsilon$-accurate minimizer of an $L$-smooth convex function.</em>
+          Standard Gradient Descent achieves $\mathcal{O}(1/\epsilon)$, which is suboptimal. Nesterov's Accelerated Gradient achieves $\mathcal{O}(1/\sqrt{\epsilon})$, matching the theoretical lower bound exactly. <strong>NAG is provably optimal</strong> among all first-order methods!
+        </p>
+      </div>
+    </section>
+    
+
+    <section id="part13">
+      <h2>Part XIII: The Conjugate Gradient Method (Lectures 25 & 26a)</h2>
+
+      <h3>1. Linear Systems $\iff$ Quadratic Optimization</h3>
+      <p>
+        Solving a large symmetric positive definite linear system $A x = b$ (with $A \succ 0$) is mathematically equivalent to minimizing the strictly convex quadratic energy function:
+        $$f(x) = \frac{1}{2} x^\top A x - b^\top x$$
+        The gradient is the negative residual vector:
+        $$\nabla f(x) = A x - b = -r(x), \quad \text{where } r(x) = b - A x$$
+        At the minimizer $x^*$, $\nabla f(x^*) = \mathbf{0} \iff A x^* = b$.
+      </p>
+
+      <h3>2. The Concept of $A$-Conjugate Directions</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: $A$-Conjugate (Conjugate) Vectors</div>
+        <p>
+          Let $A \in \mathbb{R}^{n \times n}$ be symmetric positive definite ($A \succ 0$). A set of non-zero vectors $\{d_0, d_1, \dots, d_{k-1}\} \subset \mathbb{R}^n$ is said to be <strong>$A$-conjugate</strong> (or mutually orthogonal with respect to $A$) if:
+          $$d_i^\top A d_j = 0 \quad \text{for all } i \ne j$$
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Linear Independence of Conjugate Directions</div>
+        <p>
+          Any set of non-zero, pairwise $A$-conjugate directions $\{d_0, d_1, \dots, d_{k-1}\}$ is <strong>linearly independent</strong>.
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof</summary>
+        <div class="proof-content">
+          <p>Suppose there exist scalars $c_0, c_1, \dots, c_{k-1}$ such that $\sum_{i=0}^{k-1} c_i d_i = \mathbf{0}$.</p>
+          <p>Multiply both sides from the left by $d_j^\top A$ for any chosen index $j \in \{0, \dots, k-1\}$:</p>
+          $$d_j^\top A \left( \sum_{i=0}^{k-1} c_i d_i \right) = \sum_{i=0}^{k-1} c_i (d_j^\top A d_i) = 0$$
+          <p>By $A$-conjugacy, $d_j^\top A d_i = 0$ for all $i \ne j$. The sum collapses to a single term:</p>
+          $$c_j (d_j^\top A d_j) = 0$$
+          <p>Since $A \succ 0$ and $d_j \ne \mathbf{0}$, the quadratic form $d_j^\top A d_j > 0$. Therefore, $c_j = 0$. Since this holds for every $j$, all coefficients are zero, proving linear independence. $\blacksquare$</p>
+        </div>
+      </details>
+
+      <h3>3. Decoupling the Quadratic Function</h3>
+      <p>
+        If we perform exact line searches along $n$ mutually $A$-conjugate directions, the $n$-dimensional optimization problem completely <strong>decouples into $n$ independent 1D problems</strong>!
+        Along direction $d_k$, the exact optimal step size minimizing $f(x_k + \alpha d_k)$ is:
+        $$\alpha_k = \arg\min_\alpha f(x_k + \alpha d_k) \implies \alpha_k = \frac{r_k^\top d_k}{d_k^\top A d_k} = \frac{r_k^\top r_k}{d_k^\top A d_k}$$
+      </p>
+
+      <h3>4. The Conjugate Gradient Algorithm (Hestenes & Stiefel, 1952)</h3>
+      <div class="box algorithm">
+        <div class="box-title">Algorithm: Conjugate Gradient (CG)</div>
+        <strong>Input:</strong> Initial guess $x_0 \in \mathbb{R}^n$, matrix $A \succ 0$, vector $b$.<br>
+        <strong>1. Initialize:</strong> $r_0 = b - A x_0$, $d_0 = r_0$. If $\|r_0\| \le \epsilon$, return $x_0$.<br>
+        <strong>2. For $k = 0, 1, 2, \dots$ until convergence do:</strong><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;a. Compute matrix-vector product: $v_k = A d_k$<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;b. Compute optimal step size: $\alpha_k = \frac{r_k^\top r_k}{d_k^\top v_k}$<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;c. Update solution: $x_{k+1} = x_k + \alpha_k d_k$<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;d. Update residual: $r_{k+1} = r_k - \alpha_k v_k$<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;e. Check convergence: if $\|r_{k+1}\| \le \epsilon$, <strong>terminate</strong> and return $x_{k+1}$<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;f. Compute Gram-Schmidt update factor: $\beta_k = \frac{r_{k+1}^\top r_{k+1}}{r_k^\top r_k}$<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;g. Update conjugate search direction: $d_{k+1} = r_{k+1} + \beta_k d_k$
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Theoretical Properties of Conjugate Gradient</div>
+        <ul>
+          <li><strong>Finite Termination:</strong> In exact arithmetic, CG terminates at the exact solution $x^*$ in <strong>at most $n$ iterations</strong> ($x_n = x^*$).</li>
+          <li><strong>Krylov Subspace Optimality:</strong> At each step $k$, $x_k$ minimizes the $A$-norm error $\|x - x^*\|_A$ over the affine Krylov subspace:
+            $$x_0 + \mathcal{K}_k(A, r_0) = x_0 + \text{span}\{r_0, A r_0, A^2 r_0, \dots, A^{k-1} r_0\}$$
+          </li>
+          <li><strong>Accelerated Error Bound:</strong> In the energy norm $\|v\|_A = \sqrt{v^\top A v}$:
+            $$\|x_k - x^*\|_A \le 2 \left( \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1} \right)^k \|x_0 - x^*\|_A$$
+            where $\kappa = \lambda_{\max}(A) / \lambda_{\min}(A)$ is the condition number.
+          </li>
+          <li><strong>Computational Masterpiece:</strong> Each iteration requires only a single matrix-vector multiplication $A d_k$ ($\mathcal{O}(n^2)$ for dense matrices, $\mathcal{O}(\text{nnz}(A))$ for sparse matrices), with $\mathcal{O}(n)$ memory! No matrix inverse or factorization is ever computed.</li>
+        </ul>
+      </div>
+    </section>
+    
+
+    <section id="part14">
+      <h2>Part XIV: Strong Convexity & Unified Optimization Decision Framework (Lectures 26b & 27a)</h2>
+
+      <h3>1. What is Strong Convexity?</h3>
+      <p>
+        While ordinary convexity requires the function to lie above its tangent hyperplane, <strong>strong convexity</strong> requires the function to grow at least as fast as a strictly positive quadratic bowl:
+      </p>
+
+      <div class="box definition">
+        <div class="box-title">Definition: $m$-Strongly Convex Function</div>
+        <p>
+          A continuously differentiable function $f: \mathbb{R}^n \to \mathbb{R}$ is called <strong>$m$-strongly convex</strong> (with parameter $m > 0$) if for all $x, y \in \mathbb{R}^n$:
+          $$f(y) \ge f(x) + \nabla f(x)^\top (y - x) + \frac{m}{2} \|y - x\|_2^2$$
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Equivalent Characterizations of Strong Convexity</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be $C^2$. The following statements are mathematically equivalent:
+        </p>
+        <ol>
+          <li>$f$ is $m$-strongly convex.</li>
+          <li>The Hessian satisfies: $\nabla^2 f(x) \succeq m I_n$ for all $x \in \mathbb{R}^n$ (minimum eigenvalue $\lambda_{\min} \ge m > 0$).</li>
+          <li>Strongly monotone gradient: $\langle \nabla f(x) - \nabla f(y), \; x - y \rangle \ge m \|x - y\|_2^2$ for all $x, y$.</li>
+          <li>Polyak-Łojasiewicz (PL) inequality: $\|\nabla f(x)\|_2^2 \ge 2 m (f(x) - f^*)$ for all $x$.</li>
+        </ol>
+      </div>
+
+      <h3>2. The $m$-$L$ Quadratic Sandwich</h3>
+      <div class="box insight">
+        <div class="box-title">The Fundamental Sandwich Property</div>
+        <p>
+          When an objective function $f$ is both <strong>$m$-strongly convex</strong> and <strong>$L$-smooth</strong>, it is globally bounded between two quadratic envelopes at every point $x$:
+          $$f(x) + \nabla f(x)^\top (y - x) + \frac{m}{2}\|y - x\|_2^2 \le f(y) \le f(x) + \nabla f(x)^\top (y - x) + \frac{L}{2}\|y - x\|_2^2$$
+          The condition number $\kappa = \frac{L}{m} \ge 1$ measures the anisotropy (eccentricity) of this quadratic envelope.
+        </p>
+      </div>
+
+      <h3>3. Linear (Geometric) Convergence of Gradient Descent</h3>
+      <div class="box theorem">
+        <div class="box-title">Theorem: Linear Convergence of GD on Strongly Convex Functions</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be $m$-strongly convex and $L$-smooth. Running Gradient Descent with constant step size $\eta = \frac{1}{L}$ guarantees:
+          $$f(x_t) - f(x^*) \le \left( 1 - \frac{m}{L} \right)^t (f(x_0) - f(x^*))$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof via Descent Lemma & PL Inequality</summary>
+        <div class="proof-content">
+          <ol>
+            <li>From the Descent Lemma with step size $\eta = 1/L$:
+              $$f(x_{t+1}) \le f(x_t) - \frac{1}{2L} \|\nabla f(x_t)\|_2^2$$
+            </li>
+            <li>Subtract $f(x^*)$ from both sides:
+              $$f(x_{t+1}) - f(x^*) \le f(x_t) - f(x^*) - \frac{1}{2L} \|\nabla f(x_t)\|_2^2$$
+            </li>
+            <li>By the Polyak-Łojasiewicz inequality implied by $m$-strong convexity:
+              $$\|\nabla f(x_t)\|_2^2 \ge 2m (f(x_t) - f(x^*))$$
+            </li>
+            <li>Substitute this lower bound into the suboptimality decrease:
+              $$\begin{aligned}
+              f(x_{t+1}) - f(x^*) &\le f(x_t) - f(x^*) - \frac{1}{2L} \left( 2m(f(x_t) - f(x^*)) \right) \\
+              &= \left( 1 - \frac{m}{L} \right) (f(x_t) - f(x^*))
+              \end{aligned}$$
+            </li>
+            <li>Applying this contraction recursively from $t = 0$:
+              $$f(x_t) - f(x^*) \le \left( 1 - \frac{m}{L} \right)^t (f(x_0) - f(x^*)) \quad \blacksquare$$
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Nesterov's Accelerated Linear Rate</div>
+        <p>
+          Under $m$-strong convexity and $L$-smoothness, Nesterov's Accelerated Gradient with momentum $\beta = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}$ accelerates the linear rate to:
+          $$f(x_t) - f(x^*) \le C \left( 1 - \frac{1}{\sqrt{\kappa}} \right)^t (f(x_0) - f(x^*))$$
+          This reduces the required iterations to reach error $\epsilon$ from $\mathcal{O}(\kappa \log(1/\epsilon))$ to <strong>$\mathcal{O}(\sqrt{\kappa} \log(1/\epsilon))$</strong>.
+        </p>
+      </div>
+
+      <h3>4. Master Algorithm Decision Framework for Practitioners</h3>
+      <p>
+        In Lecture 27, Prof. Ding synthesizes the entire course into a decision protocol for real-world engineering and data science:
+      </p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Scenario / Problem Characteristics</th>
+            <th>Recommended Algorithm</th>
+            <th>Primary Rationale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Small to medium dimension ($d \le 10^3$), high accuracy required, $C^2$ smooth</td>
+            <td><strong>Newton's Method</strong> (Damped / Regularized)</td>
+            <td>Quadratic convergence achieves machine precision in under 10 iterations; $\mathcal{O}(d^3)$ linear system solve is negligible for small $d$.</td>
+          </tr>
+          <tr>
+            <td>Large-scale strictly convex quadratic ($Ax = b$, $d \ge 10^4$), dense or sparse $A$</td>
+            <td><strong>Conjugate Gradient (CG)</strong></td>
+            <td>Guaranteed exact solution in $\le d$ steps; error contracts as $\mathcal{O}(\sqrt{\kappa})$; only requires $\mathcal{O}(d^2)$ or $\mathcal{O}(\text{nnz}(A))$ matrix-vector products.</td>
+          </tr>
+          <tr>
+            <td>Very high dimension ($d \ge 10^5$), ill-conditioned smooth convex ($\kappa \gg 1$)</td>
+            <td><strong>Nesterov Accelerated GD (NAG)</strong></td>
+            <td>$\mathcal{O}(d)$ per-iteration cost with optimal accelerated rate ($\mathcal{O}(1/t^2)$ or $\sqrt{\kappa}$ linear rate); eliminates zig-zagging.</td>
+          </tr>
+          <tr>
+            <td>High-dimensional constrained optimization over closed convex set $\mathcal{C}$</td>
+            <td><strong>Projected Gradient Descent (PGD)</strong></td>
+            <td>Preserves $\mathcal{O}(1/t)$ convergence rate via non-expansiveness whenever projection $\Pi_\mathcal{C}$ has a fast closed-form solution.</td>
+          </tr>
+          <tr>
+            <td>Ultra-high dimension where computing full gradient is expensive, but partial derivatives are cheap</td>
+            <td><strong>Coordinate Descent (CD)</strong></td>
+            <td>Updates single coordinates at $\mathcal{O}(1)$ cost; competitive for Lasso and generalized linear models.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    
+
+    <section id="part15">
+      <h2>Part XV: Modern Nonconvex Optimization (Lectures 27b–29)</h2>
+
+      <h3>1. The Non-Convex Frontier in Data Science & Machine Learning</h3>
+      <p>
+        In classical optimization theory, convexity is the dividing line between tractable and intractable problems. However, the most successful models in modern artificial intelligence—such as deep neural networks, matrix sensing, and phase retrieval—are blatantly non-convex.
+        In the concluding lectures of the course, Prof. Lijun Ding explores two modern frontiers where non-convex optimization succeeds provably:
+      </p>
+      <ul>
+        <li><strong>Unconstrained Non-Convex Problems satisfying the Polyak-Łojasiewicz (PL) condition:</strong> Where Gradient Descent converges linearly despite the absence of convexity.</li>
+        <li><strong>Non-Convex Feasible Sets (Sparse Vectors & Low-Rank Matrices):</strong> Where non-convex projections have exact closed-form solutions via Hard Thresholding and Singular Value Decomposition (SVD).</li>
+      </ul>
+
+      <h3>2. The Polyak-Łojasiewicz (PL) Condition</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: The Polyak-Łojasiewicz (PL) Inequality</div>
+        <p>
+          A differentiable function $f: \mathbb{R}^n \to \mathbb{R}$ with infimum $f^*$ satisfies the <strong>Polyak-Łojasiewicz (PL) condition</strong> with parameter $\mu > 0$ if for all $x \in \mathbb{R}^n$:
+          $$\frac{1}{2} \|\nabla f(x)\|_2^2 \ge \mu (f(x) - f^*)$$
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Fundamental Consequences of the PL Condition</div>
+        <ol>
+          <li><strong>Every stationary point is a global minimizer:</strong> If $\nabla f(x) = \mathbf{0}$, then $\frac{1}{2}(0) \ge \mu (f(x) - f^*) \implies f(x) \le f^* \implies f(x) = f^*$. There are <strong>no suboptimal local minima</strong>!</li>
+          <li><strong>Does NOT require convexity:</strong> Functions satisfying the PL condition can have non-convex landscapes, non-unique global minimizers, and entire connected manifolds of optimal solutions.</li>
+          <li><strong>Strong convexity implies PL:</strong> Every $m$-strongly convex function satisfies the PL condition with $\mu = m$. However, the converse is false: PL does not imply convexity.</li>
+        </ol>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">Theorem: Linear Convergence of GD under the PL Condition</div>
+        <p>
+          Let $f: \mathbb{R}^n \to \mathbb{R}$ be $L$-smooth and satisfy the PL condition with parameter $\mu > 0$. Running standard Gradient Descent with step size $\eta = \frac{1}{L}$ guarantees <strong>linear (geometric) convergence</strong>:
+          $$f(x_t) - f^* \le \left( 1 - \frac{\mu}{L} \right)^t (f(x_0) - f^*)$$
+        </p>
+      </div>
+
+      <details class="proof-box" open>
+        <summary>Click to view Proof</summary>
+        <div class="proof-content">
+          <p>By the Descent Lemma with $\eta = 1/L$:</p>
+          $$f(x_{t+1}) \le f(x_t) - \frac{1}{2L} \|\nabla f(x_t)\|_2^2$$
+          <p>Subtracting $f^*$ and applying the PL inequality $\|\nabla f(x_t)\|_2^2 \ge 2\mu (f(x_t) - f^*)$:</p>
+          $$f(x_{t+1}) - f^* \le f(x_t) - f^* - \frac{\mu}{L}(f(x_t) - f^*) = \left( 1 - \frac{\mu}{L} \right)(f(x_t) - f^*)$$
+          <p>Applying this inequality recursively from $t = 0$ yields the geometric contraction! Notice that <strong>no convexity was used anywhere in this proof</strong>! $\blacksquare$</p>
+        </div>
+      </details>
+
+      <div class="box example">
+        <div class="box-title">Canonical Example: Overparameterized Linear Least Squares</div>
+        <p>
+          Consider $f(x) = \frac{1}{2}\|Ax - b\|_2^2$ where $A \in \mathbb{R}^{m \times n}$ is a fat matrix ($m < n$) with full row rank $m$.
+          There are infinitely many global minimizers (an $(n - m)$-dimensional affine subspace satisfying $Ax = b$, where $f^* = 0$).
+        </p>
+        <ul>
+          <li>The Hessian is $\nabla^2 f(x) = A^\top A$. Since $m < n$, $A^\top A$ has at least $n - m$ zero eigenvalues. Thus $f$ is <strong>NOT strongly convex</strong>!</li>
+          <li>However, let $\sigma_{\min}(A) > 0$ be the smallest non-zero singular value of $A$. The gradient is $\nabla f(x) = A^\top (Ax - b)$. Computing its norm:
+            $$\|\nabla f(x)\|_2^2 = \|A^\top (Ax - b)\|_2^2 \ge \sigma_{\min}^2(A) \|Ax - b\|_2^2 = 2 \sigma_{\min}^2(A) f(x)$$
+          </li>
+          <li>Therefore, $f$ satisfies the PL condition with $\mu = \sigma_{\min}^2(A) > 0$! Gradient descent converges linearly to the minimum-norm solution!</li>
+        </ul>
+      </div>
+
+      <h3>3. Non-Convex Constraints: Sparse Vectors & Hard Thresholding</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: Sparsity Constraint Set & Hard Thresholding Operator</div>
+        <p>
+          In compressive sensing, feature selection, and high-dimensional statistics, we seek sparse solutions belonging to the set:
+          $$\mathcal{S}_k = \left\{ x \in \mathbb{R}^n : \|x\|_0 \le k \right\}$$
+          where $\|x\|_0$ counts the number of non-zero entries. $\mathcal{S}_k$ is a union of $\binom{n}{k}$ coordinate subspaces, which is <strong>highly non-convex</strong>.
+        </p>
+        <p>
+          The projection of a vector $x$ onto $\mathcal{S}_k$, denoted $\mathcal{H}_k(x)$, is computed exactly by the <strong>Hard Thresholding Operator</strong>:
+          $$\left[ \mathcal{H}_k(x) \right]_i = \begin{cases} x_i & \text{if } |x_i| \text{ is among the } k \text{ largest magnitudes in } x \\ 0 & \text{otherwise} \end{cases}$$
+        </p>
+      </div>
+
+      <div class="box algorithm">
+        <div class="box-title">Algorithm: Iterative Hard Thresholding (IHT)</div>
+        <strong>Input:</strong> Target sparsity level $k$, step size $\eta \le 1/L$, initial vector $x_0 \in \mathcal{S}_k$.<br>
+        <strong>For $t = 0, 1, 2, \dots$ do:</strong><br>
+        &nbsp;&nbsp;1. Gradient descent step: $\tilde{x}_{t+1} = x_t - \eta \nabla f(x_t)$<br>
+        &nbsp;&nbsp;2. Non-convex projection (keep top $k$ largest coordinates, zero out the rest):
+        $$x_{t+1} = \mathcal{H}_k\left(x_t - \eta \nabla f(x_t)\right)$$
+      </div>
+
+      <h3>4. Non-Convex Constraints: Low-Rank Matrices & SVD</h3>
+      <div class="box definition">
+        <div class="box-title">Definition: Low-Rank Matrix Constraint Set</div>
+        <p>
+          In collaborative filtering (Netflix prize), recommendation systems, and computer vision, we seek matrices belonging to:
+          $$\mathcal{M}_r = \left\{ X \in \mathbb{R}^{m \times n} : \text{rank}(X) \le r \right\}$$
+          This set is non-convex.
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <div class="box-title">The Eckart-Young-Mirsky Theorem</div>
+        <p>
+          For any matrix $X \in \mathbb{R}^{m \times n}$, the Euclidean (Frobenius norm) projection onto $\mathcal{M}_r$ is given in closed form by the <strong>truncated Singular Value Decomposition (SVD)</strong>:
+          $$\Pi_{\mathcal{M}_r}(X) = \arg\min_{\text{rank}(Z) \le r} \|X - Z\|_F = \sum_{i=1}^r \sigma_i u_i v_i^\top$$
+          where $X = \sum_{i=1}^{\min(m, n)} \sigma_i u_i v_i^\top$ is the full SVD with ordered singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$.
+        </p>
+      </div>
+    </section>
+    
+
+    <section id="part16">
+      <h2>Part XVI: Homework 1 & Homework 2 Complete Synthesis: Theory to Implementation</h2>
+
+      <h3>1. Homework 1 Problem Solving Masterclass</h3>
+      <p>
+        Homework 1 reinforces the foundational algebra of convex sets, convex functions, and multivariable derivatives:
+      </p>
+
+      <div class="box example">
+        <div class="box-title">HW1 Q1: Distance Between Parallel Hyperplanes</div>
+        <p><strong>Goal:</strong> Find the distance between $H_{a, b_1} = \{x : a^\top x = b_1\}$ and $H_{a, b_2} = \{x : a^\top x = b_2\}$.</p>
+        <p><strong>Master Solution Steps:</strong></p>
+        <ol>
+          <li>Pick $x_0 \in H_{a, b_1} \implies a^\top x_0 = b_1$. Form the normal ray $\ell(t) = x_0 + a t$.</li>
+          <li>Intersect with $H_{a, b_2}$: $a^\top (x_0 + a t^*) = b_2 \implies a^\top x_0 + t^* \|a\|_2^2 = b_2 \implies t^* = \frac{b_2 - b_1}{\|a\|_2^2}$.</li>
+          <li>Distance: $\|\ell(t^*) - x_0\|_2 = |t^*|\|a\|_2 = \frac{|b_1 - b_2|}{\|a\|_2^2}\|a\|_2 = \frac{|b_1 - b_2|}{\|a\|_2}$.</li>
+        </ol>
+      </div>
+
+      <div class="box example">
+        <div class="box-title">HW1 Q2: Algebraic Convexity of $\|x\|_2^2$</div>
+        <p><strong>Goal:</strong> Show $f(\lambda x + (1-\lambda)y) \le \lambda f(x) + (1-\lambda)f(y)$ for $f(x) = \|x\|_2^2$ and $\lambda \in [0, 1]$.</p>
+        <p><strong>Master Solution Steps:</strong></p>
+        $$\begin{aligned}
+        \lambda \|x\|^2 + (1-\lambda)\|y\|^2 - \|\lambda x + (1-\lambda)y\|^2 &= (\lambda - \lambda^2)\|x\|^2 - 2\lambda(1-\lambda)x^\top y + ((1-\lambda)-(1-\lambda)^2)\|y\|^2 \\
+        &= \lambda(1-\lambda)\left( \|x\|^2 - 2x^\top y + \|y\|^2 \right) \\
+        &= \lambda(1-\lambda)\|x - y\|_2^2 \ge 0
+        \end{aligned}$$
+        Since $\lambda \in [0, 1]$ and norm squared is non-negative, the quantity is $\ge 0$. Strict convexity follows because for $x \ne y$ and $\lambda \in (0, 1)$, $\lambda(1-\lambda)\|x - y\|^2 > 0$.
+      </div>
+
+      <div class="box example">
+        <div class="box-title">HW1 Q4: Epigraph Convexity Theorem</div>
+        <p><strong>Goal:</strong> Prove $f$ is convex $\iff \text{epi}(f) = \{(x, w) : f(x) \le w\}$ is a convex set.</p>
+        <p><strong>Master Solution Steps:</strong></p>
+        <ul>
+          <li><strong>$(\implies)$:</strong> If $(x_1, w_1), (x_2, w_2) \in \text{epi}(f)$, then $f(x_1) \le w_1$ and $f(x_2) \le w_2$.
+            Convexity of $f$ gives $f(\lambda x_1 + (1-\lambda)x_2) \le \lambda f(x_1) + (1-\lambda)f(x_2) \le \lambda w_1 + (1-\lambda)w_2$.
+            Thus the convex combination lies in $\text{epi}(f)$.
+          </li>
+          <li><strong>$(\impliedby)$:</strong> For any $x_1, x_2$, $(x_1, f(x_1)), (x_2, f(x_2)) \in \text{epi}(f)$. Since the epigraph is convex, their combination $(\lambda x_1 + (1-\lambda)x_2, \lambda f(x_1) + (1-\lambda)f(x_2)) \in \text{epi}(f)$, which by definition means $f(\lambda x_1 + (1-\lambda)x_2) \le \lambda f(x_1) + (1-\lambda)f(x_2)$.
+          </li>
+        </ul>
+      </div>
+
+      <h3>2. Homework 2: Convexity Verification, Monotonicity & Data Fitting</h3>
+      <div class="box example">
+        <div class="box-title">HW2 Q1: Full Characterization of a 3D Quadratic</div>
+        <p>For $f(x) = x_1^2 + 2x_2^2 + x_3^2 + 2x_1 x_2 = x^\top Q x$ where $Q = \begin{bmatrix}1 & 1 & 0 \\ 1 & 2 & 0 \\ 0 & 0 & 1\end{bmatrix}$:</p>
+        <ul>
+          <li><strong>First-Order Inequality:</strong> $f(y) - f(x) - \langle \nabla f(x), y - x \rangle = (y - x)^\top Q (y - x) = (y_1 - x_1 + y_2 - x_2)^2 + (y_2 - x_2)^2 + (y_3 - x_3)^2 \ge 0$.</li>
+          <li><strong>Hessian & Eigenvalues:</strong> $\nabla^2 f(x) = 2 Q$. Eigenvalues: $\lambda_1 = 2 > 0$, $\lambda_{2,3} = 3 \pm \sqrt{5} \approx \{5.236, 0.764\} > 0$. All eigenvalues strictly positive $\implies \nabla^2 f \succ 0 \implies$ strictly convex.</li>
+          <li><strong>Monotonicity:</strong> $\langle \nabla f(x) - \nabla f(y), x - y \rangle = 2(x - y)^\top Q (x - y) = 2[(d_1+d_2)^2 + d_2^2 + d_3^2] \ge 0$.</li>
+        </ul>
+      </div>
+
+      <div class="box example">
+        <div class="box-title">HW2 Q4: Fitting an Ellipse with Gradient Descent (Real Data)</div>
+        <p>
+          Given $N = 1000$ noisy coordinates $(x_i, y_i)$ in $\mathbb{R}^2$ from <code>HW2_ellipse.csv</code>, fit the centered ellipse model:
+          $$a_1 x^2 + a_2 y^2 \approx 1$$
+        </p>
+        <ol>
+          <li><strong>Matrix Formulation:</strong> Set design matrix $A \in \mathbb{R}^{1000 \times 2}$ with rows $[x_i^2, y_i^2]$ and target vector $b = \mathbf{1} \in \mathbb{R}^{1000}$. The least squares objective is:
+            $$\min_{a \in \mathbb{R}^2} f(a) = \|Aa - b\|_2^2 = \sum_{i=1}^{1000} (a_1 x_i^2 + a_2 y_i^2 - 1)^2$$
+          </li>
+          <li><strong>Gradient & Hessian:</strong> $\nabla f(a) = 2 A^\top (Aa - b)$ and $\nabla^2 f(a) = 2 A^\top A$.</li>
+          <li><strong>Optimal Step Size Computation:</strong>
+            Using NumPy, the spectral norm is computed as:
+            $$\|A^\top A\|_2 = \lambda_{\max}(A^\top A) \approx 1448.3089 \implies \eta = \frac{1}{2\|A^\top A\|_2} = \frac{1}{L} \approx 3.4523 \times 10^{-4}$$
+          </li>
+          <li><strong>Convergence:</strong> Starting from $a_0 = (0, 0)^\top$, Gradient Descent converges in <strong>367 iterations</strong> to:
+            $$a^* \approx \begin{bmatrix} 0.500125 \\ 1.994635 \end{bmatrix}$$
+            This gives the optimal fitted ellipse $0.5001 x^2 + 1.9946 y^2 \approx 1$.
+            The semi-axes are:
+            $$\text{Semi-axis along } x = \frac{1}{\sqrt{a_1}} \approx \frac{1}{\sqrt{0.500125}} \approx 1.4140 \approx \sqrt{2}$$
+            $$\text{Semi-axis along } y = \frac{1}{\sqrt{a_2}} \approx \frac{1}{\sqrt{1.994635}} \approx 0.7081 \approx \frac{\sqrt{2}}{2}$$
+          </li>
+          <li><strong>Proof of Global Optimality:</strong>
+            Because the data points are dispersed along the ellipse boundary, the columns of $A$ are linearly independent.
+            Therefore $A^\top A \succ 0$ is strictly positive definite, so $f(a)$ is <strong>strictly convex</strong> on $\mathbb{R}^2$.
+            For a strictly convex function on an unconstrained domain, any critical point is the <strong>unique global minimizer</strong>.
+            Since GD with step size $\eta = \frac{1}{2\|A^\top A\|_2}$ is guaranteed to converge to a critical point, $a^*$ is provably the unique global minimizer!
+          </li>
+        </ol>
+      </div>
+    </section>
+    
+
+    <section id="part17">
+      <h2>Part XVII: Midterm & Final Exam Playbook & 1-Page Cheat Sheet Blueprint</h2>
+
+      <div class="box warning">
+        <div class="box-title">Prof. Lijun Ding's Exam Logistics & Guidelines (Lecture 12)</div>
+        <ul>
+          <li><strong>Cheat Sheet Policy:</strong> You are permitted <strong>ONE piece of paper (8.5" &times; 11") with notes on ONE SIDE ONLY</strong>.</li>
+          <li><strong>Calculator Policy:</strong> <strong>NO CALCULATORS</strong> are allowed. All numerical questions are designed to be calculated by hand (clean fractions, integers, or simplified radicals like $\sqrt{5}$).</li>
+          <li><strong>Exam Strategy:</strong> The midterm features 6 to 10 questions testing equivalent characterizations, proving convexity/non-convexity, computing matrix derivatives, calculating step sizes, running small manual iteration traces, and classifying stationary points.</li>
+        </ul>
+      </div>
+
+      <h3>1. The Top 10 Core Proofs Playbook</h3>
+      <p>
+        Every Math 173A student should be able to reproduce these 10 foundational proofs on an exam without hesitation:
+      </p>
+
+      <div class="takeaways-card" style="margin-top:1rem;">
+        <ol style="margin-bottom:0; padding-left:1.5rem;">
+          <li><strong>Distance Between Parallel Hyperplanes:</strong> Parameterize normal ray $\ell(t) = x_0 + at$ through $x_0 \in H_1$, solve $a^\top \ell(t^*) = b_2 \implies t^* = \frac{b_2 - b_1}{\|a\|^2}$, compute distance $|t^*|\|a\| = \frac{|b_1 - b_2|}{\|a\|}$.</li>
+          <li><strong>Convexity of $\|x\|_2^2$:</strong> Expand $\lambda \|x\|^2 + (1-\lambda)\|y\|^2 - \|\lambda x + (1-\lambda)y\|^2 = \lambda(1-\lambda)\|x - y\|^2 \ge 0$.</li>
+          <li><strong>Intersection of Convex Sets:</strong> $x, y \in \bigcap S_\alpha \implies x, y \in S_\alpha \implies \lambda x + (1-\lambda)y \in S_\alpha \implies \lambda x + (1-\lambda)y \in \bigcap S_\alpha$.</li>
+          <li><strong>Epigraph Convexity Equivalence:</strong> Show convex combinations of points $(x_i, w_i) \in \text{epi}(f)$ satisfy $f(\lambda x_1 + (1-\lambda)x_2) \le \lambda w_1 + (1-\lambda)w_2$.</li>
+          <li><strong>Local Min = Global Min for Convex Functions:</strong> Proof by contradiction. Assume $\exists y$ with $f(y) < f(x^*)$. Form segment $x_\lambda = (1-\lambda)x^* + \lambda y$, choose $\lambda < \epsilon / \|y - x^*\|$, and use convexity $f(x_\lambda) < f(x^*)$ to contradict local minimality.</li>
+          <li><strong>Steepest Descent Direction:</strong> Maximize $-\langle \nabla f(x), v \rangle$ over unit vectors $\|v\|_2 = 1$ using Cauchy-Schwarz $\implies v^* = -\nabla f(x)/\|\nabla f(x)\|$.</li>
+          <li><strong>Supporting Hyperplane Characterization:</strong> Take limit of secant difference quotient $\lim_{\lambda \to 0^+} \frac{f(x + \lambda(y - x)) - f(x)}{\lambda} \le f(y) - f(x)$.</li>
+          <li><strong>Gradient Monotonicity:</strong> Add $f(y) \ge f(x) + \nabla f(x)^\top (y - x)$ and $f(x) \ge f(y) + \nabla f(y)^\top (x - y)$ to obtain $\langle \nabla f(x) - \nabla f(y), x - y \rangle \ge 0$.</li>
+          <li><strong>The Descent Lemma:</strong> Integrate gradient along line segment $f(y) - f(x) = \nabla f(x)^\top (y - x) + \int_0^1 (\nabla f(x + t(y - x)) - \nabla f(x))^\top (y - x) dt$, apply Cauchy-Schwarz and $L$-smoothness $\le \frac{L}{2}\|y - x\|^2$.</li>
+          <li><strong>Telescoping Sum & Last-Iterate $\mathcal{O}(1/t)$ Bound:</strong> Combine distance contraction $2\eta (f(x_\tau) - f^*) \le \|x_\tau - x^*\|^2 - \|x_{\tau+1} - x^*\|^2 + \eta^2 \|\nabla f(x_\tau)\|^2$ with Descent Lemma $\eta^2 \|\nabla f\|^2 \le 2\eta (f(x_\tau) - f(x_{\tau+1}))$, cancel $f(x_\tau)$, telescope to bound average, then invoke monotonic descent to bound last iterate $f(x_t) - f^*$.</li>
+        </ol>
+      </div>
+
+      <h3>2. The Single-Page Cheat Sheet Blueprint (Optimized for Exams)</h3>
+      <p>
+        The table below is organized into compact quadrants designed to fit onto a single 8.5" &times; 11" sheet:
+      </p>
+
+      <div style="background:var(--bg-card); border:2px solid var(--primary); border-radius:var(--radius-md); padding:1.5rem; margin:1.5rem 0;">
+        <h4 style="color:var(--primary); font-size:1.15rem; margin-bottom:1rem; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">
+          MATH 173A ONE-PAGE CHEAT SHEET BLUEPRINT
+        </h4>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem;">
+          <!-- Quadrant 1 -->
+          <div style="background:var(--bg-main); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border); font-size:0.86rem;">
+            <strong style="color:var(--primary); font-size:0.95rem;">QUADRANT 1: CONVEXITY & CALCULUS</strong>
+            <ul style="padding-left:1.2rem; margin-top:0.4rem; margin-bottom:0;">
+              <li><strong>Convex Set:</strong> $\lambda x + (1-\lambda)y \in \mathcal{C}, \forall \lambda \in [0, 1]$. Intersections are convex; unions are NOT.</li>
+              <li><strong>Convex Function (0th-order):</strong> $f(\lambda x + (1-\lambda)y) \le \lambda f(x) + (1-\lambda)f(y)$.</li>
+              <li><strong>1st-Order:</strong> $f(y) \ge f(x) + \nabla f(x)^\top (y - x) \iff$ Monotone $\nabla$: $\langle \nabla f(x)-\nabla f(y), x-y \rangle \ge 0$.</li>
+              <li><strong>2nd-Order:</strong> $\nabla^2 f(x) \succeq 0$ (all $\lambda_i \ge 0$). $\nabla^2 f(x) \succ 0 \implies$ Strictly convex.</li>
+              <li><strong>Epigraph:</strong> $f$ is convex $\iff \text{epi}(f) = \{(x, w) : f(x) \le w\}$ is convex set.</li>
+              <li><strong>Jacobian $Df(x) \in \mathbb{R}^{m \times n}$</strong>: Row $i$ is $\nabla f_i(x)^\top$. Chain rule: $D(g \circ f)(x) = Dg(f(x)) Df(x)$.</li>
+              <li><strong>Distance between $a^\top x = b_1$ and $a^\top x = b_2$</strong>: $\frac{|b_1 - b_2|}{\|a\|_2}$. Margin $\gamma = \frac{2}{\|a\|_2}$.</li>
+            </ul>
+          </div>
+
+          <!-- Quadrant 2 -->
+          <div style="background:var(--bg-main); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border); font-size:0.86rem;">
+            <strong style="color:var(--primary); font-size:0.95rem;">QUADRANT 2: OPTIMALITY & MATRIX DERIVATIVES</strong>
+            <ul style="padding-left:1.2rem; margin-top:0.4rem; margin-bottom:0;">
+              <li><strong>FONC:</strong> Local min $\implies \nabla f(x^*) = \mathbf{0}$. If $f$ is convex: $\nabla f(x^*) = \mathbf{0} \iff$ Global min.</li>
+              <li><strong>SONC:</strong> Local min $\implies \nabla^2 f(x^*) \succeq 0$.</li>
+              <li><strong>SOSC:</strong> $\nabla f(x^*) = \mathbf{0}$ and $\nabla^2 f(x^*) \succ 0 \implies$ Strict local min.</li>
+              <li><strong>Saddle Point:</strong> $\nabla f(x^*) = \mathbf{0}$ and $\nabla^2 f(x^*)$ has both positive and negative eigenvalues.</li>
+              <li><strong>Matrix Derivatives ($Q = Q^\top$):</strong>
+                <ul>
+                  <li>$\nabla(x^\top Q x) = 2 Q x$, $\nabla^2(x^\top Q x) = 2 Q$.</li>
+                  <li>$\nabla \|Ax - b\|_2^2 = 2 A^\top (Ax - b)$, $\nabla^2 = 2 A^\top A$.</li>
+                  <li>Ridge $\nabla = 2(A^\top A + \gamma I)x - 2 A^\top b$, $\nabla^2 = 2(A^\top A + \gamma I) \succ 0$.</li>
+                  <li>Normal equations: $X^\top X w = X^\top y \implies w^* = (X^\top X)^{-1}X^\top y$.</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Quadrant 3 -->
+          <div style="background:var(--bg-main); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border); font-size:0.86rem;">
+            <strong style="color:var(--primary); font-size:0.95rem;">QUADRANT 3: GD, SMOOTHNESS & RATES</strong>
+            <ul style="padding-left:1.2rem; margin-top:0.4rem; margin-bottom:0;">
+              <li><strong>Descent Direction:</strong> $\langle \nabla f(x), d \rangle < 0$. Steepest descent: $d = -\nabla f(x)$.</li>
+              <li><strong>GD Update:</strong> $x_{t+1} = x_t - \eta \nabla f(x_t)$. Orthogonal to level curves!</li>
+              <li><strong>$G$-Lipschitz:</strong> $|f(x)-f(y)| \le G\|x-y\| \iff \|\nabla f\| \le G$.
+                Step $\eta = \frac{R}{G\sqrt{T}} \implies f(\bar{x}_T) - f^* \le \frac{RG}{\sqrt{T}} = \mathcal{O}(1/\sqrt{T})$ (<strong>Average</strong> iterate!).
+              </li>
+              <li><strong>$L$-Smooth:</strong> $\|\nabla f(x)-\nabla f(y)\| \le L\|x-y\| \iff \|\nabla^2 f\|_2 \le L$.
+                Descent Lemma: $f(y) \le f(x) + \nabla f(x)^\top (y-x) + \frac{L}{2}\|y-x\|^2$.
+                Sufficient decrease: $f(x_{t+1}) \le f(x_t) - \frac{1}{2L}\|\nabla f(x_t)\|^2$ (for $\eta = 1/L$).
+                Convex rate: $f(x_t) - f^* \le \frac{\|x_0-x^*\|^2}{2\eta t} = \mathcal{O}(1/t)$ (<strong>Last</strong> iterate!).
+                Non-convex rate: $\min_\tau \|\nabla f(x_\tau)\| \le \sqrt{\frac{2(f_0-f^*)}{\eta t}} = \mathcal{O}(1/\sqrt{t})$.
+              </li>
+              <li><strong>Armijo Line Search:</strong> $f(x - \eta g) \le f(x) - c \eta \|g\|^2$. Backtrack $\eta \leftarrow \rho \eta$. Holds for $\eta \le 2(1-c)/L$.</li>
+            </ul>
+          </div>
+
+          <!-- Quadrant 4 -->
+          <div style="background:var(--bg-main); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border); font-size:0.86rem;">
+            <strong style="color:var(--primary); font-size:0.95rem;">QUADRANT 4: ADVANCED ALGORITHMS & ACCELERATION</strong>
+            <ul style="padding-left:1.2rem; margin-top:0.4rem; margin-bottom:0;">
+              <li><strong>$m$-Strongly Convex:</strong> $f(y) \ge f(x) + \nabla f^\top (y-x) + \frac{m}{2}\|y-x\|^2 \iff \nabla^2 f \succeq m I$.
+                GD rate: $f(x_t) - f^* \le (1 - m/L)^t (f_0 - f^*)$ (Linear rate!).
+              </li>
+              <li><strong>PL Condition:</strong> $\frac{1}{2}\|\nabla f\|^2 \ge \mu(f - f^*) \implies$ Linear rate $(1 - \mu/L)^t$ without convexity!</li>
+              <li><strong>Nesterov Accelerated GD:</strong> $y_t = x_t + \frac{t-1}{t+2}(x_t - x_{t-1})$, $x_{t+1} = y_t - \frac{1}{L}\nabla f(y_t)$.
+                Smooth convex rate: $\mathcal{O}(1/t^2)$ (optimal!). Strongly convex: $\mathcal{O}((1 - 1/\sqrt{\kappa})^t)$.
+              </li>
+              <li><strong>Polyak Heavy-Ball:</strong> $x_{t+1} = x_t - \eta \nabla f + \beta(x_t - x_{t-1})$. Factor $\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}$ on quadratics only!</li>
+              <li><strong>Newton's Method:</strong> $x_{t+1} = x_t - [\nabla^2 f(x_t)]^{-1}\nabla f(x_t)$. Exact in 1 step for quadratics. Quadratic local convergence $\|x_{t+1}-x^*\| \le M \|x_t-x^*\|^2$. Cost $\mathcal{O}(d^3)$.</li>
+              <li><strong>Conjugate Gradient:</strong> Solves $Ax = b$ ($A \succ 0$). $d_i^\top A d_j = 0$. Converges in $\le d$ steps. Bound: $2\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k$. Cost $\mathcal{O}(d^2)$.</li>
+              <li><strong>Projected GD:</strong> $x_{t+1} = \Pi_C(x_t - \eta \nabla f(x_t))$. Obtuse angle: $\langle x - \Pi_C(x), y - \Pi_C(x) \rangle \le 0$. Non-expansive: $\|\Pi_C(x)-\Pi_C(y)\| \le \|x-y\|$. Rate $\mathcal{O}(1/t)$ preserved!</li>
+              <li><strong>Coordinate Descent:</strong> Steepest descent under $\ell_1$-norm. Update $i^* = \arg\max_i |\nabla_i f(x)|$.</li>
+              <li><strong>Iterative Hard Thresholding:</strong> $x_{t+1} = \mathcal{H}_k(x_t - \eta \nabla f(x_t))$ (keeps top $k$ entries).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+
+      <div class="module-nav-footer">
+        <a href="index.html" class="module-nav-btn">&larr; Back to Course Portal</a>
+        <a href="#part17" class="module-nav-btn">&#128221; Go to Exam Cheat Sheet</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

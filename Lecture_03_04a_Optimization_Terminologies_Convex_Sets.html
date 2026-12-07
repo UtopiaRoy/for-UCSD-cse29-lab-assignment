@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 3 & 4 (Part 1): Optimization Terminologies, Convex Sets & Convex Functions | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#formulation">1. Standard Optimization Formulation</a></li>
+        <li><a href="#minima">2. Local vs. Global Optimizers</a></li>
+        <li><a href="#convex-sets">3. Convex Sets & Geometry</a></li>
+        <li><a href="#intersections">4. Intersections vs. Unions of Convex Sets</a></li>
+        <li><a href="#convex-functions">5. Convex Functions & Secants</a></li>
+        <li><a href="#algebraic-proofs">6. Algebraic Proofs & Non-Convex Counterexamples</a></li>
+        <li><a href="#takeaways">7. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">8. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 3 & 4 (Part 1): Optimization Terminologies, Convex Sets & Convex Functions</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 2 | Feasibility, Optimality Categories, Convex Sets, Secants & Function Convexity</span>
+      </div>
+
+      <section id="formulation">
+        <h2>1. Standard Mathematical Formulation of Optimization</h2>
+        <p>
+          Throughout this course and the broader mathematical optimization literature, our universal problem is expressed in the standard canonical form:
+        </p>
+        <div class="box definition">
+          <div class="box-title">Standard Optimization Problem</div>
+          <p>
+            $$\min_{x \in \mathbb{R}^n} f(x) \quad \text{subject to} \quad x \in \Omega$$
+            where:
+          </p>
+          <ul>
+            <li>$x = (x_1, x_2, \dots, x_n)^T \in \mathbb{R}^n$ is the vector of <strong>decision variables</strong> (or parameters).</li>
+            <li>$f: \mathbb{R}^n \to \mathbb{R}$ is the <strong>objective function</strong> (cost, energy, or loss function) that we seek to minimize.</li>
+            <li>$\Omega \subseteq \mathbb{R}^n$ is the <strong>feasible set</strong> (or constraint set). Any point $x \in \Omega$ is called a <strong>feasible solution</strong>.</li>
+          </ul>
+        </div>
+
+        <h3>Constrained vs. Unconstrained Optimization</h3>
+        <ul>
+          <li><strong>Unconstrained Optimization:</strong> When there are no restrictions on the variables, i.e., $\Omega = \mathbb{R}^n$. In this setting, we simply write:
+            $$\min_{x \in \mathbb{R}^n} f(x)$$
+          </li>
+          <li><strong>Constrained Optimization:</strong> When $\Omega$ is a strict, proper subset of $\mathbb{R}^n$ ($\Omega \subsetneq \mathbb{R}^n$). Typically, $\Omega$ is specified by functional equality and inequality constraints:
+            $$\Omega = \{x \in \mathbb{R}^n : g_i(x) \le 0 \; (i=1,\dots,m), \quad h_j(x) = 0 \; (j=1,\dots,p)\}$$
+          </li>
+        </ul>
+        <div class="box insight">
+          <div class="box-title">Notation Remark</div>
+          <p>
+            Instead of writing "$\min_{x \in \Omega} f(x)$", mathematicians and engineers interchangeably write:
+            $$\min f(x) \quad \text{subject to } x \in \Omega \quad \text{or} \quad \text{s.t. } x \in \Omega$$
+            Maximizing a function $g(x)$ is mathematically equivalent to minimizing $-g(x)$, since $\max_{x \in \Omega} g(x) = -\min_{x \in \Omega} (-g(x))$.
+          </p>
+        </div>
+      </section>
+
+      <section id="minima">
+        <h2>2. Local vs. Global Optimizers</h2>
+        <p>
+          When searching for optimal points, the distinction between local and global optimality is of paramount importance.
+        </p>
+
+        <div class="box definition">
+          <div class="box-title">Definitions: Optimality Types</div>
+          <ol>
+            <li>
+              <strong>Global Minimizer:</strong> A feasible point $x^* \in \Omega$ is a <em>global minimizer</em> of $f$ over $\Omega$ if:
+              $$f(x^*) \le f(x) \quad \text{for all } x \in \Omega$$
+            </li>
+            <li>
+              <strong>Strict Global Minimizer:</strong> $x^* \in \Omega$ is a <em>strict global minimizer</em> if:
+              $$f(x^*) < f(x) \quad \text{for all } x \in \Omega, \; x \ne x^*$$
+            </li>
+            <li>
+              <strong>Local Minimizer:</strong> A feasible point $x^* \in \Omega$ is a <em>local minimizer</em> if there exists an $\epsilon$-neighborhood $B_\epsilon(x^*) = \{x \in \mathbb{R}^n : \|x - x^*\| < \epsilon\}$ such that:
+              $$f(x^*) \le f(x) \quad \text{for all } x \in \Omega \cap B_\epsilon(x^*)$$
+            </li>
+            <li>
+              <strong>Strict Local Minimizer:</strong> $x^* \in \Omega$ is a <em>strict local minimizer</em> if there exists an $\epsilon > 0$ such that:
+              $$f(x^*) < f(x) \quad \text{for all } x \in \Omega \cap B_\epsilon(x^*), \; x \ne x^*$$
+            </li>
+          </ol>
+        </div>
+
+        <div class="box warning">
+          <div class="box-title">The Fundamental Optimization Hurdle</div>
+          <p>
+            For arbitrary non-linear functions, an optimization algorithm might easily get trapped in a suboptimal local minimum, a saddle point, or a plateau. Finding a <strong>global</strong> minimizer of a general non-convex function is NP-hard. This motivates the search for a class of problems where local optimality guarantees global optimality: <strong>Convex Optimization</strong>.
+          </p>
+        </div>
+      </section>
+
+      <section id="convex-sets">
+        <h2>3. Convex Sets & Geometry</h2>
+        <p>
+          Before defining convex functions, we must define the domains on which they live: <strong>convex sets</strong>.
+        </p>
+
+        <div class="box definition">
+          <div class="box-title">Definition: Line Segment & Convex Set</div>
+          <p>
+            1. For any two points $x, y \in \mathbb{R}^n$, the <strong>line segment</strong> connecting $x$ and $y$ is the set:
+            $$[x, y] = \{(1 - \alpha) x + \alpha y : \alpha \in [0, 1]\}$$
+          </p>
+          <p>
+            2. A set $C \subseteq \mathbb{R}^n$ is said to be <strong>convex</strong> if for every pair of points $x, y \in C$, the entire line segment connecting them lies entirely within $C$:
+            $$\forall x, y \in C, \; \forall \alpha \in [0, 1] \implies (1 - \alpha) x + \alpha y \in C$$
+          </p>
+        </div>
+
+        <!-- SVG Illustration of Convex vs Non-Convex Sets -->
+        <div style="text-align: center; margin: 2rem 0;">
+          <svg viewBox="0 0 700 280" width="100%" height="auto" style="max-width: 650px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow);">
+            <!-- Convex Set Left -->
+            <g transform="translate(60, 30)">
+              <!-- Convex Oval/Blob -->
+              <ellipse cx="120" cy="110" rx="100" ry="80" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5" />
+              <!-- Points x and y -->
+              <circle cx="60" cy="90" r="5" fill="#1d4ed8" />
+              <text x="45" y="85" fill="#1d4ed8" font-weight="bold" font-size="14">x</text>
+              <circle cx="180" cy="130" r="5" fill="#1d4ed8" />
+              <text x="190" y="140" fill="#1d4ed8" font-weight="bold" font-size="14">y</text>
+              <!-- Connecting Line -->
+              <line x1="60" y1="90" x2="180" y2="130" stroke="#1d4ed8" stroke-width="2" />
+              <text x="85" y="215" fill="#2563eb" font-weight="bold" font-size="15" font-family="sans-serif">Convex Set</text>
+              <text x="50" y="235" fill="#64748b" font-size="12" font-family="sans-serif">All line segments remain inside</text>
+            </g>
+
+            <!-- Non-Convex Set Right -->
+            <g transform="translate(400, 30)">
+              <!-- Crescent / Pacman shape -->
+              <path d="M 40,50 C 120,20 200,60 200,130 C 200,190 120,210 50,180 C 110,140 110,90 40,50 Z" fill="#fef2f2" stroke="#ef4444" stroke-width="2.5" />
+              <!-- Points x and y -->
+              <circle cx="70" cy="55" r="5" fill="#b91c1c" />
+              <text x="50" y="55" fill="#b91c1c" font-weight="bold" font-size="14">x</text>
+              <circle cx="80" cy="175" r="5" fill="#b91c1c" />
+              <text x="65" y="195" fill="#b91c1c" font-weight="bold" font-size="14">y</text>
+              <!-- Connecting Line -->
+              <line x1="70" y1="55" x2="80" y2="175" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" />
+              <!-- Outside segment indicator -->
+              <circle cx="102" cy="115" r="4" fill="#ef4444" />
+              <text x="115" y="118" fill="#ef4444" font-size="12" font-family="sans-serif">Leaves set!</text>
+              <text x="70" y="215" fill="#ef4444" font-weight="bold" font-size="15" font-family="sans-serif">Non-Convex Set</text>
+              <text x="35" y="235" fill="#64748b" font-size="12" font-family="sans-serif">Line segment exits the set boundary</text>
+            </g>
+          </svg>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">
+            Figure 2.1: Geometric definition of convex vs non-convex sets.
+          </p>
+        </div>
+
+        <h3>Key Examples of Convex Sets</h3>
+        <ul>
+          <li><strong>Hyperplanes:</strong> $\mathcal{H} = \{x \in \mathbb{R}^n : a^T x = b\}$ for $a \ne 0, b \in \mathbb{R}$.</li>
+          <li><strong>Halfspaces:</strong> $\mathcal{H}_- = \{x \in \mathbb{R}^n : a^T x \le b\}$ and $\mathcal{H}_+ = \{x \in \mathbb{R}^n : a^T x \ge b\}$.</li>
+          <li><strong>Euclidean Balls:</strong> $B(x_0, r) = \{x \in \mathbb{R}^n : \|x - x_0\|_2 \le r\}$.</li>
+          <li><strong>Polyhedra:</strong> The intersection of finitely many halfspaces $\{x \in \mathbb{R}^n : Ax \le b\}$.</li>
+          <li><strong>Affine Subspaces & Cones:</strong> Solutions to linear systems $\{x : Ax = b\}$.</li>
+        </ul>
+      </section>
+
+      <section id="intersections">
+        <h2>4. Intersections vs. Unions of Convex Sets</h2>
+        <p>
+          A fundamental theorem that allows us to construct complicated convex sets from simple ones:
+        </p>
+
+        <div class="box theorem">
+          <div class="box-title">Theorem: Intersection of Convex Sets</div>
+          <p>
+            If $\{C_i\}_{i \in I}$ is any collection of convex sets (where the index set $I$ can be finite, countably infinite, or even uncountably infinite), then their intersection:
+            $$C = \bigcap_{i \in I} C_i$$
+            is also a convex set.
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof of Intersection Theorem</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. Let $x, y \in C = \bigcap_{i \in I} C_i$, and choose any scalar $\alpha \in [0, 1]$.
+            </p>
+            <p>
+              2. By definition of set intersection, $x \in C_i$ and $y \in C_i$ for <em>every</em> $i \in I$.
+            </p>
+            <p>
+              3. Since each individual set $C_i$ is given to be convex, the line segment point:
+              $$z_\alpha = (1 - \alpha) x + \alpha y \in C_i \quad \text{for every } i \in I$$
+            </p>
+            <p>
+              4. Since $z_\alpha$ belongs to every $C_i$, it follows that $z_\alpha \in \bigcap_{i \in I} C_i = C$.
+            </p>
+            <p>
+              5. Hence, the line segment $[x, y] \subseteq C$, proving that $C$ is convex. $\blacksquare$
+            </p>
+          </div>
+        </details>
+
+        <div class="box warning">
+          <div class="box-title">Warning: Unions of Convex Sets are Generally Non-Convex!</div>
+          <p>
+            The union of two convex sets $C_1 \cup C_2$ is almost <strong>never</strong> convex unless one set is contained within the other!
+          </p>
+          <p>
+            <strong>Counterexample:</strong> In $\mathbb{R}$, let $C_1 = [0, 1]$ and $C_2 = [2, 3]$. Both are closed intervals (convex sets). Their union is $C_1 \cup C_2 = [0, 1] \cup [2, 3]$. Pick $x = 1 \in C_1$ and $y = 2 \in C_2$. For $\alpha = 0.5$:
+            $$(1 - \alpha)x + \alpha y = 0.5(1) + 0.5(2) = 1.5 \notin C_1 \cup C_2$$
+            The line segment falls into the empty gap between the sets!
+          </p>
+        </div>
+      </section>
+
+      <section id="convex-functions">
+        <h2>5. Convex Functions & Secants</h2>
+        <div class="box definition">
+          <div class="box-title">Definition: Convex Function</div>
+          <p>
+            Let $C \subseteq \mathbb{R}^n$ be a convex set. A function $f: C \to \mathbb{R}$ is said to be <strong>convex</strong> if for all $x, y \in C$ and all $\alpha \in [0, 1]$:
+            $$f((1 - \alpha) x + \alpha y) \le (1 - \alpha) f(x) + \alpha f(y)$$
+          </p>
+          <p>
+            A function is <strong>strictly convex</strong> if strict inequality holds whenever $x \ne y$ and $\alpha \in (0, 1)$:
+            $$f((1 - \alpha) x + \alpha y) < (1 - \alpha) f(x) + \alpha f(y)$$
+          </p>
+        </div>
+
+        <div class="box insight">
+          <div class="box-title">Geometric Interpretation: The Secant Line</div>
+          <p>
+            In words: <em>The value of the function evaluated at a weighted average of inputs is less than or equal to the weighted average of the function values.</em>
+          </p>
+          <p>
+            Geometrically, the straight line (secant line) connecting $(x, f(x))$ and $(y, f(y))$ always lies <strong>on or above</strong> the graph of $f$ on the interval between $x$ and $y$.
+          </p>
+        </div>
+
+        <!-- SVG Secant Line Illustration -->
+        <div style="text-align: center; margin: 2rem 0;">
+          <svg viewBox="0 0 650 320" width="100%" height="auto" style="max-width: 600px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow);">
+            <!-- Axes -->
+            <line x1="60" y1="270" x2="600" y2="270" stroke="#94a3b8" stroke-width="1.5" />
+            <line x1="80" y1="40" x2="80" y2="290" stroke="#94a3b8" stroke-width="1.5" />
+            
+            <!-- Convex Curve f(x) -->
+            <path d="M 120,230 Q 300,260 520,70" fill="none" stroke="#2563eb" stroke-width="3" />
+            <text x="530" y="80" fill="#2563eb" font-weight="bold" font-size="15">f(x)</text>
+
+            <!-- Points on curve -->
+            <!-- Point A: x=160, y=235 -->
+            <circle cx="160" cy="235" r="5" fill="#2563eb" />
+            <line x1="160" y1="235" x2="160" y2="270" stroke="#94a3b8" stroke-dasharray="3,3" />
+            <text x="155" y="290" fill="#64748b" font-size="13">x</text>
+            <text x="110" y="240" fill="#2563eb" font-size="13">f(x)</text>
+
+            <!-- Point B: x=480, y=105 -->
+            <circle cx="480" cy="105" r="5" fill="#2563eb" />
+            <line x1="480" y1="105" x2="480" y2="270" stroke="#94a3b8" stroke-dasharray="3,3" />
+            <text x="475" y="290" fill="#64748b" font-size="13">y</text>
+            <text x="495" y="110" fill="#2563eb" font-size="13">f(y)</text>
+
+            <!-- Secant Line between A and B -->
+            <line x1="160" y1="235" x2="480" y2="105" stroke="#8b5cf6" stroke-width="2.5" />
+            <text x="320" y="150" fill="#8b5cf6" font-weight="bold" font-size="13">Secant Line</text>
+
+            <!-- Point on line segment alpha=0.5: x=320 -->
+            <!-- Curve y at 320: ~245, Secant y at 320: 170 -->
+            <circle cx="320" cy="170" r="5" fill="#8b5cf6" />
+            <circle cx="320" cy="245" r="5" fill="#2563eb" />
+            <line x1="320" y1="170" x2="320" y2="270" stroke="#94a3b8" stroke-dasharray="3,3" />
+            <text x="300" y="290" fill="#64748b" font-size="12">(1-α)x + αy</text>
+
+            <text x="330" y="180" fill="#8b5cf6" font-size="12">(1-α)f(x) + αf(y)</text>
+            <text x="330" y="250" fill="#2563eb" font-size="12">f((1-α)x + αy)</text>
+
+            <!-- Vertical inequality arrow -->
+            <line x1="320" y1="235" x2="320" y2="180" stroke="#10b981" stroke-width="2" marker-end="url(#arrow)" />
+          </svg>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">
+            Figure 2.2: Secant line lying above the convex curve $f(x)$.
+          </p>
+        </div>
+      </section>
+
+      <section id="algebraic-proofs">
+        <h2>6. Algebraic Proofs & Non-Convex Counterexamples</h2>
+        
+        <div class="box example">
+          <div class="box-title">Example 1: Rigorous Convexity Proof for $f(x) = x^2$</div>
+          <p>
+            Let $f: \mathbb{R} \to \mathbb{R}$ be defined by $f(x) = x^2$. We prove from the first-principles definition that $f$ is strictly convex.
+          </p>
+          <p>
+            <strong>Proof:</strong>
+            Let $x, y \in \mathbb{R}$ with $x \ne y$, and $\alpha \in (0, 1)$. We compare the secant value with the function value:
+            $$\Delta = (1 - \alpha) f(x) + \alpha f(y) - f((1 - \alpha) x + \alpha y)$$
+            $$= (1 - \alpha) x^2 + \alpha y^2 - \left( (1 - \alpha) x + \alpha y \right)^2$$
+            Expand the squared term:
+            $$\left( (1 - \alpha) x + \alpha y \right)^2 = (1 - \alpha)^2 x^2 + 2 \alpha (1 - \alpha) x y + \alpha^2 y^2$$
+            Now group the $x^2$, $y^2$, and cross terms:
+            $$\Delta = \left[ (1 - \alpha) - (1 - \alpha)^2 \right] x^2 + \left[ \alpha - \alpha^2 \right] y^2 - 2 \alpha (1 - \alpha) x y$$
+            Notice that:
+            $$(1 - \alpha) - (1 - \alpha)^2 = (1 - \alpha)(1 - (1 - \alpha)) = \alpha(1 - \alpha)$$
+            $$\alpha - \alpha^2 = \alpha(1 - \alpha)$$
+            Factor out $\alpha(1 - \alpha)$:
+            $$\Delta = \alpha(1 - \alpha) \left[ x^2 + y^2 - 2xy \right] = \alpha(1 - \alpha) (x - y)^2$$
+            Since $\alpha \in (0, 1)$, we have $\alpha > 0$ and $1 - \alpha > 0$. Since $x \ne y$, $(x - y)^2 > 0$.
+            Therefore:
+            $$\Delta = \alpha (1 - \alpha) (x - y)^2 > 0$$
+            which proves $(1 - \alpha) f(x) + \alpha f(y) > f((1 - \alpha) x + \alpha y)$. Thus, $f(x) = x^2$ is strictly convex on $\mathbb{R}$. $\blacksquare$
+          </p>
+        </div>
+
+        <div class="box example">
+          <div class="box-title">Example 2: Counterexample Showing $f(x) = x^3$ is NOT Convex on $\mathbb{R}$</div>
+          <p>
+            Consider $f(x) = x^3$ on the entire real line $\mathbb{R}$. To disprove convexity, we only need to find a single counterexample with two points $x, y \in \mathbb{R}$ and $\alpha \in [0, 1]$ where the inequality fails.
+          </p>
+          <p>
+            <strong>Counterexample:</strong>
+            Let $x = -1$, $y = 2$, and choose the midpoint $\alpha = 0.5$.
+          </p>
+          <ul>
+            <li>Input combination: $(1 - \alpha) x + \alpha y = 0.5(-1) + 0.5(2) = -0.5 + 1.0 = 0.5$.</li>
+            <li>Function at combination: $f(0.5) = (0.5)^3 = 0.125 = \frac{1}{8}$.</li>
+            <li>Secant value: $(1 - \alpha) f(x) + \alpha f(y) = 0.5(-1)^3 + 0.5(2)^3 = 0.5(-1) + 0.5(8) = -0.5 + 4 = 3.5$.</li>
+          </ul>
+          <p>
+            Here $0.125 \le 3.5$ holds. But what if we pick points in the negative regime?
+            Let $x = -2$, $y = 0$, and $\alpha = 0.5$:
+          </p>
+          <ul>
+            <li>Input combination: $0.5(-2) + 0.5(0) = -1$.</li>
+            <li>Function at combination: $f(-1) = (-1)^3 = -1$.</li>
+            <li>Secant value: $0.5 f(-2) + 0.5 f(0) = 0.5(-8) + 0.5(0) = -4$.</li>
+          </ul>
+          <p>
+            Notice: $f(-1) = -1$ is <strong>strictly greater</strong> than $-4$!
+            $$-1 \not\le -4$$
+            The function value lies <em>above</em> the secant line! Hence, $f(x) = x^3$ is definitively <strong>not convex</strong> on $\mathbb{R}$.
+          </p>
+        </div>
+      </section>
+
+      <section id="takeaways">
+        <h2>7. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>Standard problem:</strong> $\min_{x \in \Omega} f(x)$. Check whether $\Omega = \mathbb{R}^n$ (unconstrained) or $\Omega \subsetneq \mathbb{R}^n$ (constrained).</li>
+            <li><strong>Local vs Global:</strong> Local requires an $\epsilon$-ball neighborhood; global holds over the entire feasible set $\Omega$.</li>
+            <li><strong>Convex set:</strong> Must contain the line segment $(1-\alpha)x + \alpha y$ for all $\alpha \in [0, 1]$.</li>
+            <li><strong>Intersection rule:</strong> Arbitrary intersections of convex sets are convex. Arbitrary unions of convex sets are generally non-convex.</li>
+            <li><strong>Convex function:</strong> Secant line lies above the graph: $f((1-\alpha)x + \alpha y) \le (1-\alpha)f(x) + \alpha f(y)$.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>8. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Convexity of the $\ell_1$-Norm Ball</h4>
+          <p>
+            Prove that the unit $\ell_1$-norm ball $B_1 = \{x \in \mathbb{R}^n : \|x\|_1 \le 1\}$ is a convex set.
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                Let $x, y \in B_1$, meaning $\|x\|_1 \le 1$ and $\|y\|_1 \le 1$. Let $\alpha \in [0, 1]$.
+                Consider the convex combination point $z = (1 - \alpha) x + \alpha y$.
+                By the triangle inequality and absolute homogeneity of norms:
+                $$\|z\|_1 = \|(1 - \alpha) x + \alpha y\|_1 \le \|(1 - \alpha) x\|_1 + \|\alpha y\|_1 = (1 - \alpha) \|x\|_1 + \alpha \|y\|_1$$
+                Since $\|x\|_1 \le 1$ and $\|y\|_1 \le 1$, and since $(1 - \alpha) \ge 0, \alpha \ge 0$:
+                $$\|z\|_1 \le (1 - \alpha)(1) + \alpha(1) = 1 - \alpha + \alpha = 1$$
+                Thus, $\|z\|_1 \le 1$, which proves $z \in B_1$. Therefore, $B_1$ is a convex set. $\blacksquare$
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <div class="practice-problem">
+          <h4>Problem 2: Strictly Convex Function Global Minimum Uniqueness</h4>
+          <p>
+            Suppose $f: \mathbb{R}^n \to \mathbb{R}$ is strictly convex. Prove by contradiction that $f$ cannot have two distinct global minimizers.
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                Suppose by way of contradiction that there exist two distinct global minimizers $x^*, y^* \in \mathbb{R}^n$ with $x^* \ne y^*$.
+                Since both are global minimizers, they attain the same minimum value, say $f(x^*) = f(y^*) = f^*$.
+                Now consider their midpoint $z = \frac{1}{2} x^* + \frac{1}{2} y^*$ (setting $\alpha = 0.5 \in (0, 1)$).
+                By strict convexity:
+                $$f(z) = f\left(\frac{1}{2} x^* + \frac{1}{2} y^*\right) < \frac{1}{2} f(x^*) + \frac{1}{2} f(y^*) = \frac{1}{2} f^* + \frac{1}{2} f^* = f^*$$
+                This implies that $f(z) < f^*$, which contradicts the assumption that $f^*$ is the global minimum value of $f$!
+                Hence, a strictly convex function can have at most one global minimizer. $\blacksquare$
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_01_02_Introduction.html" class="module-nav-btn">&larr; Lectures 1 & 2: Introduction & SVM</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_04b_05_Convex_Optimization_Multivariate_Calculus.html" class="module-nav-btn">Lectures 4 (Part 2) & 5: Convex Optimization & Calculus &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>

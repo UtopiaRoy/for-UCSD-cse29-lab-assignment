@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lectures 13 (Part 2) & 14 (Part 1): Practical Step Size Selection & Backtracking Line Search | Math 173A Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">MATH 173A</span>
+        <span class="brand-title">Optimization for Data Science</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-link">&larr; Back to Index</a>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><a href="#practical-dilemma">1. The Dilemma: Knowing L in Practice</a></li>
+        <li><a href="#line-search-types">2. Exact vs. Inexact Line Search</a></li>
+        <li><a href="#armijo-condition">3. The Armijo Sufficient Decrease Condition</a></li>
+        <li><a href="#backtracking-algo">4. The Backtracking Line Search Algorithm</a></li>
+        <li><a href="#termination-proof">5. Theoretical Guarantee of Termination</a></li>
+        <li><a href="#slides-example">6. Step-by-Step Slide Example</a></li>
+        <li><a href="#takeaways">7. Key Takeaways & Exam Tips</a></li>
+        <li><a href="#practice">8. Practice Problems & Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <h1>Lectures 13 (Part 2) & 14 (Part 1): Practical Step Size Selection & Backtracking Line Search</h1>
+      <div class="lecture-meta">
+        <span><strong>Course:</strong> UCSD Math 173A</span>
+        <span><strong>Instructor:</strong> Prof. Lijun Ding</span>
+        <span>Module 9 | Armijo Condition, Sufficient Decrease, Inexact Line Search, Shrinkage Factor & Practical Implementation</span>
+      </div>
+
+      <section id="practical-dilemma">
+        <h2>1. The Dilemma: Knowing $L$ in Practice</h2>
+        <p>
+          In the previous module, the theory was neat and tidy: set $\mu = 1/L$, and Gradient Descent will enjoy monotonic descent and an $\mathcal{O}(1/T)$ convergence rate.
+        </p>
+        <p>
+          However, in real-world data science applications, <strong>we almost never know $L$</strong>:
+        </p>
+        <div class="box warning">
+          <div class="box-title">Why the Constant $L$ is Elusive</div>
+          <ul>
+            <li>Calculating $L = \sup_x \|\nabla^2 f(x)\|_{\text{op}}$ requires computing the maximum eigenvalue of the Hessian across the entire high-dimensional domain $\mathbb{R}^n$. For neural networks, logistic regression, or non-linear models, this is computationally impossible.</li>
+            <li>If our estimate of $L$ is too conservative ($L_{\text{est}} \gg L$), our step size $\mu = 1/L_{\text{est}}$ is tiny, and training crawls at an agonizingly slow pace.</li>
+            <li>If our estimate of $L$ is too small ($L_{\text{est}} < L$), the step size $\mu$ is too large, causing explosive oscillations and divergence.</li>
+          </ul>
+        </div>
+        <p>
+          We need an adaptive, automated strategy that discovers an effective step size $\mu_t$ on the fly at each iteration.
+        </p>
+      </section>
+
+      <section id="line-search-types">
+        <h2>2. Exact vs. Inexact Line Search</h2>
+        <p>
+          At iteration $t$, we are at point $x_t$ and wish to step in the descent direction $v = -\nabla f(x_t)$. The objective along this ray is a 1D function of the scalar step size $\mu > 0$:
+          $$\phi(\mu) = f(x_t - \mu \nabla f(x_t))$$
+        </p>
+        <ul>
+          <li><strong>Exact Line Search:</strong>
+            $$\mu_t^* = \arg\min_{\mu > 0} f(x_t - \mu \nabla f(x_t))$$
+            <em>Problem:</em> Finding the global minimizer of a general non-linear 1D function at every iteration is often more expensive than the optimization problem itself!
+          </li>
+          <li><strong>Inexact Line Search:</strong> Instead of finding the exact minimum, find a step size $\mu$ that satisfies an analytical criterion guaranteeing <strong>sufficient decrease</strong> with minimal computational effort.</li>
+        </ul>
+      </section>
+
+      <section id="armijo-condition">
+        <h2>3. The Armijo Sufficient Decrease Condition</h2>
+        <p>
+          Why not just accept any $\mu$ that gives $f(x_{t+1}) < f(x_t)$?
+          <br>
+          Because if we only require a decrease, an algorithm could choose $\mu_t = 1/2^t$, producing tiny improvements while stalling miles away from any local minimum!
+        </p>
+        <p>
+          We demand that the actual decrease in $f$ is at least a specified fraction $c \in (0, 1)$ of the decrease predicted by the linear tangent model.
+        </p>
+
+        <div class="box definition">
+          <div class="box-title">Definition: Armijo Condition (Sufficient Decrease)</div>
+          <p>
+            For a fixed control parameter $c \in (0, 1)$ (typically $c = 0.5$ or $c = 0.1$), a step size $\mu > 0$ satisfies the <strong>Armijo condition</strong> at $x_t$ if:
+            $$f(x_t - \mu \nabla f(x_t)) \le f(x_t) - c \mu \|\nabla f(x_t)\|_2^2$$
+          </p>
+        </div>
+
+        <!-- SVG Illustration of Armijo Condition -->
+        <div style="text-align: center; margin: 2rem 0;">
+          <svg viewBox="0 0 680 340" width="100%" height="auto" style="max-width: 620px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow);">
+            <!-- Axes -->
+            <line x1="60" y1="280" x2="620" y2="280" stroke="#94a3b8" stroke-width="1.5" />
+            <line x1="80" y1="30" x2="80" y2="295" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="615" y="300" fill="#64748b" font-size="13">Step size μ</text>
+            <text x="50" y="40" fill="#64748b" font-size="13">f(x - μ∇f)</text>
+
+            <!-- Objective Curve phi(mu) -->
+            <path d="M 80,70 Q 250,260 480,240 T 600,100" fill="none" stroke="#2563eb" stroke-width="3" />
+            <text x="520" y="160" fill="#2563eb" font-weight="bold" font-size="13">f(x - μ∇f)</text>
+
+            <!-- Tangent Line (Slope -||∇f||²) -->
+            <line x1="80" y1="70" x2="270" y2="280" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4" />
+            <text x="170" y="270" fill="#94a3b8" font-size="12">Tangent: f(x) - μ||∇f||²</text>
+
+            <!-- Armijo Line (Slope -c||∇f||²) -->
+            <line x1="80" y1="70" x2="480" y2="280" stroke="#ef4444" stroke-width="2.5" />
+            <text x="440" y="270" fill="#ef4444" font-weight="bold" font-size="13">Armijo Bound: f(x) - c μ ||∇f||²</text>
+
+            <!-- Acceptable Interval -->
+            <rect x="80" y="280" width="310" height="15" fill="#10b981" opacity="0.4" />
+            <text x="140" y="315" fill="#059669" font-weight="bold" font-size="13">Acceptable Step Sizes (Armijo Satisfied)</text>
+
+            <!-- Points on curve -->
+            <!-- Base point mu=0 -->
+            <circle cx="80" cy="70" r="5" fill="#2563eb" />
+            <text x="90" y="65" fill="#2563eb" font-weight="bold" font-size="13">f(x)</text>
+          </svg>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">
+            Figure 9.1: The Armijo line acts as a linear ceiling; acceptable step sizes lie where the curve is below the red line.
+          </p>
+        </div>
+      </section>
+
+      <section id="backtracking-algo">
+        <h2>4. The Backtracking Line Search Algorithm</h2>
+        <p>
+          The algorithm starts with a large, optimistic step size $\mu_0$ (e.g. $\mu_0 = 1$) and repeatedly shrinks it by multiplying by a factor $\beta \in (0, 1)$ until the Armijo condition is met.
+        </p>
+
+        <div class="box algorithm">
+          <div class="box-title">Algorithm: Gradient Descent with Backtracking Line Search</div>
+          <strong>Parameters:</strong> Initial step size $\mu_0 > 0$, contraction factor $\beta \in (0, 1)$ (e.g. $0.8$), Armijo parameter $c \in (0, 1)$ (e.g. $0.5$).<br>
+          <br>
+          1: Given current iterate $x_t$ and gradient $g_t = \nabla f(x_t)$<br>
+          2: Initialize candidate step size: $\mu = \mu_0$<br>
+          3: <strong>while</strong> $f(x_t - \mu g_t) > f(x_t) - c \mu \|g_t\|_2^2$ <strong>do</strong><br>
+          4: &nbsp;&nbsp;&nbsp;&nbsp;$\mu \leftarrow \beta \mu$ &nbsp;&nbsp;&nbsp;&nbsp;<em>(shrink step size)</em><br>
+          5: <strong>end while</strong><br>
+          6: Set $\mu_t = \mu$<br>
+          7: Update iterate: $x_{t+1} = x_t - \mu_t g_t$
+        </div>
+      </section>
+
+      <section id="termination-proof">
+        <h2>5. Theoretical Guarantee of Termination</h2>
+        <div class="box theorem">
+          <div class="box-title">Theorem: Finite Termination of Backtracking</div>
+          <p>
+            If $f: \mathbb{R}^n \to \mathbb{R}$ is $L$-smooth, then the backtracking line search loop terminates in a <strong>finite number of steps</strong>.
+            <br>
+            Furthermore, the accepted step size $\mu_t$ is bounded below by:
+            $$\mu_t \ge \min \left( \mu_0, \frac{2(1 - c)\beta}{L} \right)$$
+          </p>
+        </div>
+
+        <details class="proof-box" open>
+          <summary>Click to view Proof via the Descent Lemma</summary>
+          <div class="proof-content">
+            <p><strong>Proof:</strong></p>
+            <p>
+              1. By the Descent Lemma (Lecture 11), for any step size $\mu > 0$:
+              $$f(x_t - \mu \nabla f(x_t)) \le f(x_t) - \mu \|\nabla f(x_t)\|_2^2 + \frac{\mu^2 L}{2} \|\nabla f(x_t)\|_2^2$$
+              $$= f(x_t) - \mu \left( 1 - \frac{\mu L}{2} \right) \|\nabla f(x_t)\|_2^2$$
+            </p>
+            <p>
+              2. We want this to satisfy the Armijo condition:
+              $$f(x_t - \mu \nabla f(x_t)) \le f(x_t) - c \mu \|\nabla f(x_t)\|_2^2$$
+              Comparing the two upper bounds, the condition is guaranteed to hold whenever:
+              $$1 - \frac{\mu L}{2} \ge c \iff 1 - c \ge \frac{\mu L}{2} \iff \mu \le \frac{2(1 - c)}{L}$$
+            </p>
+            <p>
+              3. When $c = 0.5$, this is simply $\mu \le \frac{1}{L}$.
+              <br>
+              Because the algorithm multiplies by $\beta < 1$ at each step, the sequence $\mu_0, \beta \mu_0, \beta^2 \mu_0, \dots$ strictly decreases toward zero.
+              As soon as $\mu \le \frac{2(1-c)}{L}$, the Armijo condition is guaranteed to be satisfied!
+            </p>
+            <p>
+              4. In the worst case, the previous candidate $\mu / \beta$ was greater than $\frac{2(1-c)}{L}$, which implies:
+              $$\mu_t \ge \beta \cdot \frac{2(1 - c)}{L}$$
+              Thus $\mu_t$ is strictly bounded away from zero, and the loop terminates in finitely many steps! $\blacksquare$
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="slides-example">
+        <h2>6. Step-by-Step Slide Example</h2>
+        <div class="box example">
+          <div class="box-title">Example (from Lecture 13/14 Slides): Backtracking in Action</div>
+          <p>
+            Consider minimizing $f(x_1, x_2)$ with parameters $c = 0.5$, $\beta = 0.8$, and initial step size $\mu_0 = 1$.
+            <br>
+            Suppose at current point $x_0 = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$, we have $f(x_0) = 10$, gradient $\nabla f(x_0) = \begin{pmatrix} 4 \\ 6 \end{pmatrix}$, so:
+            $$\|\nabla f(x_0)\|_2^2 = 4^2 + 6^2 = 16 + 36 = 52$$
+            The Armijo requirement is:
+            $$f(x_0 - \mu \nabla f(x_0)) \le f(x_0) - c \mu \|\nabla f(x_0)\|^2 = 10 - 0.5 \mu (52) = 10 - 26 \mu$$
+          </p>
+          <ul>
+            <li><strong>Trial 1 ($\mu = 1$):</strong>
+              Target: $f(x_0 - 1 \nabla f) \le 10 - 26(1) = -16$.
+              Evaluating the function at $x_0 - \nabla f(x_0)$ yields $f(-3, -5) = 237.6$.
+              Since $237.6 \not\le -16$, the test <strong>FAILS</strong>!
+              Backtrack: $\mu \leftarrow 0.8 \times 1 = 0.8$.
+            </li>
+            <li><strong>Trial 2 ($\mu = 0.8$):</strong>
+              Target: $10 - 26(0.8) = 10 - 20.8 = -10.8$.
+              Actual function value: $f(x_0 - 0.8 \nabla f) \approx 66.4$.
+              $66.4 \not\le -10.8$, <strong>FAILS</strong>!
+              Backtrack: $\mu \leftarrow 0.8 \times 0.8 = 0.64$.
+            </li>
+            <li><strong>Continuing trials:</strong>
+              The algorithm tests $\mu = 0.64, 0.512, 0.4096, \dots$ until it reaches $\mu \approx 0.153$.
+              At $\mu = 0.153$, the target is $10 - 26(0.153) = 6.02$, and the actual value drops below $6.02$.
+              The condition <strong>SUCCEEDS</strong>!
+              The iterate updates to $x_1 = x_0 - 0.153 \nabla f(x_0)$, and the process repeats.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="takeaways">
+        <h2>7. Key Takeaways & Exam Tips</h2>
+        <div class="takeaways-card">
+          <h3>Summary Checklist</h3>
+          <ul>
+            <li><strong>The need:</strong> $L$ is rarely known analytically. Backtracking automatically finds a valid step size.</li>
+            <li><strong>Armijo condition:</strong> $f(x - \mu \nabla f) \le f(x) - c \mu \|\nabla f\|^2$ where $c \in (0, 1)$ (commonly $c = 0.5$).</li>
+            <li><strong>Contraction:</strong> While condition fails, $\mu \leftarrow \beta \mu$ with $\beta \in (0, 1)$ (commonly $\beta = 0.8$).</li>
+            <li><strong>Termination guarantee:</strong> For $L$-smooth functions, backtracking is guaranteed to terminate as soon as $\mu \le \frac{2(1-c)}{L}$.</li>
+            <li><strong>Guaranteed rate:</strong> Gradient descent with backtracking preserves the full $\mathcal{O}(1/T)$ convergence rate!</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="practice">
+        <h2>8. Practice Problems & Solutions</h2>
+        <div class="practice-problem">
+          <h4>Problem 1: Armijo Parameter Sensitivity</h4>
+          <p>
+            Explain what happens to the set of acceptable step sizes in backtracking line search if:
+            <br>
+            (a) The parameter $c$ is chosen very close to $1$ (e.g. $c = 0.99$).
+            <br>
+            (b) The parameter $c$ is chosen very close to $0$ (e.g. $c = 0.001$).
+          </p>
+          <details class="proof-box">
+            <summary>Show Solution</summary>
+            <div class="proof-content">
+              <p>
+                <strong>Solution:</strong>
+                <br>
+                (a) If $c \approx 1$, the Armijo line $f(x) - c \mu \|\nabla f\|^2$ is almost as steep as the tangent line. Because a non-linear function curves away from the tangent line immediately, only extremely small step sizes $\mu \le \frac{2(1 - 0.99)}{L} = \frac{0.02}{L}$ will be accepted. The algorithm takes tiny, timid steps and converges very slowly.
+                <br>
+                (b) If $c \approx 0$, the condition becomes $f(x - \mu \nabla f) \le f(x) - \epsilon$, which accepts almost any step size that achieves even the slightest decrease. The accepted threshold is larger ($\mu \le \frac{2}{L}$), allowing larger steps, but it may accept steps close to the oscillation boundary. A standard choice like $c = 0.5$ or $c = 0.1$ provides the ideal balance between step size and stability.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="module-nav-footer">
+        <a href="Lecture_11b_13a_Smoothness_Better_Convergence.html" class="module-nav-btn">&larr; Lectures 11 (Part 2) to 13 (Part 1): Smoothness & Rates</a>
+        <a href="index.html" class="module-nav-btn">&#8962; Course Hub</a>
+        <a href="Lecture_14b_15_Interpretation_GD_Variations.html" class="module-nav-btn">Lectures 14 (Part 2) & 15: Quadratic Surrogates & GD Variations &rarr;</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const target = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('theme', target);
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  </script>
+</body>
+</html>
